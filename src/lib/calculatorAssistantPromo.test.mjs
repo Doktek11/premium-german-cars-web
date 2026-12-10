@@ -89,3 +89,78 @@ test("una compraventa particular en Aragón pide cilindrada cuando puede cambiar
   assert.equal(result.transferMissing.has("engineDisplacement"), true);
   assert.ok(result.registrationRange);
 });
+
+test("el catálogo completo identifica Teruel y aplica el IVTM por trimestres naturales", async () => {
+  const { gunzipSync } = await import("node:zlib");
+  const { estimateImportIvtm } = await import("./importIvtm.ts");
+  const readDataset = (name) => JSON.parse(gunzipSync(readFileSync(new URL(`../../public/ivtm/${name}.json.gz`, import.meta.url))));
+  const { names, provinces, catalogYear } = readDataset("municipalities");
+  const rates = readDataset("rates");
+  assert.equal(Object.keys(names).length, 8132);
+  assert.equal(names["44216"], "Teruel");
+  assert.equal(provinces["44"][1], "Aragón");
+  assert.equal(Object.keys(rates.rates).every((code) => code in names), true);
+  const municipality = {
+    ineCode: "44216", name: "Teruel", provinceCode: "44", provinceName: "Teruel",
+    autonomousCommunityCode: "02", autonomousCommunityName: "Aragón", catalogYear,
+  };
+  const expected = [
+    ["2026-01-24", 4, 127.25], ["2026-03-31", 4, 127.25], ["2026-04-01", 3, 95.44],
+    ["2026-07-26", 2, 63.63], ["2026-10-01", 1, 31.81], ["2026-12-31", 1, 31.81],
+  ];
+  for (const [registrationDate, remaining, firstYear] of expected) {
+    const quote = estimateImportIvtm({ municipality, rates, registrationDate, fiscalHorsepower: 13.3, today: "2026-12-10", annualAmount: null });
+    assert.equal(quote.annual, 127.25);
+    assert.equal(quote.firstYear, firstYear);
+    assert.equal(quote.proration.remaining, remaining);
+    assert.equal(quote.confirmedForYear, true);
+  }
+  const future = estimateImportIvtm({ municipality, rates, registrationDate: "2027-10-01", fiscalHorsepower: 13.3, today: "2026-12-10", annualAmount: null });
+  assert.equal(future.referenceYear, 2026);
+  assert.equal(future.confirmedForYear, false);
+  assert.equal(future.firstYear, 31.81);
+});
+
+test("el IVTM distingue la cuota sin verificar y el prorrateo foral", async () => {
+  const { estimateImportIvtm } = await import("./importIvtm.ts");
+  const base = { rates: null, fiscalHorsepower: 12, today: "2026-12-10", registrationDate: "2026-05-01", annualAmount: null };
+  const municipality = (ineCode) => ({ ineCode, provinceCode: ineCode.slice(0, 2), catalogYear: 2026 });
+  const missing = estimateImportIvtm({ ...base, municipality: municipality("44019") });
+  assert.equal(missing.annual, null);
+  assert.equal(missing.confirmedForYear, false);
+  const manual = estimateImportIvtm({ ...base, municipality: municipality("44019"), annualAmount: 100 });
+  assert.equal(manual.firstYear, 75);
+  assert.equal(manual.manual, true);
+  const navarra = estimateImportIvtm({ ...base, municipality: municipality("31201") });
+  assert.equal(navarra.annual, 66.28);
+  assert.equal(navarra.firstYear, 49.71);
+  const bilbao = estimateImportIvtm({ ...base, municipality: municipality("48020") });
+  assert.equal(bilbao.annual, 153.25);
+  assert.equal(bilbao.proration.unit, "month");
+  assert.equal(bilbao.proration.remaining, 8);
+  assert.equal(bilbao.firstYear, 102.17);
+  const donostia = estimateImportIvtm({
+    ...base, municipality: municipality("20069"), fiscalHorsepower: 16, registrationDate: "2026-03-01",
+  });
+  assert.equal(donostia.firstYear, 252.87);
+  const vitoria = estimateImportIvtm({ ...base, municipality: municipality("01059"), registrationDate: "2026-12-31" });
+  assert.equal(vitoria.proration.unit, "day");
+  assert.equal(vitoria.proration.remaining, 1);
+  assert.equal(vitoria.firstYear, 0.46);
+});
+
+test("la fecha española cambia la depreciación de matriculación y conserva la fecha de compra del ITP", async () => {
+  const { estimateImportTaxes } = await import("./importTaxEstimate.ts");
+  const result = estimateImportTaxes({
+    registrationInput: { boeValue: 35100, emissions: 138, territoryId: "peninsula_general", calculationDate: "2026-12-10" },
+    date: "2016-12-09",
+    today: "2026-06-01",
+    purchase: {
+      buyerRegion: "Aragón", buyerProvince: "Teruel", sellerType: "private",
+      transactionDate: "2026-06-01", purchasePrice: 12000, vehicleCategory: "passenger_car",
+      engineDisplacement: 1995, originalBoeValue: 35100,
+    },
+  });
+  assert.deepEqual(result.registrationRange, { minimum: 225.39, maximum: 225.39 });
+  assert.deepEqual(result.transferRange, { minimum: 480, maximum: 480 });
+});

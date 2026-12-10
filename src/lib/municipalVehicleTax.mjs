@@ -146,6 +146,23 @@ function parseDateOnly(value) {
   return { year, month, day, iso: value };
 }
 
+export function prorateIvtmAnnualQuota(annualCents, spanishRegistrationDate, unit = "quarter") {
+  const date = parseDateOnly(spanishRegistrationDate);
+  if (!date || !Number.isFinite(annualCents) || annualCents < 0 || !Number.isSafeInteger(Math.round(annualCents))) return null;
+  let periods = 4;
+  let remaining = getIvtmProrationFromRegistrationDate(spanishRegistrationDate).remainingQuarters;
+  if (unit === "month") {
+    periods = 12;
+    remaining = 13 - date.month;
+  } else if (unit === "day") {
+    const nextYear = Date.UTC(date.year + 1, 0, 1);
+    const millisecondsPerDay = 86_400_000;
+    periods = (nextYear - Date.UTC(date.year, 0, 1)) / millisecondsPerDay;
+    remaining = (nextYear - Date.UTC(date.year, date.month - 1, date.day)) / millisecondsPerDay;
+  }
+  return { unit, remaining, taxAmount: centsToEuros(Math.round((annualCents * remaining) / periods)) };
+}
+
 export function getIvtmHorsepowerBand(fiscalHorsepower) {
   if (!Number.isFinite(fiscalHorsepower) || fiscalHorsepower <= 0) return null;
   if (fiscalHorsepower < 8) return IVTM_HORSEPOWER_BANDS[0];

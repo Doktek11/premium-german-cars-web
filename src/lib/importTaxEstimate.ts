@@ -46,8 +46,9 @@ export function estimateImportTaxes({
   today: string;
   purchase: TransferTaxInput | null;
 }) {
-  const dates = firstRegistrationCandidates(date, today);
-  const assumptions = { ...registrationInput, calculationDate: today };
+  const registrationDate = typeof registrationInput.calculationDate === "string" ? registrationInput.calculationDate : today;
+  const dates = firstRegistrationCandidates(date, registrationDate < today ? registrationDate : today);
+  const assumptions = { ...registrationInput, calculationDate: registrationDate };
   const preliminary = calculateRegistrationTax({ ...assumptions, firstRegistrationDate: undefined });
   const samples = dates.map((firstRegistrationDate) =>
     calculateRegistrationTax({ ...assumptions, firstRegistrationDate }));
@@ -62,7 +63,9 @@ export function estimateImportTaxes({
     ? [calculateTransferTax(purchase)]
     : purchase?.sellerType === "private" && purchase.buyerRegion ? dates.map((firstRegistrationDate, index) =>
       calculateTransferTax({
-        ...purchase, firstRegistrationDate, officialMarketValue: samples[index].marketValue,
+        ...purchase, firstRegistrationDate,
+        officialMarketValue: registrationDate === today ? samples[index].marketValue
+          : calculateRegistrationTax({ ...assumptions, firstRegistrationDate, calculationDate: today }).marketValue,
       })) : [];
 
   const transferRange = range(transfers.map((sample) => sample.supportedCalculation ? sample.taxAmount : null));

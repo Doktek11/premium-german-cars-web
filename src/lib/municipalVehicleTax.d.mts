@@ -116,3 +116,4 @@ export const IVTM_HORSEPOWER_BANDS: readonly Record<string, unknown>[];
 export function getIvtmHorsepowerBand(fiscalHorsepower: number): Record<string, unknown> | null;
 export function getIvtmProrationFromRegistrationDate(spanishRegistrationDate: string): { quarter: number; remainingQuarters: number; rounding: string } | null;
 export function calculateMunicipalVehicleTax(input?: MunicipalVehicleTaxInput, resolvedData?: IvtmResolvedData): MunicipalVehicleTaxResult;
+export function prorateIvtmAnnualQuota(annualCents: number, spanishRegistrationDate: string, unit?: "quarter" | "month" | "day"): { unit: "quarter" | "month" | "day"; remaining: number; taxAmount: number } | null;

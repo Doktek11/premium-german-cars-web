@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { ArrowRight, Car, CheckCircle2, HelpCircle, RotateCcw } from "lucide-react";
 import { getLeadContext } from "../lib/leadAttribution";
 import { trackLeadEvent } from "../lib/analytics";
 import { getInitialEmissionsStandard, getInitialIntegerParam, getInitialRawParamValue, getInitialRateParam, getInitialSpecialCase, getInitialStringValue, getInitialVehicleCondition, normalizeCalculatorRegistrationDate, parseCalculatorBoeValue, parseCalculatorNumberInput } from "../lib/calculatorUrlPrefill";
-import { calculateRegistrationTax, DEFAULT_TERRITORY_ID, getTerritoryFromParam, normalizeTerritoryKey, VEHICLE_CONDITIONS } from "../lib/registrationTax.mjs";
+import { calculateRegistrationTax, DEFAULT_TERRITORY_ID, getTerritoryFromParam, VEHICLE_CONDITIONS } from "../lib/registrationTax.mjs";
 import type { EmissionsStandard, VehicleCondition } from "../lib/registrationTax.mjs";
 import { calculatorFaqs, calculatorJsonLd } from "../data/corePageSchemas.mjs";
 import { Navbar } from "../components/Navbar";
@@ -14,9 +14,13 @@ import { WhatsAppButton } from "../components/WhatsAppButton";
 import { CalculatorLeadCapture } from "../components/CalculatorLeadCapture";
 import { SeoIntentLinks, seoIntentLinks } from "../components/SeoIntentLinks";
 
-import { BoeCarLookup } from "../components/BoeCarLookup";
+import { BoeCarLookup, BOE_CAR_CATALOG_YEAR } from "../components/BoeCarLookup";
 import type { BoeCar } from "../components/BoeCarLookup";
-import { importTaxProvinces } from "../data/importTaxProvinces";
+import { MunicipalityLookup } from "../components/MunicipalityLookup";
+import { loadCompressedJson } from "../lib/loadCompressedJson";
+import { estimateImportIvtm } from "../lib/importIvtm";
+import type { ImportIvtmRates, Municipality } from "../lib/importIvtm";
+import { getIvtmProrationFromRegistrationDate } from "../lib/municipalVehicleTax.mjs";
 import { estimateImportTaxes } from "../lib/importTaxEstimate";
 
 const BOE_PARAM_NAMES = ["valor", "valor_boe", "valorBoe", "precio", "valor_fiscal", "valorFiscal"];
@@ -29,17 +33,21 @@ const EMISSIONS_STANDARD_PARAM_NAMES = ["norma_emisiones", "emissionsStandard"];
 const SPECIAL_CASE_PARAM_NAMES = ["supuesto_especial", "emisiones_no_acreditadas", "sin_emisiones_acreditadas"];
 const CALCULATOR_PREFILL_PARAM_NAMES = [...BOE_PARAM_NAMES, ...CO2_PARAM_NAMES, ...MONTH_PARAM_NAMES, ...DATE_PARAM_NAMES, ...TERRITORY_PARAM_NAMES, ...VEHICLE_CONDITION_PARAM_NAMES, ...EMISSIONS_STANDARD_PARAM_NAMES, ...SPECIAL_CASE_PARAM_NAMES, "tramo"];
 const euro = (value: number | null | undefined) => typeof value === "number" && Number.isFinite(value) ? `${Math.round(value).toLocaleString("es-ES")} EUR` : "No disponible";
-const euroExact = (value: number | null | undefined) => typeof value === "number" && Number.isFinite(value) ? `${value.toLocaleString("es-ES", { maximumFractionDigits: 2 })} €` : "No disponible";
+const euroExact = (value: number | null | undefined) => typeof value === "number" && Number.isFinite(value) ? `${value.toLocaleString("es-ES", { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })} €` : "No disponible";
 const percent = (value: number | null | undefined) => typeof value === "number" && Number.isFinite(value) ? `${(value * 100).toLocaleString("es-ES", { maximumFractionDigits: 2 })} %` : "No disponible";
 const fieldClass = "w-full rounded-xl border border-white/15 bg-black px-3 py-2.5 text-base text-white outline-none focus:border-gold-400";
 const labelClass = "mb-1.5 block text-sm font-bold text-gold-300";
 const hintClass = "mt-1.5 text-xs leading-relaxed text-gray-400";
-const sameProvince = (left: string, right: string) => normalizeTerritoryKey(left) === normalizeTerritoryKey(right);
 const moneyRange = ({ minimum, maximum }: { minimum: number; maximum: number }) =>
   minimum === maximum ? euroExact(minimum) : `${euroExact(minimum)} – ${euroExact(maximum)}`;
 const positiveNumber = (value: string) => {
   const number = parseCalculatorBoeValue(value);
   return number !== null && number > 0 ? number : null;
+};
+const ivtmPeriodLabels = {
+  quarter: ["trimestre", "trimestres"],
+  month: ["mes", "meses"],
+  day: ["día", "días"],
 };
 const localToday = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
 const purchaseQuestions = [
@@ -74,7 +82,11 @@ export const CalculadoraImpuestos = () => {
     }).firstRegistrationDate ?? "";
   });
   const [isDateDerived, setIsDateDerived] = useState(initialDate === null && initialMonths.status === "valid");
-  const [provinceInput, setProvinceInput] = useState("");
+  const [municipality, setMunicipality] = useState<Municipality | null>();
+  const [spanishDate, setSpanishDate] = useState("");
+  const [ivtmRates, setIvtmRates] = useState<ImportIvtmRates | null>(null);
+  const [ivtmRatesFailed, setIvtmRatesFailed] = useState(false);
+  const [annualIvtmInput, setAnnualIvtmInput] = useState("");
   const [selectedCar, setSelectedCar] = useState<BoeCar | null>(null);
   const [seller, setSeller] = useState("");
   const [purchasePriceInput, setPurchasePriceInput] = useState("");
@@ -86,10 +98,20 @@ export const CalculadoraImpuestos = () => {
   const [noAccreditedEmissions, setNoAccreditedEmissions] = useState(() => getInitialSpecialCase(searchParams));
   const [lookupVersion, setLookupVersion] = useState(0);
 
-  const province = importTaxProvinces.find(([name]) => sameProvince(provinceInput, name)
-    || name.split(" / ").some((part) => sameProvince(provinceInput, part)));
-  const territoryId = province ? getTerritoryFromParam(province[1])?.id ?? DEFAULT_TERRITORY_ID
-    : provinceInput ? "" : initialTerritory?.id ?? "";
+  const hasMunicipality = Boolean(municipality);
+  useEffect(() => {
+    if (!hasMunicipality || ivtmRates || ivtmRatesFailed) return;
+
+    const controller = new AbortController();
+    loadCompressedJson<ImportIvtmRates>("/ivtm/rates.json.gz", controller.signal)
+      .then(setIvtmRates)
+      .catch(() => { if (!controller.signal.aborted) setIvtmRatesFailed(true); });
+    return () => controller.abort();
+  }, [hasMunicipality, ivtmRates, ivtmRatesFailed]);
+
+  const region = municipality?.autonomousCommunityName;
+  const territoryId = region ? getTerritoryFromParam(region)?.id ?? DEFAULT_TERRITORY_ID
+    : municipality === undefined ? initialTerritory?.id ?? "" : "";
   const boeValue = selectedCar?.value ?? positiveNumber(boeValueInput);
   const purchasePrice = positiveNumber(purchasePriceInput);
   const electricCar = selectedCar?.fuel === "Elc";
@@ -102,9 +124,20 @@ export const CalculadoraImpuestos = () => {
     ? parsedEmissions : null;
   const normalizedDate = normalizeCalculatorRegistrationDate(firstRegistrationDate);
   const registrationYear = /^\d{4}(?:-|$)/.test(normalizedDate) ? Number(normalizedDate.slice(0, 4)) : undefined;
+  const validSpanishDate = getIvtmProrationFromRegistrationDate(spanishDate) ? spanishDate : "";
+  const spanishDateConflicts = Boolean(validSpanishDate && normalizedDate && (
+    normalizedDate.length === 10 ? validSpanishDate < normalizedDate
+      : normalizedDate.length === 7 ? validSpanishDate.slice(0, 7) < normalizedDate
+      : registrationYear !== undefined && Number(validSpanishDate.slice(0, 4)) < registrationYear
+  ));
+  const plannedRegistrationDate = !spanishDateConflicts ? validSpanishDate : "";
+  const purchaseTaxYear = Number(calculationDate.slice(0, 4));
+  const registrationTaxYear = Number((plannedRegistrationDate || calculationDate).slice(0, 4));
+  const boeValueYear = selectedCar ? BOE_CAR_CATALOG_YEAR : purchaseTaxYear;
+  const usesRegistrationYearBoe = registrationTaxYear === boeValueYear;
   const usedVehicle = vehicleCondition === VEHICLE_CONDITIONS.USED_IMPORTED;
   const isHistoricVehicle = answerValue(purchaseAnswers.isHistoricVehicle);
-  const needsAragonHistoricStatus = province?.[1] === "Aragón" && registrationYear !== undefined
+  const needsAragonHistoricStatus = region === "Aragón" && registrationYear !== undefined
     && Number(calculationDate.slice(0, 4)) - registrationYear >= 30 && isHistoricVehicle === undefined;
   const engineDisplacement = positiveNumber(displacementInput) ?? selectedCar?.engineDisplacement ?? null;
   const fiscalHorsepower = positiveNumber(fiscalHorsepowerInput) ?? selectedCar?.fiscalHorsepower ?? null;
@@ -112,14 +145,15 @@ export const CalculadoraImpuestos = () => {
     registrationInput: {
       boeValue: boeValue ?? Number.NaN, emissions: emissions ?? Number.NaN, territoryId: territoryId || null,
       noAccreditedEmissions, vehicleCondition, emissionsStandard, urlRate: initialRate.value,
+      calculationDate: plannedRegistrationDate || calculationDate,
     },
     date: normalizedDate,
     today: calculationDate,
     purchase: usedVehicle && (seller === "private" || seller === "professional") ? {
       sellerType: seller,
       buyerType: "private",
-      buyerRegion: province?.[1],
-      buyerProvince: province?.[0],
+      buyerRegion: region,
+      buyerProvince: municipality?.provinceName,
       transactionDate: calculationDate,
       buyerTaxResidenceCountry: "ES",
       sellerCountry: "DE",
@@ -136,7 +170,7 @@ export const CalculadoraImpuestos = () => {
       evidence: madridReducedValuationUse === undefined ? undefined : { madridReducedValuationUse },
     } : null,
   }), [boeValue, emissions, territoryId, noAccreditedEmissions, vehicleCondition, emissionsStandard, initialRate.value,
-    normalizedDate, calculationDate, usedVehicle, seller, province, purchasePrice, engineDisplacement, fiscalHorsepower,
+    normalizedDate, plannedRegistrationDate, calculationDate, usedVehicle, seller, municipality, region, purchasePrice, engineDisplacement, fiscalHorsepower,
     knownZeroEmission, isHistoricVehicle, purchaseAnswers.isEndOfLifeVehicle, madridReducedValuationUse]);
   const { registration: result, transferMissing, dateValid: dateIsValid } = estimate;
   const awaitingHistoricStatus = seller === "private" && needsAragonHistoricStatus;
@@ -146,12 +180,36 @@ export const CalculadoraImpuestos = () => {
     transferMissing.has(key) || purchaseAnswers[key] || (key === "isHistoricVehicle" && awaitingHistoricStatus));
   const eligibleForEstimate = usedVehicle && Boolean(territoryId)
     && result.territoryForRate.supportedAutomaticCalculation && !noAccreditedEmissions;
-  const showEstimate = eligibleForEstimate && estimate.identicalRegistrationBase;
+  const showEstimate = eligibleForEstimate && usesRegistrationYearBoe && estimate.identicalRegistrationBase;
   const showZero = eligibleForEstimate && result.currentRegistrationTaxRate === 0;
   const registrationRange = showZero ? { minimum: 0, maximum: 0 } : eligibleForEstimate ? estimate.registrationRange : null;
   const quote = registrationRange?.maximum ?? null;
-  const combinedRange = registrationRange && transferRange
+  const transferUsesCurrentBoe = seller !== "private" || transferFixed || boeValueYear === purchaseTaxYear;
+  const registrationAndPurchase = registrationRange && transferRange && transferUsesCurrentBoe && (usesRegistrationYearBoe || showZero)
     ? (showZero ? transferRange : estimate.jointRange) : null;
+  const parsedAnnualIvtm = parseCalculatorBoeValue(annualIvtmInput);
+  const annualIvtm = parsedAnnualIvtm !== null && parsedAnnualIvtm >= 0
+    && Number.isSafeInteger(Math.round(parsedAnnualIvtm * 100)) ? parsedAnnualIvtm : null;
+  const ivtm = estimateImportIvtm({
+    municipality: municipality ?? null, rates: ivtmRates, fiscalHorsepower,
+    registrationDate: plannedRegistrationDate, today: calculationDate, annualAmount: annualIvtm,
+  });
+  const circulationForTotal = !spanishDateConflicts && ivtm?.confirmedForYear ? ivtm.firstYear : null;
+  const totalWithCirculation = registrationAndPurchase !== null && circulationForTotal !== null;
+  const combinedRange = registrationAndPurchase && circulationForTotal !== null
+    ? { minimum: registrationAndPurchase.minimum + circulationForTotal, maximum: registrationAndPurchase.maximum + circulationForTotal }
+    : registrationAndPurchase;
+  const ivtmProration = ivtm?.proration;
+  const ivtmPeriod = ivtmProration ? ivtmPeriodLabels[ivtmProration.unit] : null;
+  const ivtmLoading = hasMunicipality && ivtmRates === null && !ivtmRatesFailed && ivtm?.annual == null;
+  const ivtmMessage = !municipality ? "Elige el municipio para consultar el impuesto de circulación."
+    : spanishDateConflicts ? "La matriculación en España debe ser igual o posterior a la del país de origen."
+    : ivtmLoading ? "Consultando la tarifa del municipio…"
+    : fiscalHorsepower === null && annualIvtm === null ? "Elige la versión del coche o indica su potencia fiscal (CVF)."
+    : ivtm?.review ? "La tarifa publicada requiere revisar la ordenanza municipal."
+    : ivtm?.annual == null ? "La cuota anual de este municipio está pendiente de confirmar."
+    : !plannedRegistrationDate ? "Indica cuándo matricularás el coche en España para calcular el primer año."
+    : null;
   const dateChangesAmount = Boolean(
     registrationRange && registrationRange.minimum !== registrationRange.maximum
     || transferRange && transferRange.minimum !== transferRange.maximum
@@ -159,14 +217,14 @@ export const CalculadoraImpuestos = () => {
   const needsReview = !usedVehicle || noAccreditedEmissions
     || (Boolean(territoryId) && !result.territoryForRate.supportedAutomaticCalculation)
     || estimate.showsReview;
-  const missingRegistrationData = !territoryId ? "Indica tu provincia."
+  const missingRegistrationData = !territoryId ? "Elige tu municipio de matriculación."
     : emissions === null ? "Introduce el CO₂ del coche."
     : !dateIsValid ? "Indica el año de primera matriculación."
     : boeValue === null ? "Elige la versión del coche para obtener su valor oficial."
     : "Podemos comprobar este caso con la documentación del vehículo.";
   const transferMessage = !usedVehicle ? "Consulta este caso con la factura y la documentación."
     : !seller || seller === "unknown" ? "Confirma quién figura como vendedor."
-    : !province ? "Indica tu provincia de residencia."
+    : !municipality ? "Elige tu municipio de residencia."
     : !dateIsValid ? "Indica el año de primera matriculación."
     : transferMissing.has("engineDisplacement") ? "Indica la cilindrada para calcular el ITP."
     : transferMissing.has("fiscalHorsepower") ? "Indica la potencia fiscal para calcular el ITP."
@@ -205,7 +263,9 @@ export const CalculadoraImpuestos = () => {
     setEmissionsInput("");
     setFirstRegistrationDate("");
     setIsDateDerived(false);
-    setProvinceInput("");
+    setMunicipality(undefined);
+    setSpanishDate("");
+    setAnnualIvtmInput("");
     setSelectedCar(null);
     setSeller("");
     setPurchasePriceInput("");
@@ -229,8 +289,8 @@ export const CalculadoraImpuestos = () => {
   const handleWhatsAppVerification = () => {
     trackLeadEvent("lead_followup_click", { leadType: "calculadora-impuestos", channel: "whatsapp", pagePath: location.pathname, cta: "calculator_verify_whatsapp", ...commonAnalytics, ...(quote !== null ? { calculatorTax: Math.round(quote) } : {}), context: leadContext });
     const data = [
-      province && `Destino: ${province[0]} (${province[1]})`,
-      !province && territoryId && `Matriculación en ${result.territoryForRate.displayName}`,
+      municipality && `Destino: ${municipality.name} (${municipality.provinceName})`,
+      !municipality && territoryId && `Matriculación en ${result.territoryForRate.displayName}`,
       selectedCar?.label,
       seller === "professional" && "Vendedor profesional con factura",
       seller === "private" && "Compra a particular",
@@ -238,8 +298,10 @@ export const CalculadoraImpuestos = () => {
       dateIsValid && `primera matriculación ${normalizedDate}`,
       boeValue !== null && `valor BOE ${euro(boeValue)}`,
       noAccreditedEmissions ? "CO₂ pendiente de acreditar" : emissions !== null && `${emissions} g/km de CO₂`,
-      registrationRange && `Matriculación estimada: ${moneyRange(registrationRange)}`,
-      transferRange && `ITP estimado: ${moneyRange(transferRange)}`,
+      registrationRange && `${usesRegistrationYearBoe || showZero ? "Matriculación estimada" : "Matriculación de referencia"}: ${moneyRange(registrationRange)}`,
+      transferRange && `${transferUsesCurrentBoe ? "ITP estimado" : "ITP de referencia"}: ${moneyRange(transferRange)}`,
+      plannedRegistrationDate && `Fecha prevista en España: ${plannedRegistrationDate}`,
+      circulationForTotal !== null && `IVTM del primer año: ${euroExact(circulationForTotal)}`,
     ].filter(Boolean).join(" · ");
     const message = ["Hola, vengo de la calculadora de PGC. ¿Me ayudáis a comprobar el impuesto y el coste de importación?", data, "Enlace del anuncio: "].filter(Boolean).join("\n");
     window.open(`https://wa.me/34603743608?text=${encodeURIComponent(message)}`, "_blank");
@@ -258,7 +320,7 @@ export const CalculadoraImpuestos = () => {
         <div className="container mx-auto max-w-5xl">
           <header className="mb-5 text-left">
             <h1 className="mb-3 text-2xl font-serif font-bold uppercase leading-tight tracking-tighter sm:text-3xl md:text-4xl">Calculadora de impuesto de matriculacion para coches importados</h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-gray-400 sm:text-base">Calcula el impuesto de matriculación y el ITP al comprar un coche usado en Alemania para uso particular.</p>
+            <p className="max-w-2xl text-sm leading-relaxed text-gray-400 sm:text-base">Estima la matriculación, el ITP y el impuesto de circulación de un coche usado importado de Alemania.</p>
           </header>
 
           <section aria-label="Calculadora de impuestos de importación" className="mb-8 text-left">
@@ -266,22 +328,13 @@ export const CalculadoraImpuestos = () => {
             <div id="calculadora-inputs" className="grid gap-4 lg:grid-cols-[1.25fr_1fr] lg:items-start">
               <div className="min-w-0 space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
                 <div className="grid gap-4 sm:grid-cols-2">
+                  <MunicipalityLookup key={lookupVersion} selected={municipality} onSelect={(place) => {
+                    setMunicipality(place);
+                    setPurchaseAnswers({});
+                    setAnnualIvtmInput("");
+                  }} />
                   <div className="min-w-0">
-                    <label className={labelClass} htmlFor="iedmt-territory">Provincia de residencia y matriculación</label>
-                    <input id="iedmt-territory" list="import-provinces" placeholder="Ej. Teruel" className={fieldClass}
-                      value={provinceInput} onChange={(event) => {
-                        setProvinceInput(event.target.value);
-                        setPurchaseAnswers({});
-                      }} />
-                    <datalist id="import-provinces">
-                      {importTaxProvinces.map(([name, community]) => <option key={name} value={name} label={community} />)}
-                    </datalist>
-                    {province && <p className={hintClass}>{province[1]}</p>}
-                    {provinceInput && !province && <p className={hintClass}>Elige una provincia de la lista.</p>}
-                    {!provinceInput && initialTerritory && <p className={hintClass}>Zona del enlace · {initialTerritory.displayName}</p>}
-                  </div>
-                  <div className="min-w-0">
-                    <label className={labelClass} htmlFor="iedmt-date">Primera matriculación</label>
+                    <label className={labelClass} htmlFor="iedmt-date">Primera matriculación en origen</label>
                     <input id="iedmt-date" type="text" placeholder="Ej. 2016 o 15/06/2016" className={fieldClass}
                       value={firstRegistrationDate} aria-describedby="iedmt-date-hint"
                       aria-invalid={Boolean(firstRegistrationDate.trim()) && !dateIsValid}
@@ -295,6 +348,19 @@ export const CalculadoraImpuestos = () => {
                 </div>
 
                 <div>
+                  <label className={labelClass} htmlFor="import-spanish-date">Fecha de matriculación en España</label>
+                  <input id="import-spanish-date" type="date" min="1900-01-01" max="2100-12-31" className={fieldClass} value={spanishDate}
+                    aria-describedby="import-spanish-date-hint" aria-invalid={spanishDateConflicts}
+                    onChange={(event) => {
+                      if (event.target.value.slice(0, 4) !== spanishDate.slice(0, 4)) setAnnualIvtmInput("");
+                      setSpanishDate(event.target.value);
+                    }} />
+                  <p id="import-spanish-date-hint" className={hintClass}>{spanishDateConflicts
+                    ? "Comprueba las fechas de matriculación en origen y en España."
+                    : "Indica la fecha prevista para ver cuánto pagarías de circulación el primer año."}</p>
+                </div>
+
+                <div>
                   <h2 className={labelClass}>¿Qué coche quieres traer?</h2>
                   <BoeCarLookup key={lookupVersion} year={registrationYear} onSelect={(car) => {
                     if (selectedCar) {
@@ -303,6 +369,7 @@ export const CalculadoraImpuestos = () => {
                       setPurchaseAnswers({});
                     }
                     setSelectedCar(car);
+                    setAnnualIvtmInput("");
                     setDisplacementInput("");
                     setFiscalHorsepowerInput("");
                     setBoeValueInput("");
@@ -346,11 +413,16 @@ export const CalculadoraImpuestos = () => {
                       value={displacementInput} onChange={(event) => setDisplacementInput(event.target.value)} />
                   </div>
                 )}
-                {seller === "private" && (transferMissing.has("fiscalHorsepower") || fiscalHorsepowerInput) && (
+                {((seller === "private" && transferMissing.has("fiscalHorsepower"))
+                  || (municipality && selectedCar?.fiscalHorsepower == null && annualIvtm === null) || fiscalHorsepowerInput) && (
                   <div>
                     <label className={labelClass} htmlFor="import-fiscal-horsepower">Potencia fiscal (CVF)</label>
                     <input id="import-fiscal-horsepower" type="text" inputMode="decimal" className={fieldClass}
-                      value={fiscalHorsepowerInput} onChange={(event) => setFiscalHorsepowerInput(event.target.value)} />
+                      value={fiscalHorsepowerInput} onChange={(event) => {
+                        setFiscalHorsepowerInput(event.target.value);
+                        setAnnualIvtmInput("");
+                      }} />
+                    <p className={hintClass}>Se rellena al elegir la versión si consta en la tabla. También figura en la ficha técnica española.</p>
                   </div>
                 )}
 
@@ -419,6 +491,9 @@ export const CalculadoraImpuestos = () => {
                     ) : (
                       <p className="text-sm text-gray-300">{needsReview ? "Este caso requiere comprobar la documentación." : missingRegistrationData}</p>
                     )}
+                    {registrationRange && !showZero && !usesRegistrationYearBoe && (
+                      <p className={hintClass}>Referencia con la tabla BOE {boeValueYear}. Falta confirmar la valoración del ejercicio {registrationTaxYear}.</p>
+                    )}
                     {eligibleForEstimate && result.currentRegistrationTaxRate !== null && (
                       <p className={hintClass}>Tipo aplicable · {percent(result.currentRegistrationTaxRate)}</p>
                     )}
@@ -429,13 +504,51 @@ export const CalculadoraImpuestos = () => {
                       <>
                         <p className="text-2xl font-serif font-bold text-white" data-itp-quote>{moneyRange(transferRange)}</p>
                         {seller === "professional" && <p className={hintClass}>Compra a profesional que emite la factura.</p>}
+                        {!transferUsesCurrentBoe && <p className={hintClass}>Referencia con la tabla BOE {boeValueYear}. Confirma la valoración del ejercicio {purchaseTaxYear}.</p>}
                         {transferFixed && <p className={hintClass}>Cuota fija según la antigüedad y la cilindrada.</p>}
                       </>
                     ) : <p className="text-sm text-gray-300">{transferMessage}</p>}
                   </div>
+                  <div className="border-t border-white/10 pt-3">
+                    <h2 className="mb-1 text-sm font-bold text-gold-300">Impuesto de circulación (IVTM)</h2>
+                    {ivtm?.annual != null && !ivtm.review && (
+                      <dl className="mt-2 space-y-2 text-sm">
+                        <div className="flex items-start justify-between gap-3">
+                          <dt>{ivtm.confirmedForYear ? "Cuota anual" : `Cuota anual de referencia (${ivtm.referenceYear})`}</dt>
+                          <dd className="shrink-0 font-semibold" data-ivtm-annual>{euroExact(ivtm.annual)}</dd>
+                        </div>
+                        {ivtm.firstYear !== null && !spanishDateConflicts && (
+                          <div className="flex items-start justify-between gap-3">
+                            <dt>{ivtm.confirmedForYear ? "A pagar el primer año" : "Primer año, importe orientativo"}</dt>
+                            <dd className="shrink-0 text-lg font-bold" data-ivtm-first-year>{euroExact(ivtm.firstYear)}</dd>
+                          </div>
+                        )}
+                      </dl>
+                    )}
+                    {ivtmProration && ivtmPeriod && !spanishDateConflicts && (
+                      <p className={hintClass}>{ivtmProration.remaining} {ivtmPeriod[ivtmProration.remaining === 1 ? 0 : 1]} del año, incluido el de matriculación.</p>
+                    )}
+                    {ivtmMessage && <p className="mt-2 text-sm text-gray-300">{ivtmMessage}</p>}
+                    {ivtm?.annual != null && !ivtm.review && <p className={hintClass}>
+                      {ivtm.manual ? "Calculado con la cuota anual que has indicado." : "Cuota ordinaria, antes de bonificaciones municipales."}
+                    </p>}
+                    {ivtm?.annual != null && !ivtm.confirmedForYear && !ivtm.review && (
+                      <p className={hintClass}>Confirma la cuota del ejercicio {registrationTaxYear} con el ayuntamiento.</p>
+                    )}
+                    {ivtm?.source && <a href={ivtm.source} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-gold-300 underline">Consultar la tarifa municipal</a>}
+                    {municipality && !ivtmLoading && (!ivtm?.confirmedForYear || ivtm.manual) && (
+                      <details className="mt-2 text-sm text-gray-300">
+                        <summary className="cursor-pointer">Ya tengo la cuota anual del ayuntamiento</summary>
+                        <label className={`mt-2 ${labelClass}`} htmlFor="import-annual-ivtm">Cuota anual confirmada para {registrationTaxYear} (€)</label>
+                        <input id="import-annual-ivtm" type="text" inputMode="decimal" placeholder="Ej. 127,25" className={fieldClass}
+                          value={annualIvtmInput} aria-invalid={Boolean(annualIvtmInput.trim()) && annualIvtm === null}
+                          onChange={(event) => setAnnualIvtmInput(event.target.value)} />
+                      </details>
+                    )}
+                  </div>
                   {combinedRange && (
                     <div className="border-t border-white/10 pt-3">
-                      <p className="text-sm font-bold text-gold-300">Total de estos dos impuestos</p>
+                      <p className="text-sm font-bold text-gold-300">{totalWithCirculation ? "Total de impuestos del primer año" : "Subtotal de matriculación e ITP"}</p>
                       <p className="mt-1 text-3xl font-serif font-bold text-white" data-import-tax-total>{moneyRange(combinedRange)}</p>
                     </div>
                   )}
@@ -466,7 +579,7 @@ export const CalculadoraImpuestos = () => {
                   </details>
                 )}
                 {urlParameterWarnings.map((warning) => <p key={warning} className="mt-3 text-xs text-gold-200">{warning}</p>)}
-                {(registrationRange || transferRange) && <p className="mt-4 text-xs leading-relaxed text-gray-400">Estimación con las reglas vigentes hoy. El coste completo de importación incluye también transporte, trámites y los demás impuestos que correspondan.</p>}
+                {(registrationRange || transferRange || ivtm?.annual != null) && <p className="mt-4 text-xs leading-relaxed text-gray-400">El ITP se estima para una compra hoy. El coste completo de importación incluye también transporte, trámites y los demás impuestos que correspondan.</p>}
 
                 <button type="button" onClick={handleWhatsAppVerification} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-4 py-2.5 text-sm font-bold text-black hover:bg-white focus-visible:ring-2 focus-visible:ring-gold-300">
                   {quote === null ? "Enviar el anuncio por WhatsApp" : "Verificar mi coche por WhatsApp"} <ArrowRight size={15} aria-hidden="true" />

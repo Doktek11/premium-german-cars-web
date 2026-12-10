@@ -71,6 +71,11 @@ export const calculatorFaqs = [
       "Si compras un coche usado a un profesional que figura como vendedor en la factura, el ITP de la compra es 0 €. Si compras a un particular, se aplica la regla de tu comunidad autónoma. La calculadora solicita el precio acordado cuando afecta al importe.",
   },
   {
+    question: "¿Cuánto pagaré de impuesto de circulación el primer año?",
+    answer:
+      "Elige el municipio y la fecha de matriculación en España. La calculadora utiliza la potencia fiscal del coche y la tarifa del ejercicio disponible. En el régimen común se cobra por trimestres naturales, incluido el de matriculación. El prorrateo se adapta a la norma foral donde corresponda.",
+  },
+  {
     question: "La cuota es definitiva?",
     answer:
       "No. Es una estimacion orientativa dentro de una matriz fiscal concreta. Debe validarse con COC, ficha tecnica, documentacion, Modelo 576 y normativa vigente antes de comprar o matricular.",

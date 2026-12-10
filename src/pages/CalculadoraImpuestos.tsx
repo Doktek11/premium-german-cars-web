@@ -42,6 +42,15 @@ const positiveNumber = (value: string) => {
   return number !== null && number > 0 ? number : null;
 };
 const localToday = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+const purchaseQuestions = [
+  ["zeroEmissionStatus", "¿Tiene derecho al distintivo 0 emisiones de la DGT?"],
+  ["isHistoricVehicle", "¿Está clasificado oficialmente como vehículo histórico?"],
+  ["isEndOfLifeVehicle", "¿Se ha declarado el vehículo para desguace?"],
+  ["evidence.madridReducedValuationUse", "¿Se usó exclusivamente como taxi, en autoescuela o en alquiler sin conductor durante más de seis meses?"],
+] as const;
+type PurchaseAnswers = Partial<Record<(typeof purchaseQuestions)[number][0], "yes" | "no">>;
+const answerValue = (answer: "yes" | "no" | undefined) => answer === undefined ? undefined : answer === "yes";
+const nonZeroEmissionFuels = new Set(["G", "D", "M", "S", "GyE", "DyE", "SyE"]);
 
 export const CalculadoraImpuestos = () => {
   const location = useLocation();
@@ -69,6 +78,7 @@ export const CalculadoraImpuestos = () => {
   const [selectedCar, setSelectedCar] = useState<BoeCar | null>(null);
   const [seller, setSeller] = useState("");
   const [purchasePriceInput, setPurchasePriceInput] = useState("");
+  const [purchaseAnswers, setPurchaseAnswers] = useState<PurchaseAnswers>({});
   const [displacementInput, setDisplacementInput] = useState("");
   const [fiscalHorsepowerInput, setFiscalHorsepowerInput] = useState("");
   const [vehicleCondition, setVehicleCondition] = useState(() => getInitialVehicleCondition(searchParams) as VehicleCondition);
@@ -83,12 +93,19 @@ export const CalculadoraImpuestos = () => {
   const boeValue = selectedCar?.value ?? positiveNumber(boeValueInput);
   const purchasePrice = positiveNumber(purchasePriceInput);
   const electricCar = selectedCar?.fuel === "Elc";
+  const confirmedZeroEmission = answerValue(purchaseAnswers.zeroEmissionStatus);
+  const knownZeroEmission = electricCar || confirmedZeroEmission === true ? "confirmed"
+    : confirmedZeroEmission === false || nonZeroEmissionFuels.has(selectedCar?.fuel ?? "") ? "not_zero_emission" : undefined;
+  const madridReducedValuationUse = answerValue(purchaseAnswers["evidence.madridReducedValuationUse"]);
   const parsedEmissions = parseCalculatorNumberInput(emissionsInput) ?? (electricCar && !emissionsInput.trim() ? 0 : null);
   const emissions = !noAccreditedEmissions && parsedEmissions !== null && parsedEmissions >= 0 && parsedEmissions <= 600
     ? parsedEmissions : null;
   const normalizedDate = normalizeCalculatorRegistrationDate(firstRegistrationDate);
   const registrationYear = /^\d{4}(?:-|$)/.test(normalizedDate) ? Number(normalizedDate.slice(0, 4)) : undefined;
   const usedVehicle = vehicleCondition === VEHICLE_CONDITIONS.USED_IMPORTED;
+  const isHistoricVehicle = answerValue(purchaseAnswers.isHistoricVehicle);
+  const needsAragonHistoricStatus = province?.[1] === "Aragón" && registrationYear !== undefined
+    && Number(calculationDate.slice(0, 4)) - registrationYear >= 30 && isHistoricVehicle === undefined;
   const engineDisplacement = positiveNumber(displacementInput) ?? selectedCar?.engineDisplacement ?? null;
   const fiscalHorsepower = positiveNumber(fiscalHorsepowerInput) ?? selectedCar?.fiscalHorsepower ?? null;
   const estimate = useMemo(() => estimateImportTaxes({
@@ -113,11 +130,20 @@ export const CalculadoraImpuestos = () => {
       originalBoeValue: boeValue,
       engineDisplacement,
       fiscalHorsepower,
-      zeroEmissionStatus: electricCar ? "confirmed" : undefined,
+      zeroEmissionStatus: knownZeroEmission,
+      isHistoricVehicle,
+      isEndOfLifeVehicle: answerValue(purchaseAnswers.isEndOfLifeVehicle),
+      evidence: madridReducedValuationUse === undefined ? undefined : { madridReducedValuationUse },
     } : null,
   }), [boeValue, emissions, territoryId, noAccreditedEmissions, vehicleCondition, emissionsStandard, initialRate.value,
-    normalizedDate, calculationDate, usedVehicle, seller, province, purchasePrice, engineDisplacement, fiscalHorsepower, electricCar]);
-  const { registration: result, transferRange, transferFixed, transferMissing, dateValid: dateIsValid } = estimate;
+    normalizedDate, calculationDate, usedVehicle, seller, province, purchasePrice, engineDisplacement, fiscalHorsepower,
+    knownZeroEmission, isHistoricVehicle, purchaseAnswers.isEndOfLifeVehicle, madridReducedValuationUse]);
+  const { registration: result, transferMissing, dateValid: dateIsValid } = estimate;
+  const awaitingHistoricStatus = seller === "private" && needsAragonHistoricStatus;
+  const transferRange = awaitingHistoricStatus ? null : estimate.transferRange;
+  const transferFixed = !awaitingHistoricStatus && estimate.transferFixed;
+  const activePurchaseQuestions = purchaseQuestions.filter(([key]) =>
+    transferMissing.has(key) || purchaseAnswers[key] || (key === "isHistoricVehicle" && awaitingHistoricStatus));
   const eligibleForEstimate = usedVehicle && Boolean(territoryId)
     && result.territoryForRate.supportedAutomaticCalculation && !noAccreditedEmissions;
   const showEstimate = eligibleForEstimate && estimate.identicalRegistrationBase;
@@ -144,6 +170,7 @@ export const CalculadoraImpuestos = () => {
     : !dateIsValid ? "Indica el año de primera matriculación."
     : transferMissing.has("engineDisplacement") ? "Indica la cilindrada para calcular el ITP."
     : transferMissing.has("fiscalHorsepower") ? "Indica la potencia fiscal para calcular el ITP."
+    : activePurchaseQuestions.some(([key]) => !purchaseAnswers[key]) ? "Responde a la pregunta adicional para aplicar la regla de tu provincia."
     : purchasePrice === null ? "Indica el precio acordado con el particular."
     : boeValue === null ? "Elige la versión para comprobar el valor oficial."
     : "Podemos comprobar el ITP de este caso con la documentación del vehículo.";
@@ -182,6 +209,7 @@ export const CalculadoraImpuestos = () => {
     setSelectedCar(null);
     setSeller("");
     setPurchasePriceInput("");
+    setPurchaseAnswers({});
     setDisplacementInput("");
     setFiscalHorsepowerInput("");
     setVehicleCondition(VEHICLE_CONDITIONS.USED_IMPORTED);
@@ -241,7 +269,10 @@ export const CalculadoraImpuestos = () => {
                   <div className="min-w-0">
                     <label className={labelClass} htmlFor="iedmt-territory">Provincia de residencia y matriculación</label>
                     <input id="iedmt-territory" list="import-provinces" placeholder="Ej. Teruel" className={fieldClass}
-                      value={provinceInput} onChange={(event) => setProvinceInput(event.target.value)} />
+                      value={provinceInput} onChange={(event) => {
+                        setProvinceInput(event.target.value);
+                        setPurchaseAnswers({});
+                      }} />
                     <datalist id="import-provinces">
                       {importTaxProvinces.map(([name, community]) => <option key={name} value={name} label={community} />)}
                     </datalist>
@@ -266,9 +297,10 @@ export const CalculadoraImpuestos = () => {
                 <div>
                   <h2 className={labelClass}>¿Qué coche quieres traer?</h2>
                   <BoeCarLookup key={lookupVersion} year={registrationYear} onSelect={(car) => {
-                    if (selectedCar && selectedCar !== car) {
+                    if (selectedCar) {
                       setEmissionsInput("");
                       setPurchasePriceInput("");
+                      setPurchaseAnswers({});
                     }
                     setSelectedCar(car);
                     setDisplacementInput("");
@@ -321,6 +353,23 @@ export const CalculadoraImpuestos = () => {
                       value={fiscalHorsepowerInput} onChange={(event) => setFiscalHorsepowerInput(event.target.value)} />
                   </div>
                 )}
+
+                {seller === "private" && activePurchaseQuestions.map(([key, question]) => (
+                  <div key={key}>
+                    <label className={labelClass} htmlFor={`import-${key}`}>{question}</label>
+                    <select id={`import-${key}`} className={fieldClass} value={purchaseAnswers[key] ?? ""}
+                      onChange={(event) => {
+                        const answer = event.target.value;
+                        setPurchaseAnswers((previous) => ({
+                          ...previous, [key]: answer === "yes" || answer === "no" ? answer : undefined,
+                        }));
+                      }}>
+                      <option value="">Selecciona el dato si lo conoces</option>
+                      <option value="yes">Sí</option>
+                      <option value="no">No</option>
+                    </select>
+                  </div>
+                ))}
 
                 <div className="flex flex-wrap items-start justify-between gap-3 border-t border-white/10 pt-3">
                   <details open={getInitialVehicleCondition(searchParams) !== VEHICLE_CONDITIONS.USED_IMPORTED || getInitialSpecialCase(searchParams) || Boolean(getInitialRawParamValue(searchParams, BOE_PARAM_NAMES)) || undefined} className="min-w-0">

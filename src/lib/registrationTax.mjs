@@ -845,7 +845,14 @@ export function calculateRegistrationTax({
     canonicalFirstRegistrationDate === null
       ? null
       : getMonthsFromFirstRegistrationDate(canonicalFirstRegistrationDate, calculationDateValue);
-  const depreciationCoefficient = getDepreciationCoefficient(calculatedMonths);
+  const hasExactRegistrationDate = canonicalFirstRegistrationDate?.length === 10;
+  const futureRegistrationDate = hasExactRegistrationDate && canonicalFirstRegistrationDate > calculationDateValue;
+  // El anexo IV cambia de tramo una vez superado el aniversario, aunque aún sea el mismo mes.
+  const afterAnniversaryDay = hasExactRegistrationDate
+    && calculationDateValue?.slice(8) > canonicalFirstRegistrationDate.slice(8);
+  const depreciationCoefficient = calculatedMonths === null || calculatedMonths < 0 || futureRegistrationDate
+    ? null
+    : getDepreciationCoefficient(calculatedMonths + Number(afterAnniversaryDay));
   const currentRateResult = getCurrentRegistrationTaxRate({
     emissions,
     territoryId: territoryForRate.id,
@@ -906,7 +913,7 @@ export function calculateRegistrationTax({
     validationFailures.push("CO2 no valido.");
   }
 
-  if (!canonicalFirstRegistrationDate || calculatedMonths === null || calculatedMonths < 0) {
+  if (!canonicalFirstRegistrationDate || calculatedMonths === null || calculatedMonths < 0 || futureRegistrationDate) {
     validationFailures.push("Fecha de primera matriculacion no valida.");
   }
 

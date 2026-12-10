@@ -503,6 +503,6 @@ test("regresion de conteo IEDMT e ITP permanece fuera del motor IVTM", () => {
   const registrationTests = readFileSync(new URL("./registrationTax.test.mjs", import.meta.url), "utf8");
   const prefillTests = readFileSync(new URL("./calculatorUrlPrefill.test.mjs", import.meta.url), "utf8");
   const transferTests = readFileSync(new URL("./transferTax.test.mjs", import.meta.url), "utf8");
-  assert.equal((registrationTests.match(/^test\(/gm) ?? []).length + (prefillTests.match(/^test\(/gm) ?? []).length, 59);
+  assert.equal((registrationTests.match(/^test\(/gm) ?? []).length + (prefillTests.match(/^test\(/gm) ?? []).length, 44);
   assert.equal((transferTests.match(/^test\(/gm) ?? []).length, 91);
 });

@@ -639,3 +639,15 @@ test("conflicto entre boeValue y price prioriza boeValue y advierte", () => {
   assert.match(result.warnings.join(" "), /boeValue y price/);
 });
 
+
+test("el coeficiente cambia el día siguiente al aniversario exacto", () => {
+  const firstRegistrationDate = "2021-08-15";
+  assert.equal(calculate({ firstRegistrationDate, calculationDate: "2026-08-15" }).depreciationCoefficient, 0.47);
+  assert.equal(calculate({ firstRegistrationDate, calculationDate: "2026-08-16" }).depreciationCoefficient, 0.39);
+});
+
+test("una fecha futura en el mismo mes no genera cuota", () => {
+  const result = calculate({ firstRegistrationDate: "2026-07-02" });
+  assert.equal(result.supportedCalculation, false);
+  assert.equal(result.tax, null);
+});

@@ -29,10 +29,10 @@ def read_brands(html, year):
         brand = cell_text(re.search(r"<th\b[^>]*>Marca:\s*(.*?)</th>", header, re.S)[1])
         for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", body, re.S):
             cells = [cell_text(cell) for cell in re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.S)]
-            model, start, end, _, _, fuel, kw, _, cv, value = cells
+            model, start, end, cc, _, fuel, kw, cvf, cv, value = cells
             if not re.fullmatch(r"[\d.]+", value):
                 raise ValueError(f"Valor BOE inesperado en {brand} {model}: {value!r}")
-            brands[brand].append([model, start, end, fuel, kw, cv, int(value.replace(".", ""))])
+            brands[brand].append([model, start, end, fuel, kw, cv, int(value.replace(".", "")), cc, cvf])
     if not brands:
         raise ValueError("El catálogo está vacío")
     return brands

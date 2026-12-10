@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 
-type CarRow = [model: string, start: string, end: string, fuel: string, kw: string, cv: string, value: number];
+type CarRow = [model: string, start: string, end: string, fuel: string, kw: string, cv: string, value: number, cc: string, cvf: string];
+export type BoeCar = { label: string; value: number; fuel: string; engineDisplacement: number | null; fiscalHorsepower: number | null };
 type BrandIndex = Record<string, number>;
 
 const catalogYear = 2026;
@@ -34,7 +35,12 @@ async function loadCarGroup(group: number, signal: AbortSignal) {
   return await new Response(stream).json() as Record<string, CarRow[]>;
 }
 
-export function BoeCarLookup({ onSelect }: { onSelect: (value: number) => void }) {
+function technicalNumber(value?: string) {
+  const number = Number(value?.replace(",", "."));
+  return Number.isFinite(number) && number > 0 ? number : null;
+}
+
+export function BoeCarLookup({ year, onSelect }: { year?: number; onSelect: (car: BoeCar | null) => void }) {
   const id = useId();
   const [brands, setBrands] = useState<BrandIndex | null>(null);
   const [brand, setBrand] = useState("");
@@ -42,12 +48,11 @@ export function BoeCarLookup({ onSelect }: { onSelect: (value: number) => void }
   const [query, setQuery] = useState("");
   const [indexFailed, setIndexFailed] = useState(false);
   const [failedBrand, setFailedBrand] = useState("");
-  const [isOpen, setIsOpen] = useState(false);
   const [selection, setSelection] = useState("");
   const validYear = new Date().getFullYear() === catalogYear;
 
   useEffect(() => {
-    if (!isOpen || !validYear || brands || indexFailed) return;
+    if (!validYear || brands || indexFailed) return;
 
     const controller = new AbortController();
     fetch(`${catalogPath}/index.json`, { signal: controller.signal })
@@ -60,11 +65,11 @@ export function BoeCarLookup({ onSelect }: { onSelect: (value: number) => void }
       });
 
     return () => controller.abort();
-  }, [isOpen, validYear, brands, indexFailed]);
+  }, [validYear, brands, indexFailed]);
 
   const group = brands?.[brand];
   useEffect(() => {
-    if (!isOpen || group === undefined || catalog?.brand === brand || failedBrand === brand) return;
+    if (group === undefined || catalog?.brand === brand || failedBrand === brand) return;
 
     const controller = new AbortController();
     loadCarGroup(group, controller.signal)
@@ -74,24 +79,33 @@ export function BoeCarLookup({ onSelect }: { onSelect: (value: number) => void }
       });
 
     return () => controller.abort();
-  }, [isOpen, group, brand, catalog, failedBrand]);
+  }, [group, brand, catalog, failedBrand]);
 
   const terms = query.trim().split(/\s+/).map(normalizeModel).filter(Boolean);
   const searchReady = terms.join("").length >= 2;
   const rows = catalog?.brand === brand ? catalog.rows : null;
-  const matches = rows && searchReady
-    ? rows.filter(([model, , , , , cv]) => terms.every((term) => normalizeModel(`${model} ${cv}`).includes(term)))
-    : [];
-  const visibleMatches = matches.slice(0, 30);
+  const matches = rows && searchReady ? rows.flatMap((row, index) => {
+    const [model, start, end, , , cv] = row;
+    const searchable = normalizeModel(`${brand} ${model} ${cv}`);
+    const preferred = Boolean(year && Number(start) <= year && (!end || Number(end) >= year));
+    return terms.every((term) => searchable.includes(term)) ? [{ row, index, preferred }] : [];
+  }) : [];
+  const visibleMatches = matches.sort((left, right) => Number(right.preferred) - Number(left.preferred)).slice(0, 30);
+  const selectedRow = selection ? rows?.[Number(selection)] : null;
+  if (selectedRow && !visibleMatches.some(({ row }) => row === selectedRow)) {
+    visibleMatches.unshift({ row: selectedRow, index: Number(selection), preferred: false });
+  }
+  const clearSelection = () => {
+    if (selection) onSelect(null);
+    setSelection("");
+  };
 
   return (
-    <details open={isOpen} onToggle={(event) => setIsOpen(event.currentTarget.open)} className="rounded-xl border border-white/10 bg-white/[0.03] px-3">
-      <summary className="cursor-pointer py-3 text-sm font-bold text-gold-300">Buscar valor por marca y modelo</summary>
-      <div className="space-y-3 pb-3">
+    <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
         {!validYear ? (
-          <p className="text-sm text-gray-300">Consulta las tablas del ejercicio vigente e introduce el valor en el campo anterior.</p>
+          <p className="text-sm text-gray-300">Consulta las tablas del ejercicio vigente o envíanos el anuncio para localizar la versión.</p>
         ) : indexFailed ? (
-          <p className="text-sm text-gray-300">No se ha podido cargar el buscador. Puedes consultar la tabla e introducir el valor.</p>
+          <p className="text-sm text-gray-300">No se ha podido cargar el buscador. Puedes consultar la tabla o enviarnos el anuncio.</p>
         ) : !brands ? (
           <p role="status" className="text-sm text-gray-300">Cargando marcas…</p>
         ) : (
@@ -105,7 +119,7 @@ export function BoeCarLookup({ onSelect }: { onSelect: (value: number) => void }
                 onChange={(event) => {
                   setBrand(event.target.value);
                   setQuery("");
-                  setSelection("");
+                  clearSelection();
                   setFailedBrand("");
                 }}
               >
@@ -123,13 +137,13 @@ export function BoeCarLookup({ onSelect }: { onSelect: (value: number) => void }
                   value={query}
                   onChange={(event) => {
                     setQuery(event.target.value);
-                    setSelection("");
+                    clearSelection();
                   }}
                 />
               </div>
             )}
             {brand && !rows && failedBrand !== brand && <p role="status" className="text-sm text-gray-300">Cargando modelos…</p>}
-            {failedBrand === brand && brand && <p className="text-sm text-gray-300">No se han podido cargar los modelos de esta marca. Puedes introducir el valor si lo conoces.</p>}
+            {failedBrand === brand && brand && <p className="text-sm text-gray-300">No se han podido cargar los modelos de esta marca. Puedes enviarnos el anuncio para que lo comprobemos.</p>}
             {rows && searchReady && (visibleMatches.length ? (
               <div>
                 <label htmlFor={`${id}-version`} className="block text-sm text-gray-200">Elige la versión exacta</label>
@@ -138,14 +152,18 @@ export function BoeCarLookup({ onSelect }: { onSelect: (value: number) => void }
                   className={`mt-1 ${fieldClass}`}
                   value={selection}
                   onChange={(event) => {
-                    setSelection(event.target.value);
-                    const row = visibleMatches[Number(event.target.value) - 1];
-                    if (row) onSelect(row[6]);
+                    const selectionId = event.target.value;
+                    setSelection(selectionId);
+                    const row = selectionId ? rows?.[Number(selectionId)] : null;
+                    onSelect(row ? {
+                      label: `${brand} ${row[0]}`, value: row[6], fuel: row[3],
+                      engineDisplacement: technicalNumber(row[7]), fiscalHorsepower: technicalNumber(row[8]),
+                    } : null);
                   }}
                 >
                   <option value="">Selecciona una versión</option>
-                  {visibleMatches.map(([model, start, end, fuel, kw, cv, value], index) => (
-                    <option key={index} value={index + 1}>
+                  {visibleMatches.map(({ row: [model, start, end, fuel, kw, cv, value], index }) => (
+                    <option key={index} value={index}>
                       {model} · {start}{end ? `–${end}` : ""} · {fuelLabels[fuel] ?? fuel} · {cv || kw} {cv ? "CV" : "kW"} · {value.toLocaleString("es-ES")} €
                     </option>
                   ))}
@@ -155,8 +173,8 @@ export function BoeCarLookup({ onSelect }: { onSelect: (value: number) => void }
             ) : <p role="status" className="text-sm text-gray-300">No encontramos esa versión. Prueba con menos palabras o pide una revisión con el enlace del anuncio.</p>)}
           </>
         )}
-        <a href={BOE_CARS_SOURCE} target="_blank" rel="noreferrer" className="inline-block text-xs text-gold-300 underline underline-offset-2">Tablas oficiales del BOE {catalogYear}</a>
-      </div>
-    </details>
+      {selectedRow && <p className="text-sm text-white">Valor oficial BOE <strong>{selectedRow[6].toLocaleString("es-ES")} €</strong></p>}
+      <a href={BOE_CARS_SOURCE} target="_blank" rel="noreferrer" className="inline-block text-xs text-gold-300 underline underline-offset-2">Tabla oficial del BOE {catalogYear}</a>
+    </div>
   );
 }

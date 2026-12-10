@@ -66,6 +66,11 @@ export const calculatorFaqs = [
       "Indica el territorio de matriculación, el CO₂ oficial, la fecha de primera matriculación y el valor BOE. Puedes buscar el valor por marca y modelo en la calculadora. Si el tipo aplicable es del 0 %, puedes estimar la cuota con el territorio y el CO₂.",
   },
   {
+    question: "¿Cuándo se paga ITP al comprar un coche en Alemania?",
+    answer:
+      "Si compras un coche usado a un profesional que figura como vendedor en la factura, el ITP de la compra es 0 €. Si compras a un particular, se aplica la regla de tu comunidad autónoma. La calculadora solicita el precio acordado cuando afecta al importe.",
+  },
+  {
     question: "La cuota es definitiva?",
     answer:
       "No. Es una estimacion orientativa dentro de una matriz fiscal concreta. Debe validarse con COC, ficha tecnica, documentacion, Modelo 576 y normativa vigente antes de comprar o matricular.",

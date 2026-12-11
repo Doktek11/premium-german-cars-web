@@ -639,7 +639,7 @@ function assertIncludesAt(row, index, expected, label) {
   }
 }
 
-function assertHaciendaHeaders(rows) {
+function assertHaciendaHeaders(rows, ratesYear) {
   if (rows.length < 4) throw new Error("Hacienda source contract mismatch: not enough rows");
   const headerRows = rows.slice(0, 3);
   const dataWidth = rows[3]?.length ?? 0;
@@ -654,7 +654,7 @@ function assertHaciendaHeaders(rows) {
 
   if (isExpandedFixture) {
     for (let columnIndex = 0; columnIndex < EXPECTED_HACIENDA_COLUMNS.length; columnIndex += 1) {
-      const expectedParts = EXPECTED_HACIENDA_COLUMNS[columnIndex].map(normalizeHeader);
+      const expectedParts = EXPECTED_HACIENDA_COLUMNS[columnIndex].map((part) => normalizeHeader(part.replace("2025", String(ratesYear))));
       const actualParts = headerRows.map((row) => normalizeHeader(row[columnIndex] ?? "")).filter(Boolean);
       for (const expectedPart of expectedParts) {
         if (!actualParts.includes(expectedPart)) {
@@ -667,7 +667,7 @@ function assertHaciendaHeaders(rows) {
     return;
   }
 
-  assertIncludesAt(headerRows[0], 0, "Datos 2025", "header row 1 column 0");
+  assertIncludesAt(headerRows[0], 0, `Datos ${ratesYear}`, "header row 1 column 0");
   assertIncludesAt(headerRows[0], 4, "IBI", "header row 1 column 4");
   assertIncludesAt(headerRows[0], 9, "I.A.E", "header row 1 column 9");
   assertIncludesAt(headerRows[0], 11, "IVTM", "header row 1 column 11");
@@ -731,7 +731,7 @@ function validateQuotaInterval(quotas) {
 export function parseHaciendaRates(buffer, { ratesYear = 2025 } = {}) {
   const text = parseHaciendaText(buffer);
   const rows = parseHtmlTableRows(text);
-  assertHaciendaHeaders(rows);
+  assertHaciendaHeaders(rows, ratesYear);
   const dataRows = rows.slice(3).filter((row) => row.some((cell) => cell !== ""));
   const rates = [];
 
@@ -751,7 +751,7 @@ export function parseHaciendaRates(buffer, { ratesYear = 2025 } = {}) {
       ratesYear,
       annualQuotaCents,
       dataStatus: reviewReasons.length > 0 ? "requires_review" : "verified_municipal",
-      sourceId: "hacienda-ivtm-2025-all-municipalities",
+      sourceId: `hacienda-ivtm-${ratesYear}-all-municipalities`,
       rawMunicipalityName: row[1].trim(),
       ...(reviewReasons.length > 0 ? { reviewReasons } : {}),
     });

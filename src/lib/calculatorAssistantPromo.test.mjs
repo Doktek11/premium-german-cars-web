@@ -2,194 +2,165 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const pageSource = readFileSync(new URL("../pages/CalculadoraImpuestos.tsx", import.meta.url), "utf8");
-const cssSource = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+const source = readFileSync(new URL("../pages/CalculadoraImpuestos.tsx", import.meta.url), "utf8");
 
-const getPrimaryAssistantBlock = () => {
-  const match = pageSource.match(/<section\s+data-assistant-pgc-block="primary"[\s\S]*?<\/section>/);
-  assert.ok(match, "primary assistant block should exist");
-  return match[0];
-};
-
-const getManualDisclosureBlock = () => {
-  const titleIndex = pageSource.indexOf("¿Prefieres calcular manualmente el IEDMT?");
-  const start = pageSource.lastIndexOf("<section", titleIndex);
-  const end = pageSource.indexOf("Como calcula esta herramienta");
-
-  assert.notEqual(titleIndex, -1, "manual calculator disclosure should exist");
-  assert.notEqual(start, -1, "manual calculator disclosure section should exist");
-  assert.notEqual(end, -1, "lower informational content should remain after manual calculator");
-  assert.ok(start < end, "manual calculator should appear before lower content");
-
-  return pageSource.slice(start, end);
-};
-
-const getOpenStateHelperSource = () => {
-  const match = pageSource.match(/const hasManualCalculatorUrlParameters = \(params: URLSearchParams\) => ([^;]+);/);
-  assert.ok(match, "manual calculator URL helper should exist");
-  return match[1];
-};
-
-const countMatches = (source, pattern) => source.match(pattern)?.length ?? 0;
-
-test("sigue existiendo un unico H1 con el texto SEO actual", () => {
-  assert.equal(countMatches(pageSource, /<h1\b/g), 1);
-  assert.match(pageSource, /<h1[^>]*>Calculadora de impuesto de matriculacion para coches importados<\/h1>/);
+test("la calculadora mantiene su URL canónica y los metadatos de búsqueda", () => {
+  assert.equal((source.match(/<h1\b/g) ?? []).length, 1);
+  assert.match(source, /<SEO title="Calculadora Impuesto Matriculacion 2026/);
+  assert.match(source, /canonical="https:\/\/www\.premiumgermancars\.com\/calculadora-impuesto-matriculacion"/);
+  assert.match(source, /jsonLd=\{calculatorJsonLd\}/);
 });
 
-test("metadatos SEO esenciales permanecen intactos", () => {
-  assert.match(pageSource, /<SEO title="Calculadora Impuesto Matriculacion 2026 \| Coche Importado Alemania"/);
-  assert.match(pageSource, /description="Calcula el impuesto de matriculacion de un coche usado importado segun Valor BOE, primera matriculacion, CO2, territorio y base imponible fiscal\."/);
-  assert.match(pageSource, /canonical="https:\/\/www\.premiumgermancars\.com\/calculadora-impuesto-matriculacion"/);
-  assert.match(pageSource, /jsonLd=\{calculatorJsonLd\}/);
-  assert.match(pageSource, /Como calcula esta herramienta/);
-  assert.match(pageSource, /Ejemplos orientativos/);
-  assert.match(pageSource, /Preguntas frecuentes sobre la calculadora/);
+test("el formulario precede al asistente de ChatGPT", () => {
+  const form = source.indexOf('aria-label="Calculadora de impuestos de importación"');
+  const assistant = source.indexOf('data-assistant-pgc-block="primary"');
+  assert.ok(form > 0 && form < assistant);
+  assert.doesNotMatch(source.slice(form, assistant), /<details[^>]*>\s*<summary[^>]*>[^<]*calculadora manual/i);
 });
 
-test("existe un unico bloque principal del Asistente PGC con textos fusionados", () => {
-  assert.equal(countMatches(pageSource, /data-assistant-pgc-block="primary"/g), 1);
-
-  const block = getPrimaryAssistantBlock();
-  assert.match(block, /NUEVO · ASISTENTE FISCAL PGC/);
-  assert.match(block, /Prueba nuestra nueva calculadora mejorada/);
-  assert.match(block, /¿Ya tienes un coche visto\?/);
-  assert.match(block, /Calcula los impuestos de matriculación de un vehículo importado\./);
-  assert.match(block, /COC, la documentación alemana o el contrato de compraventa/);
+test("el asistente conserva el destino y un único botón con seguimiento", () => {
+  assert.equal((source.match(/onClick=\{abrirAsistenteIA\}/g) ?? []).length, 1);
+  assert.match(source, /channel: "assistant".*cta: "calculator_ai_assistant"/);
+  assert.match(source, /window\.open\("https:\/\/chatgpt\.com\/g\/g-6a1be090eecc8191861cf1da04ae2a44-pgc-asistente-de-valoracion-oficial", "_blank"\)/);
 });
 
-test("solo existe un CTA principal que reutiliza abrirAsistenteIA", () => {
-  const block = getPrimaryAssistantBlock();
-
-  assert.equal(countMatches(pageSource, /onClick=\{abrirAsistenteIA\}/g), 1);
-  assert.equal(countMatches(block, /onClick=\{abrirAsistenteIA\}/g), 1);
-  assert.match(block, /CALCULAR CON EL ASISTENTE PGC/);
+test("WhatsApp sigue disponible mientras faltan datos", () => {
+  const button = source.match(/<button[^>]*onClick=\{handleWhatsAppVerification\}[^>]*>/);
+  assert.ok(button);
+  assert.doesNotMatch(button[0], /disabled/);
+  assert.match(source, /Enviar el anuncio por WhatsApp/);
+  assert.match(source, /const handleWhatsAppVerification = \(\) => \{\n\s*trackLeadEvent/);
 });
 
-test("el CTA del asistente conserva destino y tracking sin doble ejecucion", () => {
-  const handlerMatch = pageSource.match(/const abrirAsistenteIA = \(\) => \{([\s\S]*?)\};\r?\n  const handleWhatsAppVerification/);
-  const block = getPrimaryAssistantBlock();
+test("Teruel conserva el ITP profesional en cero sin pedir valoración ni precio", async () => {
+  const { estimateImportTaxes } = await import("./importTaxEstimate.ts");
+  const result = estimateImportTaxes({
+    registrationInput: { territoryId: "peninsula_general", emissions: Number.NaN },
+    today: "2026-12-10",
+    date: "",
+    purchase: { sellerType: "professional", documentType: "invoice", buyerRegion: "Aragón" },
+  });
 
-  assert.ok(handlerMatch, "assistant click handler should exist");
-  assert.equal(countMatches(handlerMatch[1], /trackLeadEvent/g), 1);
-  assert.match(handlerMatch[1], /trackLeadEvent\("lead_followup_click"/);
-  assert.match(handlerMatch[1], /leadType: "calculadora-impuestos"/);
-  assert.match(handlerMatch[1], /channel: "assistant"/);
-  assert.match(handlerMatch[1], /cta: "calculator_ai_assistant"/);
-  assert.match(handlerMatch[1], /\.\.\.commonAnalytics/);
-  assert.match(handlerMatch[1], /context: leadContext/);
-  assert.match(handlerMatch[1], /window\.open\("https:\/\/chatgpt\.com\/g\/g-6a1be090eecc8191861cf1da04ae2a44-pgc-asistente-de-valoracion-oficial", "_blank"\)/);
-  assert.equal(countMatches(block, /<button\b/g), 1);
+  assert.deepEqual(result.transferRange, { minimum: 0, maximum: 0 });
+  assert.equal(result.registrationRange, null);
 });
 
-test("no hay controles interactivos anidados", () => {
-  const buttonBlocks = [...pageSource.matchAll(/<button\b[\s\S]*?<\/button>/g)].map((match) => match[0]);
+test("Aragón cambia a la cuota de 30 euros tras el aniversario exacto, sin pedir el precio", async () => {
+  const { estimateImportTaxes } = await import("./importTaxEstimate.ts");
+  const options = {
+    registrationInput: { territoryId: "peninsula_general", emissions: 138, boeValue: 27300 },
+    today: "2026-12-10",
+    purchase: {
+      buyerRegion: "Aragón", buyerProvince: "Teruel", sellerType: "private",
+      documentType: "private_sale_contract", transactionDate: "2026-12-10",
+      originalBoeValue: 27300, engineDisplacement: 1995, vehicleCategory: "passenger_car",
+    },
+  };
+  const aboveTenYears = estimateImportTaxes({ ...options, date: "2016-12-09" });
+  assert.deepEqual(aboveTenYears.transferRange, { minimum: 30, maximum: 30 });
+  assert.equal(aboveTenYears.transferFixed, true);
+  assert.equal(aboveTenYears.transferMissing.has("purchasePrice"), false);
 
-  assert.ok(buttonBlocks.length > 0);
-  for (const buttonBlock of buttonBlocks) {
-    assert.doesNotMatch(buttonBlock.replace(/^<button\b/, ""), /<button\b|<a\b/);
+  const withPrice = { ...options, purchase: { ...options.purchase, purchasePrice: 12000 } };
+  const onAnniversary = estimateImportTaxes({ ...withPrice, date: "2016-12-10" });
+  assert.deepEqual(onAnniversary.transferRange, { minimum: 480, maximum: 480 });
+
+  const withYear = estimateImportTaxes({ ...withPrice, date: "2016" });
+  assert.deepEqual(withYear.transferRange, { minimum: 30, maximum: 480 });
+  assert.deepEqual(withYear.jointRange, {
+    minimum: aboveTenYears.jointRange.minimum,
+    maximum: onAnniversary.jointRange.maximum,
+  });
+});
+
+test("una compraventa particular en Aragón pide cilindrada cuando puede cambiar la cuota", async () => {
+  const { estimateImportTaxes } = await import("./importTaxEstimate.ts");
+  const result = estimateImportTaxes({
+    registrationInput: { territoryId: "peninsula_general", emissions: 138, boeValue: 27300 },
+    today: "2026-12-10",
+    date: "2016-12-09",
+    purchase: {
+      buyerRegion: "Aragón", buyerProvince: "Teruel", sellerType: "private",
+      transactionDate: "2026-12-10", purchasePrice: 12000, vehicleCategory: "passenger_car",
+    },
+  });
+
+  assert.equal(result.transferRange, null);
+  assert.equal(result.transferMissing.has("engineDisplacement"), true);
+  assert.ok(result.registrationRange);
+});
+
+test("el catálogo completo identifica Teruel y aplica el IVTM por trimestres naturales", async () => {
+  const { gunzipSync } = await import("node:zlib");
+  const { estimateImportIvtm } = await import("./importIvtm.ts");
+  const readDataset = (name) => JSON.parse(gunzipSync(readFileSync(new URL(`../../public/ivtm/${name}.json.gz`, import.meta.url))));
+  const { names, provinces, catalogYear } = readDataset("municipalities");
+  const rates = readDataset("rates");
+  assert.equal(Object.keys(names).length, 8132);
+  assert.equal(names["44216"], "Teruel");
+  assert.equal(provinces["44"][1], "Aragón");
+  assert.equal(Object.keys(rates.rates).every((code) => code in names), true);
+  const municipality = {
+    ineCode: "44216", name: "Teruel", provinceCode: "44", provinceName: "Teruel",
+    autonomousCommunityCode: "02", autonomousCommunityName: "Aragón", catalogYear,
+  };
+  const expected = [
+    ["2026-01-24", 4, 127.25], ["2026-03-31", 4, 127.25], ["2026-04-01", 3, 95.44],
+    ["2026-07-26", 2, 63.63], ["2026-10-01", 1, 31.81], ["2026-12-31", 1, 31.81],
+  ];
+  for (const [registrationDate, remaining, firstYear] of expected) {
+    const quote = estimateImportIvtm({ municipality, rates, registrationDate, fiscalHorsepower: 13.3, today: "2026-12-10", annualAmount: null });
+    assert.equal(quote.annual, 127.25);
+    assert.equal(quote.firstYear, firstYear);
+    assert.equal(quote.proration.remaining, remaining);
+    assert.equal(quote.confirmedForYear, true);
   }
+  const future = estimateImportIvtm({ municipality, rates, registrationDate: "2027-10-01", fiscalHorsepower: 13.3, today: "2026-12-10", annualAmount: null });
+  assert.equal(future.referenceYear, 2026);
+  assert.equal(future.confirmedForYear, false);
+  assert.equal(future.firstYear, 31.81);
 });
 
-test("las instrucciones compactas aparecen antes de la calculadora manual", () => {
-  const firstStepIndex = pageSource.indexOf("Indica el modelo o adjunta la documentación");
-  const secondStepIndex = pageSource.indexOf("Explica quién compra, quién vende y el municipio");
-  const thirdStepIndex = pageSource.indexOf("Recibe la estimación de IEDMT, ITP/TPO, IVTM y DGT");
-  const manualIndex = pageSource.indexOf("¿Prefieres calcular manualmente el IEDMT?");
-
-  assert.ok(firstStepIndex !== -1 && secondStepIndex !== -1 && thirdStepIndex !== -1 && manualIndex !== -1);
-  assert.ok(firstStepIndex < secondStepIndex);
-  assert.ok(secondStepIndex < thirdStepIndex);
-  assert.ok(thirdStepIndex < manualIndex);
+test("el IVTM distingue la cuota sin verificar y el prorrateo foral", async () => {
+  const { estimateImportIvtm } = await import("./importIvtm.ts");
+  const base = { rates: null, fiscalHorsepower: 12, today: "2026-12-10", registrationDate: "2026-05-01", annualAmount: null };
+  const municipality = (ineCode) => ({ ineCode, provinceCode: ineCode.slice(0, 2), catalogYear: 2026 });
+  const missing = estimateImportIvtm({ ...base, municipality: municipality("44019") });
+  assert.equal(missing.annual, null);
+  assert.equal(missing.confirmedForYear, false);
+  const manual = estimateImportIvtm({ ...base, municipality: municipality("44019"), annualAmount: 100 });
+  assert.equal(manual.firstYear, 75);
+  assert.equal(manual.manual, true);
+  const navarra = estimateImportIvtm({ ...base, municipality: municipality("31201") });
+  assert.equal(navarra.annual, 66.28);
+  assert.equal(navarra.firstYear, 49.71);
+  const bilbao = estimateImportIvtm({ ...base, municipality: municipality("48020") });
+  assert.equal(bilbao.annual, 153.25);
+  assert.equal(bilbao.proration.unit, "month");
+  assert.equal(bilbao.proration.remaining, 8);
+  assert.equal(bilbao.firstYear, 102.17);
+  const donostia = estimateImportIvtm({
+    ...base, municipality: municipality("20069"), fiscalHorsepower: 16, registrationDate: "2026-03-01",
+  });
+  assert.equal(donostia.firstYear, 252.87);
+  const vitoria = estimateImportIvtm({ ...base, municipality: municipality("01059"), registrationDate: "2026-12-31" });
+  assert.equal(vitoria.proration.unit, "day");
+  assert.equal(vitoria.proration.remaining, 1);
+  assert.equal(vitoria.firstYear, 0.46);
 });
 
-test("la calculadora manual esta cerrada en una URL limpia y los ejemplos no la abren", () => {
-  const helperSource = getOpenStateHelperSource();
-
-  assert.match(pageSource, /const \[isManualCalculatorOpen, setIsManualCalculatorOpen\] = useState\(\(\) => hasManualCalculatorUrlParameters\(searchParams\)\)/);
-  assert.match(helperSource, /CALCULATOR_PREFILL_PARAM_NAMES\.some\(\(paramName\) => params\.has\(paramName\)\)/);
-  assert.doesNotMatch(helperSource, /PRECIO_DEFAULT|EMISIONES_DEFAULT|MESES_DEFAULT|result|examples|calculateRegistrationTax/);
-});
-
-test("solo parametros compatibles abren la calculadora manual", () => {
-  for (const paramName of ["valor_boe", "co2", "antiguedad_meses", "territoryId", "tramo"]) {
-    assert.match(pageSource, new RegExp(`"${paramName}"`));
-  }
-
-  const helperSource = getOpenStateHelperSource();
-  assert.match(helperSource, /params\.has\(paramName\)/);
-  assert.doesNotMatch(helperSource, /params\.size|Array\.from\(params|params\.keys/);
-});
-
-test("un parametro compatible invalido tambien abre el panel por presencia", () => {
-  assert.match(pageSource, /const initialBoeValueParam = getInitialNumberParam\(searchParams, BOE_PARAM_NAMES, PRECIO_DEFAULT\)/);
-  assert.match(pageSource, /const initialEmissionsParam = getInitialNumberParam\(searchParams, CO2_PARAM_NAMES, EMISIONES_DEFAULT\)/);
-  assert.match(pageSource, /const initialMonthsParam = getInitialIntegerParam\(searchParams, MONTH_PARAM_NAMES, MESES_DEFAULT\)/);
-  assert.match(getOpenStateHelperSource(), /params\.has\(paramName\)/);
-});
-
-test("el control del desplegable expone aria y el contenido cerrado no se renderiza", () => {
-  const block = getManualDisclosureBlock();
-
-  assert.match(block, /<button type="button" aria-expanded=\{isManualCalculatorOpen\} aria-controls=\{MANUAL_CALCULATOR_PANEL_ID\}/);
-  assert.match(block, /id=\{MANUAL_CALCULATOR_PANEL_ID\}/);
-  assert.match(block, /\{isManualCalculatorOpen && \(/);
-  assert.match(block, /ABRIR CALCULADORA MANUAL/);
-  assert.match(block, /CERRAR CALCULADORA MANUAL/);
-  assert.match(block, /focus-visible:ring-2/);
-});
-
-test("los controles manuales siguen dentro del panel desplegable", () => {
-  const block = getManualDisclosureBlock();
-
-  assert.match(block, /id="calculadora-inputs"/);
-  assert.match(block, /setBoeValueInput\(event\.target\.value\)/);
-  assert.match(block, /setEmissionsInput\(event\.target\.value\)/);
-  assert.match(block, /setFirstRegistrationDate\(event\.target\.value\)/);
-  assert.match(block, /setTerritoryId\(event\.target\.value\)/);
-  assert.match(block, /CalculatorLeadCapture/);
-  assert.match(block, /handleWhatsAppVerification/);
-  assert.match(block, /resetCalculadora/);
-});
-
-test("no se altera el parser ni el resultado fiscal central", () => {
-  assert.match(pageSource, /getInitialNumberParam\(searchParams, BOE_PARAM_NAMES, PRECIO_DEFAULT\)/);
-  assert.match(pageSource, /getInitialRateParam\(searchParams, \["tramo"\]\)/);
-  assert.match(pageSource, /calculateRegistrationTax\(\{ boeValue: boeValue \?\? Number\.NaN, emissions: emissions \?\? Number\.NaN/);
-  assert.match(pageSource, /getCalculatorActionState\(\{ hasInvalidBoeValue, hasInvalidEmissions, hasInvalidLegacyMonths, hasInvalidFirstRegistrationDate/);
-});
-
-test("la animacion inicial respeta prefers-reduced-motion", () => {
-  assert.match(cssSource, /@keyframes pgc-assistant-promo-enter/);
-  assert.match(cssSource, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*\.pgc-assistant-promo[\s\S]*animation: pgc-assistant-promo-enter/);
-  assert.match(cssSource, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.pgc-assistant-promo[\s\S]*animation: none/);
-});
-
-test("la animacion horizontal no puede provocar overflow movil por desplazamiento inicial", () => {
-  const keyframesMatch = cssSource.match(/@keyframes pgc-assistant-promo-enter\s*\{([\s\S]*?)\n\}/);
-
-  assert.ok(keyframesMatch, "promo animation keyframes should exist");
-  assert.doesNotMatch(keyframesMatch[1], /translateX\(-18px\)/);
-
-  const translateXMatch = keyframesMatch[1].match(/translateX\((-?\d+(?:\.\d+)?)px\)/);
-  assert.ok(translateXMatch, "promo animation should keep a horizontal translateX entry");
-  assert.ok(Math.abs(Number(translateXMatch[1])) <= 8);
-});
-
-test("la solucion no introduce clipping horizontal global", () => {
-  assert.doesNotMatch(cssSource, /\b(?:html|body|main)\s*\{[\s\S]*overflow-x\s*:\s*(?:hidden|clip)/);
-  assert.doesNotMatch(cssSource, /(?:overflow-x-hidden|overflow-x-clip)/);
-});
-
-test("el bloque principal y el desplegable incluyen restricciones responsive", () => {
-  const assistantBlock = getPrimaryAssistantBlock();
-  const manualBlock = getManualDisclosureBlock();
-
-  assert.match(assistantBlock, /max-w-full/);
-  assert.match(assistantBlock, /overflow-hidden/);
-  assert.match(assistantBlock, /grid gap-5/);
-  assert.match(assistantBlock, /w-full/);
-  assert.match(manualBlock, /flex flex-col/);
-  assert.match(manualBlock, /w-full/);
-  assert.match(manualBlock, /md:w-auto/);
+test("la fecha española cambia la depreciación de matriculación y conserva la fecha de compra del ITP", async () => {
+  const { estimateImportTaxes } = await import("./importTaxEstimate.ts");
+  const result = estimateImportTaxes({
+    registrationInput: { boeValue: 35100, emissions: 138, territoryId: "peninsula_general", calculationDate: "2026-12-10" },
+    date: "2016-12-09",
+    today: "2026-06-01",
+    purchase: {
+      buyerRegion: "Aragón", buyerProvince: "Teruel", sellerType: "private",
+      transactionDate: "2026-06-01", purchasePrice: 12000, vehicleCategory: "passenger_car",
+      engineDisplacement: 1995, originalBoeValue: 35100,
+    },
+  });
+  assert.deepEqual(result.registrationRange, { minimum: 225.39, maximum: 225.39 });
+  assert.deepEqual(result.transferRange, { minimum: 480, maximum: 480 });
 });

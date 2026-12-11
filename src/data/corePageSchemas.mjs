@@ -63,7 +63,17 @@ export const calculatorFaqs = [
   {
     question: "Que datos necesito para usar la calculadora?",
     answer:
-      "Necesitas Valor BOE del vehiculo nuevo, fecha de primera matriculacion, emisiones oficiales de CO2 acreditadas, territorio de matriculacion, condicion del vehiculo y norma de emisiones si consta en la documentacion.",
+      "Indica el territorio de matriculación, el CO₂ oficial, la fecha de primera matriculación y el valor BOE. Puedes buscar el valor por marca y modelo en la calculadora. Si el tipo aplicable es del 0 %, puedes estimar la cuota con el territorio y el CO₂.",
+  },
+  {
+    question: "¿Cuándo se paga ITP al comprar un coche en Alemania?",
+    answer:
+      "Si compras un coche usado a un profesional que figura como vendedor en la factura, el ITP de la compra es 0 €. Si compras a un particular, se aplica la regla de tu comunidad autónoma. La calculadora solicita el precio acordado cuando afecta al importe.",
+  },
+  {
+    question: "¿Cuánto pagaré de impuesto de circulación el primer año?",
+    answer:
+      "Elige el municipio y la fecha de matriculación en España. La calculadora utiliza la potencia fiscal del coche y la tarifa del ejercicio disponible. En el régimen común se cobra por trimestres naturales, incluido el de matriculación. El prorrateo se adapta a la norma foral donde corresponda.",
   },
   {
     question: "La cuota es definitiva?",
@@ -73,7 +83,7 @@ export const calculatorFaqs = [
   {
     question: "Que casos no calcula automaticamente?",
     answer:
-      "La calculadora deriva a revision individual vehiculos nuevos, casos sin CO2 acreditado, fechas anteriores al 01/01/2008 o fuera de la matriz historica implementada y territorios con fiscalidad indirecta especifica como Canarias, Ceuta o Melilla.",
+      "Derivamos a revisión los vehículos nuevos, los casos sin CO₂ acreditado y los trámites en Canarias, Ceuta y Melilla. Para calcular la base imponible detallada, la matriz histórica comienza el 1 de enero de 2008.",
   },
   {
     question: "Que CO2 debo introducir?",

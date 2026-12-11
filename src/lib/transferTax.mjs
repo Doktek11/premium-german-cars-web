@@ -93,6 +93,7 @@ export const TRANSFER_TAX_WARNING_CODES = {
   TERRITORY_HISTORIC_STATUS_REQUIRED: "TERRITORY_HISTORIC_STATUS_REQUIRED",
   GALICIA_ZERO_EMISSION_STATUS_REQUIRED: "GALICIA_ZERO_EMISSION_STATUS_REQUIRED",
   GALICIA_ENGINE_DISPLACEMENT_REQUIRED: "GALICIA_ENGINE_DISPLACEMENT_REQUIRED",
+  ARAGON_ENGINE_DISPLACEMENT_REQUIRED: "ARAGON_ENGINE_DISPLACEMENT_REQUIRED",
   MURCIA_ENGINE_DISPLACEMENT_REQUIRED: "MURCIA_ENGINE_DISPLACEMENT_REQUIRED",
   CANARY_ENGINE_DISPLACEMENT_REQUIRED: "CANARY_ENGINE_DISPLACEMENT_REQUIRED",
   MADRID_REDUCED_VALUATION_STATUS_REQUIRED: "MADRID_REDUCED_VALUATION_STATUS_REQUIRED",
@@ -174,6 +175,8 @@ const WARNING_MESSAGES_BY_CODE = {
     "Galicia exige confirmar el distintivo ambiental 0 emisiones para elegir entre tipo 0% y la regla ordinaria o cuota fija.",
   [TRANSFER_TAX_WARNING_CODES.GALICIA_ENGINE_DISPLACEMENT_REQUIRED]:
     "Galicia exige cilindrada para decidir la cuota fija de turismos o todoterrenos con uso igual o superior a quince anos.",
+  [TRANSFER_TAX_WARNING_CODES.ARAGON_ENGINE_DISPLACEMENT_REQUIRED]:
+    "En Aragon hace falta la cilindrada para decidir la cuota de vehiculos de mas de diez anos.",
   [TRANSFER_TAX_WARNING_CODES.MURCIA_ENGINE_DISPLACEMENT_REQUIRED]:
     "Murcia exige cilindrada para decidir la cuota fija de vehiculos con mas de doce anos y si existe no obligacion de presentar.",
   [TRANSFER_TAX_WARNING_CODES.CANARY_ENGINE_DISPLACEMENT_REQUIRED]:
@@ -747,10 +750,19 @@ function calculateTaxableScenario({
     warningCodes.push(appliedRule.warningCode);
     if (appliedRule.warningCode === TRANSFER_TAX_WARNING_CODES.MISSING_FIRST_REGISTRATION_DATE) {
       missingFields.push("firstRegistrationDate");
+    } else if (appliedRule.warningCode === TRANSFER_TAX_WARNING_CODES.ARAGON_ENGINE_DISPLACEMENT_REQUIRED) {
+      missingFields.push("engineDisplacement");
     }
   }
 
   const calculationBlockedBySpecialRule = appliedRule?.blocksCalculation === true;
+  const aragonFixedFee = territoryRule?.id === "aragon" && appliedRule?.fixedFee !== undefined;
+  const amountWarnings = aragonFixedFee
+    ? warningCodes.filter((code) => ![TRANSFER_TAX_WARNING_CODES.MISSING_PURCHASE_PRICE, TRANSFER_TAX_WARNING_CODES.MISSING_OFFICIAL_MARKET_VALUE].includes(code))
+    : warningCodes;
+  const amountMissingFields = aragonFixedFee
+    ? missingFields.filter((field) => field !== "purchasePrice" && field !== "officialMarketValue")
+    : missingFields;
   const rate = !calculationBlockedBySpecialRule && appliedRule?.rate !== undefined
     ? appliedRule.rate
     : (!calculationBlockedBySpecialRule && territoryCanCalculate ? territoryRule.generalRate : null);
@@ -760,7 +772,7 @@ function calculateTaxableScenario({
     !calculationBlockedBySpecialRule &&
     territoryCanCalculate &&
     vehicleCategory !== null &&
-    baseResult.confirmed &&
+    (baseResult.confirmed || aragonFixedFee) &&
     (fixedFee !== null || rate !== null)
   );
   const canCalculateProvisional = Boolean(
@@ -768,10 +780,10 @@ function calculateTaxableScenario({
     !calculationBlockedBySpecialRule &&
     territoryCanCalculate &&
     vehicleCategory !== null &&
-    baseResult.value !== null &&
+    (baseResult.value !== null || aragonFixedFee) &&
     (fixedFee !== null || rate !== null)
   );
-  const amount = canCalculateProvisional ? calculateAmount(baseResult.value, rate, fixedFee) : null;
+  const amount = canCalculateProvisional ? calculateAmount(baseResult.value ?? 0, rate, fixedFee) : null;
   const minimumAmount = purchasePrice !== null && canCalculateProvisional
     ? calculateAmount(purchasePrice, rate, fixedFee)
     : amount;
@@ -812,9 +824,9 @@ function calculateTaxableScenario({
     assumptions,
     filingRequirement: canCalculateProvisional ? TRANSFER_TAX_FILING_REQUIREMENTS.REQUIRED : TRANSFER_TAX_FILING_REQUIREMENTS.UNKNOWN,
     filingForm: canCalculateProvisional ? "620" : null,
-    warnings: getWarningsFromCodes(warningCodes),
-    warningCodes: dedupeWarningCodes(warningCodes),
-    missingFields: uniqueStrings(missingFields),
+    warnings: getWarningsFromCodes(amountWarnings),
+    warningCodes: dedupeWarningCodes(amountWarnings),
+    missingFields: uniqueStrings(amountMissingFields),
     evidence,
     normalizedCountries,
   });
@@ -2572,6 +2584,14 @@ function getApplicableTerritoryRule({
   transactionDate,
   isHistoricVehicle,
 }) {
+  if (territoryRule.id === "aragon") {
+    const ageMatches = ruleAgeMatches({ minAgeMonthsExclusive: 120 }, firstRegistrationDate, transactionDate);
+    if (isHistoricVehicle) return { warningCode: TRANSFER_TAX_WARNING_CODES.HISTORIC_VEHICLE_REQUIRES_REVIEW, blocksCalculation: true };
+    if (ageMatches === true && engineDisplacement === null) {
+      return { warningCode: TRANSFER_TAX_WARNING_CODES.ARAGON_ENGINE_DISPLACEMENT_REQUIRED, blocksCalculation: true };
+    }
+  }
+
   for (const specialRule of territoryRule.specialRules) {
     if (!ruleVehicleMatches(specialRule, vehicleCategory)) continue;
     if (!ruleFiscalHorsepowerMatches(specialRule, fiscalHorsepower)) continue;
@@ -2633,7 +2653,11 @@ function ruleAgeMatches(rule, firstRegistrationDate, transactionDate) {
     return "missing";
   }
 
-  return months > rule.minAgeMonthsExclusive;
+  if (months !== rule.minAgeMonthsExclusive) return months > rule.minAgeMonthsExclusive;
+
+  // A full date can distinguish the anniversary from the days immediately after it.
+  const day = (value) => value instanceof Date ? value.getUTCDate() : Number(String(value).slice(8));
+  return day(firstRegistrationDate) > 0 && day(transactionDate) > day(firstRegistrationDate);
 }
 
 function getMonthsBetween(firstRegistrationDate, transactionDate) {

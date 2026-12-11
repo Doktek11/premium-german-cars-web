@@ -22,6 +22,7 @@ import { estimateImportIvtm } from "../lib/importIvtm";
 import type { ImportIvtmRates, Municipality } from "../lib/importIvtm";
 import { getIvtmProrationFromRegistrationDate } from "../lib/municipalVehicleTax.mjs";
 import { estimateImportTaxes } from "../lib/importTaxEstimate";
+import { calculateRegistrationFee } from "../lib/registrationFee.mjs";
 
 const BOE_PARAM_NAMES = ["valor", "valor_boe", "valorBoe", "precio", "valor_fiscal", "valorFiscal"];
 const CO2_PARAM_NAMES = ["co2", "emisiones", "emisiones_co2", "emisionesCO2"];
@@ -185,8 +186,6 @@ export const CalculadoraImpuestos = () => {
   const registrationRange = showZero ? { minimum: 0, maximum: 0 } : eligibleForEstimate ? estimate.registrationRange : null;
   const quote = registrationRange?.maximum ?? null;
   const transferUsesCurrentBoe = seller !== "private" || transferFixed || boeValueYear === purchaseTaxYear;
-  const registrationAndPurchase = registrationRange && transferRange && transferUsesCurrentBoe && (usesRegistrationYearBoe || showZero)
-    ? (showZero ? transferRange : estimate.jointRange) : null;
   const parsedAnnualIvtm = parseCalculatorBoeValue(annualIvtmInput);
   const annualIvtm = parsedAnnualIvtm !== null && parsedAnnualIvtm >= 0
     && Number.isSafeInteger(Math.round(parsedAnnualIvtm * 100)) ? parsedAnnualIvtm : null;
@@ -195,10 +194,17 @@ export const CalculadoraImpuestos = () => {
     registrationDate: plannedRegistrationDate, today: calculationDate, annualAmount: annualIvtm,
   });
   const circulationForTotal = !spanishDateConflicts && ivtm?.confirmedForYear ? ivtm.firstYear : null;
-  const totalWithCirculation = registrationAndPurchase !== null && circulationForTotal !== null;
-  const combinedRange = registrationAndPurchase && circulationForTotal !== null
-    ? { minimum: registrationAndPurchase.minimum + circulationForTotal, maximum: registrationAndPurchase.maximum + circulationForTotal }
-    : registrationAndPurchase;
+  const dgtFee = calculateRegistrationFee({
+    procedure: "ordinary_vehicle_registration", vehicleType: "passenger_car", currency: "EUR",
+    feeDate: plannedRegistrationDate || calculationDate, calculationDate,
+  });
+  const dgtFeeAmount = dgtFee.amount ?? dgtFee.referenceAmount;
+  const registrationCost = registrationRange && (usesRegistrationYearBoe || showZero)
+    && circulationForTotal !== null && dgtFeeAmount !== null && dgtFee.feeYear === registrationTaxYear
+    ? {
+      minimum: Math.round((registrationRange.minimum + circulationForTotal + dgtFeeAmount) * 100) / 100,
+      maximum: Math.round((registrationRange.maximum + circulationForTotal + dgtFeeAmount) * 100) / 100,
+    } : null;
   const ivtmProration = ivtm?.proration;
   const ivtmPeriod = ivtmProration ? ivtmPeriodLabels[ivtmProration.unit] : null;
   const ivtmLoading = hasMunicipality && ivtmRates === null && !ivtmRatesFailed && ivtm?.annual == null;
@@ -210,10 +216,7 @@ export const CalculadoraImpuestos = () => {
     : ivtm?.annual == null ? "La cuota anual de este municipio está pendiente de confirmar."
     : !plannedRegistrationDate ? "Indica cuándo matricularás el coche en España para calcular el primer año."
     : null;
-  const dateChangesAmount = Boolean(
-    registrationRange && registrationRange.minimum !== registrationRange.maximum
-    || transferRange && transferRange.minimum !== transferRange.maximum
-  );
+  const registrationDateChangesAmount = registrationRange && registrationRange.minimum !== registrationRange.maximum;
   const needsReview = !usedVehicle || noAccreditedEmissions
     || (Boolean(territoryId) && !result.territoryForRate.supportedAutomaticCalculation)
     || estimate.showsReview;
@@ -302,6 +305,8 @@ export const CalculadoraImpuestos = () => {
       transferRange && `${transferUsesCurrentBoe ? "ITP estimado" : "ITP de referencia"}: ${moneyRange(transferRange)}`,
       plannedRegistrationDate && `Fecha prevista en España: ${plannedRegistrationDate}`,
       circulationForTotal !== null && `IVTM del primer año: ${euroExact(circulationForTotal)}`,
+      registrationCost && `Tasa DGT: ${euroExact(dgtFeeAmount)}`,
+      registrationCost && `Total estimado para matricular: ${moneyRange(registrationCost)}`,
     ].filter(Boolean).join(" · ");
     const message = ["Hola, vengo de la calculadora de PGC. ¿Me ayudáis a comprobar el impuesto y el coste de importación?", data, "Enlace del anuncio: "].filter(Boolean).join("\n");
     window.open(`https://wa.me/34603743608?text=${encodeURIComponent(message)}`, "_blank");
@@ -320,7 +325,7 @@ export const CalculadoraImpuestos = () => {
         <div className="container mx-auto max-w-5xl">
           <header className="mb-5 text-left">
             <h1 className="mb-3 text-2xl font-serif font-bold uppercase leading-tight tracking-tighter sm:text-3xl md:text-4xl">Calculadora de impuesto de matriculacion para coches importados</h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-gray-400 sm:text-base">Estima la matriculación, el ITP y el impuesto de circulación de un coche usado importado de Alemania.</p>
+            <p className="max-w-2xl text-sm leading-relaxed text-gray-400 sm:text-base">Calcula cuánto te costará matricular en España un coche usado de Alemania.</p>
           </header>
 
           <section aria-label="Calculadora de impuestos de importación" className="mb-8 text-left">
@@ -376,43 +381,16 @@ export const CalculadoraImpuestos = () => {
                   }} />
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className={labelClass} htmlFor="import-seller">¿A quién se lo compras?</label>
-                    <select id="import-seller" className={fieldClass} value={seller} onChange={(event) => setSeller(event.target.value)}>
-                      <option value="">Elige el vendedor</option>
-                      <option value="professional">Profesional que te emite factura</option>
-                      <option value="private">Particular con contrato de compraventa</option>
-                      <option value="unknown">Aún no lo sé</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className={labelClass} htmlFor="iedmt-co2">CO₂ del coche (g/km)</label>
-                    <input id="iedmt-co2" type="text" inputMode="decimal" placeholder="Ej. 138" className={fieldClass}
-                      value={emissionsInput || (electricCar ? "0" : "")} disabled={noAccreditedEmissions}
-                      aria-describedby="iedmt-co2-hint" aria-invalid={Boolean(emissionsInput.trim()) && !noAccreditedEmissions && emissions === null}
-                      onChange={(event) => setEmissionsInput(event.target.value)} />
-                    <p id="iedmt-co2-hint" className={hintClass}>{emissionsInput.trim() && !noAccreditedEmissions && emissions === null
-                      ? "Introduce un número entre 0 y 600." : electricCar ? "Valor rellenado para la versión eléctrica seleccionada." : "Búscalo en el anuncio o en la casilla V.7 de la documentación alemana."}</p>
-                  </div>
+                <div>
+                  <label className={labelClass} htmlFor="iedmt-co2">CO₂ del coche (g/km)</label>
+                  <input id="iedmt-co2" type="text" inputMode="decimal" placeholder="Ej. 138" className={fieldClass}
+                    value={emissionsInput || (electricCar ? "0" : "")} disabled={noAccreditedEmissions}
+                    aria-describedby="iedmt-co2-hint" aria-invalid={Boolean(emissionsInput.trim()) && !noAccreditedEmissions && emissions === null}
+                    onChange={(event) => setEmissionsInput(event.target.value)} />
+                  <p id="iedmt-co2-hint" className={hintClass}>{emissionsInput.trim() && !noAccreditedEmissions && emissions === null
+                    ? "Introduce un número entre 0 y 600." : electricCar ? "Valor rellenado para la versión eléctrica seleccionada." : "Búscalo en el anuncio o en la casilla V.7 de la documentación alemana."}</p>
                 </div>
 
-                {seller === "private" && (!transferFixed || purchasePriceInput) && (
-                  <div>
-                    <label className={labelClass} htmlFor="import-purchase-price">Precio acordado con el vendedor (€)</label>
-                    <input id="import-purchase-price" type="text" inputMode="decimal" placeholder="Ej. 12.000" className={fieldClass}
-                      value={purchasePriceInput} onChange={(event) => setPurchasePriceInput(event.target.value)}
-                      aria-invalid={Boolean(purchasePriceInput.trim()) && purchasePrice === null} />
-                  </div>
-                )}
-
-                {seller === "private" && (transferMissing.has("engineDisplacement") || displacementInput) && (
-                  <div>
-                    <label className={labelClass} htmlFor="import-displacement">Cilindrada (cm³)</label>
-                    <input id="import-displacement" type="text" inputMode="numeric" placeholder="Ej. 1.995" className={fieldClass}
-                      value={displacementInput} onChange={(event) => setDisplacementInput(event.target.value)} />
-                  </div>
-                )}
                 {((seller === "private" && transferMissing.has("fiscalHorsepower"))
                   || (municipality && selectedCar?.fiscalHorsepower == null && annualIvtm === null) || fiscalHorsepowerInput) && (
                   <div>
@@ -425,23 +403,6 @@ export const CalculadoraImpuestos = () => {
                     <p className={hintClass}>Se rellena al elegir la versión si consta en la tabla. También figura en la ficha técnica española.</p>
                   </div>
                 )}
-
-                {seller === "private" && activePurchaseQuestions.map(([key, question]) => (
-                  <div key={key}>
-                    <label className={labelClass} htmlFor={`import-${key}`}>{question}</label>
-                    <select id={`import-${key}`} className={fieldClass} value={purchaseAnswers[key] ?? ""}
-                      onChange={(event) => {
-                        const answer = event.target.value;
-                        setPurchaseAnswers((previous) => ({
-                          ...previous, [key]: answer === "yes" || answer === "no" ? answer : undefined,
-                        }));
-                      }}>
-                      <option value="">Selecciona el dato si lo conoces</option>
-                      <option value="yes">Sí</option>
-                      <option value="no">No</option>
-                    </select>
-                  </div>
-                ))}
 
                 <div className="flex flex-wrap items-start justify-between gap-3 border-t border-white/10 pt-3">
                   <details open={getInitialVehicleCondition(searchParams) !== VEHICLE_CONDITIONS.USED_IMPORTED || getInitialSpecialCase(searchParams) || Boolean(getInitialRawParamValue(searchParams, BOE_PARAM_NAMES)) || undefined} className="min-w-0">
@@ -499,17 +460,6 @@ export const CalculadoraImpuestos = () => {
                     )}
                   </div>
                   <div className="border-t border-white/10 pt-3">
-                    <h2 className="mb-1 text-sm font-bold text-gold-300">ITP de la compra</h2>
-                    {transferRange ? (
-                      <>
-                        <p className="text-2xl font-serif font-bold text-white" data-itp-quote>{moneyRange(transferRange)}</p>
-                        {seller === "professional" && <p className={hintClass}>Compra a profesional que emite la factura.</p>}
-                        {!transferUsesCurrentBoe && <p className={hintClass}>Referencia con la tabla BOE {boeValueYear}. Confirma la valoración del ejercicio {purchaseTaxYear}.</p>}
-                        {transferFixed && <p className={hintClass}>Cuota fija según la antigüedad y la cilindrada.</p>}
-                      </>
-                    ) : <p className="text-sm text-gray-300">{transferMessage}</p>}
-                  </div>
-                  <div className="border-t border-white/10 pt-3">
                     <h2 className="mb-1 text-sm font-bold text-gold-300">Impuesto de circulación (IVTM)</h2>
                     {ivtm?.annual != null && !ivtm.review && (
                       <dl className="mt-2 space-y-2 text-sm">
@@ -546,13 +496,27 @@ export const CalculadoraImpuestos = () => {
                       </details>
                     )}
                   </div>
-                  {combinedRange && (
-                    <div className="border-t border-white/10 pt-3">
-                      <p className="text-sm font-bold text-gold-300">{totalWithCirculation ? "Total de impuestos del primer año" : "Subtotal de matriculación e ITP"}</p>
-                      <p className="mt-1 text-3xl font-serif font-bold text-white" data-import-tax-total>{moneyRange(combinedRange)}</p>
-                    </div>
-                  )}
-                  {dateChangesAmount && (
+                  <div className="border-t border-white/10 pt-3">
+                    <h2 className="mb-1 text-sm font-bold text-gold-300">Tasa de la DGT</h2>
+                    {dgtFeeAmount !== null ? (
+                      <p className="text-2xl font-serif font-bold text-white" data-dgt-registration-fee>{euroExact(dgtFeeAmount)}</p>
+                    ) : <p className="text-sm text-gray-300">Tasa pendiente de confirmar para {registrationTaxYear}.</p>}
+                    {dgtFeeAmount !== null && dgtFee.feeYear !== registrationTaxYear && (
+                      <p className={hintClass}>Referencia de {dgtFee.feeYear}. Confirma la tasa del ejercicio {registrationTaxYear}.</p>
+                    )}
+                    <a href="https://sede.dgt.gob.es/es/vehiculos/matriculaciones-de-vehiculos/matriculacion-ordinaria/"
+                      target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-gold-300 underline">Consultar la tasa 1.1 en la DGT</a>
+                  </div>
+                  <div className="rounded-xl border border-gold-400/35 bg-gold-400/10 p-4">
+                    <h2 className="text-sm font-bold text-gold-300">Total estimado para matricular</h2>
+                    {registrationCost ? (
+                      <p className="mt-1 text-3xl font-serif font-bold text-white" data-import-tax-total>{moneyRange(registrationCost)}</p>
+                    ) : (
+                      <p className="mt-1 text-sm text-gray-300">Disponible cuando estén calculados los tres importes de arriba.</p>
+                    )}
+                    <p className={hintClass}>ITP de la compra, ITV, placas y gestoría se presupuestan aparte.</p>
+                  </div>
+                  {registrationDateChangesAmount && (
                     <p className="rounded-lg border border-gold-400/20 bg-gold-400/5 p-3 text-sm text-gold-100">
                       El importe cambia según la fecha de primera matriculación. Añade el mes o el día exacto de la casilla B para precisar la cifra.
                     </p>
@@ -579,7 +543,63 @@ export const CalculadoraImpuestos = () => {
                   </details>
                 )}
                 {urlParameterWarnings.map((warning) => <p key={warning} className="mt-3 text-xs text-gold-200">{warning}</p>)}
-                {(registrationRange || transferRange || ivtm?.annual != null) && <p className="mt-4 text-xs leading-relaxed text-gray-400">El ITP se estima para una compra hoy. El coste completo de importación incluye también transporte, trámites y los demás impuestos que correspondan.</p>}
+                <details key={lookupVersion} className="mt-4 rounded-xl border border-white/10 px-3">
+                  <summary className="cursor-pointer py-2.5 text-sm font-semibold text-gray-300">Consultar ITP de la compra</summary>
+                  <div className="space-y-3 pb-3 pt-1">
+                    <div>
+                      <label className={labelClass} htmlFor="import-seller">¿A quién se lo compras?</label>
+                      <select id="import-seller" className={fieldClass} value={seller} onChange={(event) => setSeller(event.target.value)}>
+                        <option value="">Elige el vendedor</option>
+                        <option value="professional">Profesional que te emite factura</option>
+                        <option value="private">Particular con contrato de compraventa</option>
+                        <option value="unknown">Aún no lo sé</option>
+                      </select>
+                    </div>
+                    {seller === "private" && (!transferFixed || purchasePriceInput) && (
+                      <div>
+                        <label className={labelClass} htmlFor="import-purchase-price">Precio acordado con el vendedor (€)</label>
+                        <input id="import-purchase-price" type="text" inputMode="decimal" placeholder="Ej. 12.000" className={fieldClass}
+                          value={purchasePriceInput} onChange={(event) => setPurchasePriceInput(event.target.value)}
+                          aria-invalid={Boolean(purchasePriceInput.trim()) && purchasePrice === null} />
+                      </div>
+                    )}
+                    {seller === "private" && (transferMissing.has("engineDisplacement") || displacementInput) && (
+                      <div>
+                        <label className={labelClass} htmlFor="import-displacement">Cilindrada (cm³)</label>
+                        <input id="import-displacement" type="text" inputMode="numeric" placeholder="Ej. 1.995" className={fieldClass}
+                          value={displacementInput} onChange={(event) => setDisplacementInput(event.target.value)} />
+                      </div>
+                    )}
+                    {seller === "private" && activePurchaseQuestions.map(([key, question]) => (
+                      <div key={key}>
+                        <label className={labelClass} htmlFor={`import-${key}`}>{question}</label>
+                        <select id={`import-${key}`} className={fieldClass} value={purchaseAnswers[key] ?? ""}
+                          onChange={(event) => {
+                            const answer = event.target.value;
+                            setPurchaseAnswers((previous) => ({
+                              ...previous, [key]: answer === "yes" || answer === "no" ? answer : undefined,
+                            }));
+                          }}>
+                          <option value="">Selecciona el dato si lo conoces</option>
+                          <option value="yes">Sí</option>
+                          <option value="no">No</option>
+                        </select>
+                      </div>
+                    ))}
+                    <div aria-live="polite" className="border-t border-white/10 pt-3">
+                      <h2 className="mb-1 text-sm font-bold text-gold-300">ITP de la compra</h2>
+                      {transferRange ? (
+                        <>
+                          <p className="text-2xl font-serif font-bold text-white" data-itp-quote>{moneyRange(transferRange)}</p>
+                          {seller === "professional" && <p className={hintClass}>Compra a profesional que emite la factura.</p>}
+                          {!transferUsesCurrentBoe && <p className={hintClass}>Referencia con la tabla BOE {boeValueYear}. Confirma la valoración del ejercicio {purchaseTaxYear}.</p>}
+                          {transferFixed && <p className={hintClass}>Cuota fija según la antigüedad y la cilindrada.</p>}
+                          {transferRange.minimum !== transferRange.maximum && <p className={hintClass}>Añade la fecha de primera matriculación para precisar el ITP.</p>}
+                        </>
+                      ) : <p className="text-sm text-gray-300">{transferMessage}</p>}
+                    </div>
+                  </div>
+                </details>
 
                 <button type="button" onClick={handleWhatsAppVerification} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-4 py-2.5 text-sm font-bold text-black hover:bg-white focus-visible:ring-2 focus-visible:ring-gold-300">
                   {quote === null ? "Enviar el anuncio por WhatsApp" : "Verificar mi coche por WhatsApp"} <ArrowRight size={15} aria-hidden="true" />

@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 
 import { calculateMunicipalVehicleTax } from "./municipalVehicleTax.mjs";
 
@@ -8,8 +10,10 @@ const DEFAULT_DATA_URLS = {
   rates: new URL("../data/ivtm/municipal-rates-2025.json", import.meta.url),
   metadata: new URL("../data/ivtm/metadata.json", import.meta.url),
 };
+const PUBLISHED_RATES_URL = new URL("../../public/ivtm/rates.json.gz", import.meta.url);
 
 let defaultCachePromise = null;
+let publishedRatesPromise = null;
 
 function cloneJson(value) {
   return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
@@ -24,6 +28,22 @@ function canonicalMunicipalityCode(value) {
 async function readJson(url) {
   const text = await readFile(fileURLToPath(url), "utf8");
   return JSON.parse(text);
+}
+
+async function loadPublishedRates() {
+  const compressed = await readFile(fileURLToPath(PUBLISHED_RATES_URL));
+  const { rates, sourceYear } = JSON.parse(gunzipSync(compressed).toString("utf8"));
+  if (!Number.isInteger(sourceYear) || !rates || Array.isArray(rates) || typeof rates !== "object") {
+    throw new Error("Invalid published IVTM dataset");
+  }
+  return {
+    rates,
+    sourceYear,
+    metadata: {
+      ratesYear: sourceYear,
+      datasetSha256: { "rates.json.gz": createHash("sha256").update(compressed).digest("hex") },
+    },
+  };
 }
 
 function assertUniqueCodes(items, label) {
@@ -85,14 +105,38 @@ export async function loadIvtmData(options = {}) {
 
 export async function resolveIvtmMunicipalityData(municipalityCode, options = {}) {
   const lookup = await loadIvtmData(options);
-  return lookup.resolveMunicipalityCode(municipalityCode);
+  const resolved = lookup.resolveMunicipalityCode(municipalityCode);
+  const taxYear = options.taxYear;
+  if (!resolved.ok || options.ratesUrl || !Number.isInteger(taxYear) || taxYear <= resolved.metadata?.ratesYear) {
+    return resolved;
+  }
+
+  publishedRatesPromise ??= loadPublishedRates();
+  const published = await publishedRatesPromise;
+  const row = published.rates[resolved.municipalityCode];
+  if (!row || row[0] !== published.sourceYear || row[0] > taxYear) return resolved;
+
+  const [ratesYear, needsReview, lt8, from8To11_99, from12To15_99, from16To19_99, gte20] = row;
+  return {
+    ...resolved,
+    reason: "rate_found",
+    rate: {
+      ineCode: resolved.municipalityCode,
+      ratesYear,
+      sourceId: `hacienda-ivtm-${ratesYear}-all-municipalities`,
+      dataStatus: needsReview ? "requires_review" : "verified_municipal",
+      annualQuotaCents: { lt8, from8To11_99, from12To15_99, from16To19_99, gte20 },
+    },
+    metadata: cloneJson(published.metadata),
+  };
 }
 
 export async function calculateMunicipalVehicleTaxWithLookup(input, options = {}) {
-  const resolved = await resolveIvtmMunicipalityData(input?.municipalityCode, options);
+  const resolved = await resolveIvtmMunicipalityData(input?.municipalityCode, { ...options, taxYear: input?.taxYear });
   return calculateMunicipalVehicleTax(input, resolved);
 }
 
 export function clearIvtmDataCacheForTests() {
   defaultCachePromise = null;
+  publishedRatesPromise = null;
 }

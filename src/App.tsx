@@ -18,6 +18,7 @@ const CalculadoraImpuestos = lazyNamed(
   () => import("./pages/CalculadoraImpuestos"),
   "CalculadoraImpuestos"
 );
+const AsistenteFiscal = lazyNamed(() => import("./pages/AsistenteFiscal"), "AsistenteFiscal");
 const RevisionUnidadAlemania = lazyNamed(
   () => import("./pages/RevisionUnidadAlemania"),
   "RevisionUnidadAlemania"
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="/car/:slug" element={<CarPage />} />
           <Route path="/importacion-coches-alemania" element={<ImportacionAlemania />} />
           <Route path="/calculadora-impuesto-matriculacion" element={<CalculadoraImpuestos />} />
+          <Route path="/asistente-fiscal" element={<AsistenteFiscal />} />
           <Route path="/revision-unidad-alemania" element={<RevisionUnidadAlemania />} />
           <Route path="/preguntas-frecuentes" element={<FAQPage />} />
           <Route path="/gracias" element={<ThankYouPage />} />

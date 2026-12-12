@@ -77,10 +77,10 @@ export const Hero: React.FC = () => {
             </a>
 
             <a
-              href="/calculadora-impuesto-matriculacion"
+              href="/asistente-fiscal"
               className="px-8 py-4 sm:py-5 border border-white/20 hover:border-white text-white font-semibold text-sm uppercase tracking-widest hover:bg-white/5 transition-all duration-300 flex items-center justify-center min-h-[48px] touch-manipulation"
             >
-              Calcular impuesto de matriculación
+              Abrir el Asistente Fiscal PGC
             </a>
 
             <a

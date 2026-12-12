@@ -3046,6 +3046,12 @@
               }
             ]
           },
+          "managementFee": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "multipleOf": 0.01,
+            "description": "Optional known gestoría fee in EUR, including taxes on the service if applicable. Omit or send null when unknown."
+          },
           "options": {
             "$ref": "#/components/schemas/Options"
           }
@@ -3365,6 +3371,59 @@
           }
         }
       },
+      "RegistrationCostItemId": {
+        "type": "string",
+        "enum": ["iedmt", "ivtm", "dgt_registration_fee"]
+      },
+      "RegistrationCostSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "lineItems", "missingItems", "total", "subtotal", "managementFee", "budgetTotal"],
+        "description": "Use this summary for the cost of registering. ITP is reported separately in engineExecutions.itp.",
+        "properties": {
+          "status": {
+            "enum": ["estimated_total", "subtotal", "pending"]
+          },
+          "lineItems": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "amount", "referenceYear"],
+              "properties": {
+                "id": { "$ref": "#/components/schemas/RegistrationCostItemId" },
+                "amount": { "type": ["number", "null"] },
+                "referenceYear": {
+                  "type": ["integer", "null"],
+                  "description": "Year of an older municipal tariff used for the IVTM estimate, when applicable."
+                }
+              }
+            }
+          },
+          "missingItems": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RegistrationCostItemId" }
+          },
+          "total": {
+            "type": ["number", "null"],
+            "description": "Estimated total in EUR once all three line items have amounts."
+          },
+          "subtotal": {
+            "type": ["number", "null"],
+            "description": "Sum of available line items in EUR when at least one of the three is pending."
+          },
+          "managementFee": {
+            "type": ["number", "null"],
+            "description": "Known gestoría fee in EUR, separate from the three taxes and fees."
+          },
+          "budgetTotal": {
+            "type": ["number", "null"],
+            "description": "Estimated registration total plus gestoría, in EUR, when both are available."
+          }
+        }
+      },
       "CalculationData": {
         "type": "object",
         "additionalProperties": false,
@@ -3446,6 +3505,9 @@
           },
           "estimatedSummary": {
             "$ref": "#/components/schemas/EstimatedSummary"
+          },
+          "registrationCostSummary": {
+            "$ref": "#/components/schemas/RegistrationCostSummary"
           },
           "scenarios": {
             "type": "array",

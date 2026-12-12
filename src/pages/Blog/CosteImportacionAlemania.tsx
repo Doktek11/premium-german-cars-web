@@ -6,10 +6,35 @@ import { SEO } from "../../components/SEO";
 import { ArrowRight, Calculator } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SeoIntentLinks, seoIntentLinks } from "../../components/SeoIntentLinks";
-import { getBlogArticleJsonLd } from "../../data/blogArticleSchemas.mjs";
+import { getBlogArticleJsonLd, getBlogArticleMetadata } from "../../data/blogArticleSchemas.mjs";
 
-const articleJsonLd = getBlogArticleJsonLd(
-  "/blog/cuanto-cuesta-importar-coche-alemania-2026"
+const articlePath = "/blog/cuanto-cuesta-importar-coche-alemania-2026";
+const article = getBlogArticleMetadata(articlePath);
+const articleJsonLd = getBlogArticleJsonLd(articlePath);
+const dgtImportGuide = "https://www.dgt.es/nuestros-servicios/tu-vehiculo/quieres-traer-o-llevarte-un-vehiculo-del-extranjero/matricular-un-vehiculo-proveniente-de-la-ue/";
+type BudgetItem = { label: string; min: number; max?: number };
+const vehicleAndTransport: BudgetItem[] = [
+  { label: "Vehículo usado con factura profesional", min: 25000 },
+  { label: "Transporte", min: 1100 },
+];
+const registrationItems: BudgetItem[] = [
+  { label: "Impuesto de matriculación (IEDMT)", min: 550, max: 750 },
+  { label: "Circulación del primer año (IVTM)", min: 90 },
+  { label: "Tasa DGT redondeada", min: 100 },
+];
+const budgetExample: BudgetItem[] = [
+  ...vehicleAndTransport,
+  { label: "ITV de importación", min: 160 },
+  ...registrationItems,
+  { label: "Placas", min: 40 },
+  { label: "Gestoría", min: 220 },
+  { label: "Servicio de gestión integral presupuestado", min: 2000 },
+];
+const euro = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const formatBudget = (min: number, max = min) => min === max ? euro.format(min) : `${euro.format(min)}–${euro.format(max)}`;
+const totalExample = (items: BudgetItem[]) => formatBudget(
+  items.reduce((sum, item) => sum + item.min, 0),
+  items.reduce((sum, item) => sum + (item.max ?? item.min), 0),
 );
 
 export const CosteImportacionAlemania: React.FC = () => {
@@ -20,9 +45,9 @@ export const CosteImportacionAlemania: React.FC = () => {
   return (
     <>
       <SEO
-        title="Coste real de importar coche de Alemania en 2026 | PGC"
-        description="Transporte, impuestos, fiscalidad y ejemplos reales. Descubre el coste total antes de comprar y evita sorpresas."
-        canonical="https://www.premiumgermancars.com/blog/cuanto-cuesta-importar-coche-alemania-2026"
+        title={article.title}
+        description={article.description}
+        canonical={article.url}
         article={true}
         image="/logoPGC.svg"
         jsonLd={articleJsonLd}
@@ -32,21 +57,18 @@ export const CosteImportacionAlemania: React.FC = () => {
 
       <main className="bg-black text-white pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20">
         <section className="container mx-auto px-4 sm:px-6 max-w-4xl text-center mb-14 sm:mb-18 md:mb-22">
-          <span className="text-gold-400 text-xs font-bold tracking-[0.4em] uppercase mb-6 block">
-            Costes reales 2026
-          </span>
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-bold mb-6 leading-tight">
-            ¿Cuánto cuesta realmente importar un coche de Alemania en 2026? (La verdad que nadie te cuenta)
+            {article.headline}
           </h1>
           <p className="text-lg sm:text-xl text-gray-300">
-            Importar un coche de Alemania en 2026 puede parecer una gran oportunidad… pero en muchos casos acaba costando mucho más de lo esperado.
+            Suma al precio del anuncio el transporte, la ITV, los impuestos, la tasa de la DGT, las placas y la gestión. Abajo tienes un presupuesto desglosado para ver cómo se llega al precio puesto en España.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/calculadora-impuesto-matriculacion"
               className="inline-flex items-center gap-2 bg-gold-400 text-black px-6 py-4 rounded-full text-[11px] uppercase tracking-[0.15em] font-bold hover:bg-white transition-colors min-h-[48px]"
             >
-              Calcular coste real <Calculator size={16} />
+              Calcular con el Asistente Fiscal PGC <Calculator size={16} />
             </Link>
             <a
               href="https://wa.me/34603743608?text=Hola,%20quiero%20calcular%20el%20coste%20real%20de%20importar%20un%20coche."
@@ -64,14 +86,14 @@ export const CosteImportacionAlemania: React.FC = () => {
             La pregunta clave no es cuánto cuesta el coche, sino cuánto cuesta realmente traerlo y matricularlo en España.
           </p>
           <p className="text-gray-300 text-lg leading-relaxed mb-6">
-            Cada mes, muchos compradores encuentran ofertas atractivas en portales como Mobile.de. Sin embargo, en la mayoría de los casos, el supuesto ahorro desaparece cuando aparecen los costes reales de importación.
+            Si encuentras una oferta en Mobile.de, compárala con un coche equivalente en España cuando tengas ambos presupuestos completos.
           </p>
           <p className="text-gray-300 text-lg leading-relaxed mb-6">Porque el precio del anuncio es solo el principio.</p>
           <p className="text-gray-300 text-lg leading-relaxed mb-6">
-            Importar correctamente implica entender logística, fiscalidad y normativa técnica. Y en comunidades como Cataluña, una mala gestión puede suponer miles de euros extra.
+            Antes de reservar, confirma quién vende el coche, qué incluye la factura, qué documentación tiene la unidad y dónde se va a matricular.
           </p>
           <p className="text-gray-300 text-lg leading-relaxed">
-            Antes de lanzarte a comprar, hay algo más importante que el precio: saber dónde se gana —y dónde se pierde— el dinero de verdad.
+            Con esos datos puedes pedir una cotización de transporte, comprobar los trámites y estimar las partidas fiscales de tu coche.
           </p>
         </section>
 
@@ -127,29 +149,17 @@ export const CosteImportacionAlemania: React.FC = () => {
 
         <section className="bg-metallic-950 py-12 sm:py-16 md:py-20 mb-12 sm:mb-16 md:mb-20">
           <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold mb-6">3. Fiscalidad en Cataluña: donde se cometen los errores más caros</h2>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold mb-6">3. Impuestos y tasa de matriculación</h2>
             <p className="text-gray-300 text-lg leading-relaxed mb-6">
-              Si importas un coche a Cataluña (Barcelona, Tarragona, Reus…), este es el punto más crítico. Aquí es donde más dinero se pierde por desconocimiento.
+              El Asistente Fiscal PGC estima el impuesto de matriculación, el impuesto municipal de circulación del primer año y la tasa de la DGT. Si falta alguna partida, muestra un subtotal y qué dato queda pendiente.
             </p>
-            <h3 className="text-xl font-bold mb-3">Impuestos clave</h3>
             <ul className="space-y-2 text-sm mb-6">
-              <li>ITP (Impuesto de Transmisiones Patrimoniales)</li>
-              <li>Impuesto de matriculación</li>
+              <li>Para estimar la matriculación, indica el coche, el mes y año de la primera matriculación y las emisiones de CO₂ si las conoces.</li>
+              <li>Para estimar la circulación, indica el municipio y la fecha prevista de matriculación en España.</li>
+              <li>Para revisar la fiscalidad de la compra, indica si el vendedor es particular o profesional y qué figura en el contrato o la factura.</li>
             </ul>
-            <h3 className="text-xl font-bold mb-3">En la práctica</h3>
-            <ul className="space-y-2 text-sm mb-6">
-              <li>El ITP suele situarse alrededor del 5% en Cataluña, aunque puede variar según el tipo de operación</li>
-              <li>El impuesto de matriculación depende principalmente de las emisiones de CO₂ del vehículo</li>
-            </ul>
-            <h3 className="text-xl font-bold mb-3">Riesgo importante</h3>
-            <p className="text-gray-300 text-lg leading-relaxed mb-6">
-              Un error en la documentación técnica (CoC) o en la clasificación del vehículo puede provocar cálculo incorrecto de emisiones, aumento del impuesto y sobrecostes innecesarios.
-            </p>
-            <p className="text-gray-300 text-lg leading-relaxed mb-6">
-              Ejemplo real: un coche que debería pagar 1.200€ puede acabar pagando más de 2.500€ por una mala gestión.
-            </p>
             <p className="text-gray-300 text-lg leading-relaxed">
-              Aquí no hay margen de error. La diferencia es directamente económica.
+              Consulta los justificantes que corresponden a tu compra en la <a className="text-gold-400 underline underline-offset-4" href={dgtImportGuide}>guía de matriculación de vehículos de la UE de la DGT</a>.
             </p>
           </div>
         </section>
@@ -195,16 +205,24 @@ export const CosteImportacionAlemania: React.FC = () => {
         </section>
 
         <section className="container mx-auto px-4 sm:px-6 max-w-4xl mb-12 sm:mb-16 md:mb-20">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold mb-6">Ejemplo real de coste total al importar un coche</h2>
-          <p className="text-gray-300 text-lg leading-relaxed mb-6">Precio en Alemania: 18.000€</p>
-          <p className="text-gray-300 text-lg leading-relaxed mb-6">Transporte: 1.000€</p>
-          <p className="text-gray-300 text-lg leading-relaxed mb-6">Impuestos (ITP + matriculación): 2.200€</p>
-          <p className="text-gray-300 text-lg leading-relaxed mb-6">Gestión y trámites: 500€</p>
-          <p className="text-gray-300 text-lg leading-relaxed">
-            Coste total en España: 21.700€. El coche termina costando casi 4.000€ más que el precio inicial.
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold mb-6">Ejemplo de presupuesto para un coche de 25.000 €</h2>
+          <p className="text-gray-300 text-lg leading-relaxed mb-6">
+            Supongamos un coche usado comprado a un profesional, con precio final en factura y sin ITP en el supuesto. Los importes son ilustrativos y sirven para ver qué suma cada partida.
           </p>
-          <p className="text-gray-300 text-lg leading-relaxed mt-6">
-            El precio puede aumentar entre un 15% y un 25%.
+          <dl className="divide-y divide-white/10 border-y border-white/10">
+            {budgetExample.map(({ label, min, max }) => (
+              <div key={label} className="flex items-baseline justify-between gap-4 py-3">
+                <dt className="text-gray-300">{label}</dt>
+                <dd className="shrink-0 text-right tabular-nums">{formatBudget(min, max)}</dd>
+              </div>
+            ))}
+            <div className="flex items-baseline justify-between gap-4 py-4 font-bold text-gold-400">
+              <dt>Total puesto en España</dt>
+              <dd className="shrink-0 text-right tabular-nums">{totalExample(budgetExample)}</dd>
+            </div>
+          </dl>
+          <p className="text-gray-300 leading-relaxed mt-6">
+            En este ejemplo, matriculación, circulación y tasa DGT suman {totalExample(registrationItems)}. La gestoría y el resto de partidas del presupuesto se añaden por separado.
           </p>
         </section>
 
@@ -213,7 +231,7 @@ export const CosteImportacionAlemania: React.FC = () => {
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold mb-6">Costes principales al importar un coche</h2>
             <ul className="space-y-2 text-sm mb-6">
               <li>Transporte: 700€ – 1.500€</li>
-              <li>Impuestos: aprox. 5% + matriculación según emisiones</li>
+              <li>Impuestos y tasa DGT: según vehículo, municipio, fecha y tipo de compra</li>
               <li>Gestión: 300€ – 800€</li>
               <li>Revisión técnica: variable</li>
             </ul>
@@ -249,7 +267,7 @@ export const CosteImportacionAlemania: React.FC = () => {
 
         <SeoIntentLinks
           title="Completa el presupuesto antes de comprar"
-          intro="El coste total se entiende mejor cuando se cruza con la calculadora, el proceso de importación y los riesgos previos al pago."
+          intro="Estima los impuestos con el Asistente Fiscal PGC y confirma los costes de transporte, documentación y revisión antes de pagar."
           links={seoIntentLinks.cost}
         />
 
@@ -272,7 +290,7 @@ export const CosteImportacionAlemania: React.FC = () => {
               to="/calculadora-impuesto-matriculacion"
               className="inline-flex items-center gap-2 bg-gold-400 text-black px-6 py-4 rounded-full text-[11px] uppercase tracking-[0.15em] font-bold hover:bg-white transition-colors min-h-[48px]"
             >
-              Calcular coste real <Calculator size={16} />
+              Calcular con el Asistente Fiscal PGC <Calculator size={16} />
             </Link>
             <a
               href="https://wa.me/34603743608?text=Hola,%20quiero%20analizar%20el%20coste%20real%20de%20importar%20un%20coche%20desde%20Alemania."

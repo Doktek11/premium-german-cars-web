@@ -75,5 +75,6 @@ export interface VehicleTaxActionRequestDto {
   documents: VehicleTaxActionDocumentDto[];
   evidence: VehicleTaxActionEvidenceDto[];
   selectedVehicleCandidateId?: VehicleTaxActionCandidateId | null;
+  managementFee?: number | null;
   options: VehicleTaxEstimateOptions;
 }

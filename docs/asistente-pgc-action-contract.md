@@ -37,6 +37,7 @@ Nunca debe pegarse el secreto dentro del OpenAPI, instrucciones, documentacion, 
 | `documents` | si | no | Array de documentos estructurados. |
 | `evidence` | si | no | Array de evidencias estructuradas. |
 | `selectedVehicleCandidateId` | no | si | ID `candidate-*` existente, omitido o `null`. |
+| `managementFee` | no | si | Importe conocido de la gestoría en EUR, con hasta dos decimales. |
 | `options` | si | no | Opciones fiscales cerradas. |
 
 No se admiten claves extra como `dependencies`, `facts`, `readiness`, `conflicts`, `scenarios`, resultados fiscales, texto bruto, OCR, binarios, URL de descarga ni campos derivados.
@@ -122,6 +123,7 @@ No incluir `dependencies` en la request HTTP.
 - `taxSummary.exactTotal`: total exacto solo cuando existe y no esta bloqueado.
 - `taxSummary.exactTotalBlockedBy`: motores o partidas que impiden exactitud.
 - `estimatedSummary`: resumen orientativo separado con `estimatedTotal`, `minimumTotal`, `maximumTotal` y `prudentBudget`; nunca equivale a `exactTotal`.
+- `registrationCostSummary`: resumen de IEDMT, IVTM del primer año y tasa DGT. Devuelve `total` con las tres partidas, `subtotal` con las disponibles si falta alguna, y `missingItems` para señalar las pendientes. El IVTM con una tarifa anterior lleva `referenceYear`. `budgetTotal` suma la gestoría conocida al total.
 - `engineExecutions.*.confidenceLevel`: `confirmed`, `mixed` o `declared` segun las fuentes usadas.
 - `probable`, `minimum`, `maximum` y `prudent` deben explicarse como estimacion/rango/presupuesto si el motor los devuelve.
 - No convertir `null`, no ejecutado, missing, outdated, scenario o review en cero.

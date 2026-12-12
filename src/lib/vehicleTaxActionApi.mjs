@@ -112,6 +112,43 @@ function complexityError() {
   return { ok: false, statusCode: 400, code: "REQUEST_TOO_COMPLEX", message: "Request body is too complex." };
 }
 
+function moneyCents(value) {
+  if (typeof value !== "number" || value < 0) return null;
+  const cents = Math.round(value * 100);
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+
+function registrationCostSummary(executions, managementFee) {
+  const iedmt = executions?.iedmt?.result;
+  const ivtm = executions?.ivtm?.result;
+  const dgt = executions?.dgt_registration_fee?.result;
+  const ivtmReference = ivtm?.dataStatus === "outdated" && Number.isInteger(ivtm.ratesYear)
+    && ivtm.ratesYear < ivtm.taxYear && !ivtm.warningCodes?.includes("TAX_YEAR_DATE_CONFLICT");
+  const ivtmAmount = ivtm?.dataStatus === "verified_municipal" ? ivtm.taxAmount
+    : ivtmReference ? ivtm.referenceProratedTax : null;
+  const available = [
+    { id: "iedmt", cents: moneyCents(iedmt?.supportedCalculation && !iedmt.isProvisionalTerritory ? iedmt.tax : null) },
+    { id: "ivtm", cents: moneyCents(ivtmAmount), referenceYear: ivtmReference ? ivtm.ratesYear : null },
+    { id: "dgt_registration_fee", cents: moneyCents(dgt?.amount ?? dgt?.probableAmount) },
+  ];
+  const missingItems = available.filter(({ cents }) => cents === null).map(({ id }) => id);
+  const totalCents = available.reduce((sum, { cents }) => sum + (cents ?? 0), 0);
+  const feeCents = moneyCents(managementFee);
+  const budgetCents = feeCents === null ? null : totalCents + feeCents;
+  const status = missingItems.length === 0 ? "estimated_total" : missingItems.length < available.length ? "subtotal" : "pending";
+  return {
+    status,
+    lineItems: available.map(({ id, cents, referenceYear }) => ({
+      id, amount: cents === null ? null : cents / 100, referenceYear: referenceYear ?? null,
+    })),
+    missingItems,
+    total: status === "estimated_total" ? totalCents / 100 : null,
+    subtotal: status === "subtotal" ? totalCents / 100 : null,
+    managementFee: feeCents === null ? null : feeCents / 100,
+    budgetTotal: status === "estimated_total" && budgetCents !== null && Number.isSafeInteger(budgetCents) ? budgetCents / 100 : null,
+  };
+}
+
 function rejectedError() {
   return { ok: false, statusCode: 400, code: "REQUEST_REJECTED", message: "Request contains unsupported or sensitive fields." };
 }
@@ -239,7 +276,7 @@ export async function handleVehicleTaxActionRequest(req, config = {}) {
     if (error instanceof VehicleTaxActionDtoError) return errorResponse(error.statusCode, requestId, error.code, error.message, scenarioPolicy);
     return errorResponse(500, requestId, "ACTION_ADAPTER_FAILED", "Action adapter failed.", scenarioPolicy);
   }
-  return withActionDiagnostics(await handleVehicleTaxEstimateRequest(
+  const response = await handleVehicleTaxEstimateRequest(
     {
       method: "POST",
       headers: { "content-type": "application/json", authorization: req?.headers?.authorization ?? req?.headers?.Authorization },
@@ -251,5 +288,9 @@ export async function handleVehicleTaxActionRequest(req, config = {}) {
       createRequestId: () => requestId,
       calculateVehicleTaxCase: config.calculateVehicleTaxCase ?? calculateVehicleTaxCase,
     }
-  ), scenarioPolicy);
+  );
+  if (response.body?.ok === true) {
+    response.body.data.registrationCostSummary = registrationCostSummary(response.body.data.engineExecutions, dto.managementFee);
+  }
+  return withActionDiagnostics(response, scenarioPolicy);
 }

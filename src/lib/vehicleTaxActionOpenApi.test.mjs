@@ -253,7 +253,7 @@ test("contrato raiz, required optional null y additionalProperties", () => {
   const schema = OPENAPI.components.schemas.ActionRequest;
   assert.equal(schema.additionalProperties, false);
   assert.deepEqual(schema.required, ["schemaVersion", "caseId", "documents", "evidence", "options"]);
-  assert.deepEqual(Object.keys(schema.properties), ["schemaVersion", "caseId", "documents", "evidence", "selectedVehicleCandidateId", "options"]);
+  assert.deepEqual(Object.keys(schema.properties), ["schemaVersion", "caseId", "documents", "evidence", "selectedVehicleCandidateId", "managementFee", "options"]);
   assert.equal(schema.properties.schemaVersion.const, VEHICLE_TAX_ACTION_REQUEST_SCHEMA_VERSION);
   assert.deepEqual(schema.properties.selectedVehicleCandidateId.anyOf, [{ $ref: "#/components/schemas/CandidateId" }, { type: "null" }]);
   for (const closed of ["ActionRequest", "Options", "Document", "SuccessBody", "ErrorBody", "EngineExecution", "EngineExecutions", "CalculationData"]) {
@@ -383,6 +383,7 @@ test("success schema permite interpretar totales, escenarios y warnings clave", 
   assert.deepEqual(data.status.enum, Object.values(VEHICLE_TAX_CALCULATION_STATUSES));
   assert.equal(data.engineExecutions.$ref, "#/components/schemas/EngineExecutions");
   assert.equal(data.estimatedSummary.$ref, "#/components/schemas/EstimatedSummary");
+  assert.equal(data.registrationCostSummary.$ref, "#/components/schemas/RegistrationCostSummary");
   const execution = OPENAPI.components.schemas.EngineExecution;
   assert.deepEqual(execution.properties.status.enum, Object.values(VEHICLE_TAX_ENGINE_EXECUTION_STATUSES));
   assert.deepEqual(execution.properties.confidenceLevel.enum, ["confirmed", "mixed", "declared"]);

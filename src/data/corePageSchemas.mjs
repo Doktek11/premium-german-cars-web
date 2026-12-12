@@ -159,6 +159,15 @@ const importacionUrl = `${SITE_URL}/importacion-coches-alemania`;
 const calculatorUrl = `${SITE_URL}/calculadora-impuesto-matriculacion`;
 const revisionUnidadUrl = `${SITE_URL}/revision-unidad-alemania`;
 
+export const fiscalAssistantEntry = {
+  heading: "¿Cuánto cuesta matricular en España tu coche de Alemania?",
+  inputs: "Pásale al asistente el enlace del anuncio o dile qué coche es, el mes y año de su primera matriculación y dónde y cuándo quieres matricularlo en España.",
+  description: "Te pedirá solo los datos que falten y calculará la matriculación, la circulación del primer año y la tasa DGT con los motores fiscales de PGC.",
+  href: "https://chatgpt.com/g/g-6a1be090eecc8191861cf1da04ae2a44-pgc-asistente-de-valoracion-oficial",
+  cta: "Calcular con el asistente de IA",
+  note: "Se abre en ChatGPT en una pestaña nueva.",
+};
+
 export const homeJsonLd = createGraph([
   createOrganizationSchema(),
   createServiceSchema(IMPORT_SERVICE_SCHEMA_INPUT),

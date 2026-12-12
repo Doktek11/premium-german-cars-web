@@ -838,6 +838,66 @@ test("endpoint Action real reproduce el caso canonico Volvo La Rioja usado en de
   assert.equal(data.estimatedSummary.prudentBudget, 2619.06);
 });
 
+test("el coste de matricular de la Action suma las tres partidas y la gestoría por separado", async () => {
+  const request = canonicalVolvoLaRiojaDto();
+  const data = await actionData({ ...request, managementFee: 150.25 });
+  assert.equal(data.engineExecutions.itp.result.taxAmount, 1262.28);
+  assert.deepEqual(data.registrationCostSummary, {
+    status: "estimated_total",
+    lineItems: [
+      { id: "iedmt", amount: 1192.01, referenceYear: null },
+      { id: "ivtm", amount: 65, referenceYear: null },
+      { id: "dgt_registration_fee", amount: 99.77, referenceYear: null },
+    ],
+    missingItems: [],
+    total: 1356.78,
+    subtotal: null,
+    managementFee: 150.25,
+    budgetTotal: 1507.03,
+  });
+
+  const withUnknownFee = await actionData(request);
+  assert.equal(withUnknownFee.registrationCostSummary.budgetTotal, null);
+  const withZeroFee = await actionData({ ...request, managementFee: 0 });
+  assert.equal(withZeroFee.registrationCostSummary.budgetTotal, 1356.78);
+});
+
+test("el coste de matricular muestra subtotal si falta circulación o DGT", async () => {
+  const noCvf = removeEvidenceFields(canonicalVolvoLaRiojaDto(), ["vehicle.fiscalHorsepower"]);
+  const noCvfData = await actionData({ ...noCvf, managementFee: 150 });
+  const result = noCvfData.registrationCostSummary;
+  assert.equal(result.status, "subtotal");
+  assert.deepEqual(result.missingItems, ["ivtm"]);
+  assert.equal(result.lineItems[1].amount, null);
+  assert.equal(result.subtotal, 1291.78);
+  assert.equal(result.total, null);
+  assert.equal(result.budgetTotal, null);
+
+  const future = await actionData(canonicalVolvoLaRiojaDto({ expectedSettlementDate: "2027-01-10" }));
+  assert.equal(future.registrationCostSummary.status, "subtotal");
+  assert.ok(future.registrationCostSummary.missingItems.includes("dgt_registration_fee"));
+  assert.equal(future.registrationCostSummary.total, null);
+});
+
+test("la estimación de matriculación identifica la tarifa IVTM de respaldo y conserva la DGT futura de 2026", async () => {
+  const request = canonicalVolvoLaRiojaDto({ expectedSettlementDate: "2026-12-01" });
+  setEvidenceValue(request, "taxDestination.municipalityCode", "02022");
+  setEvidenceValue(request, "taxDestination.autonomousCommunity", "castilla_la_mancha");
+  const data = await actionData(request);
+  const result = data.registrationCostSummary;
+  assert.deepEqual(result.lineItems[1], { id: "ivtm", amount: 18.34, referenceYear: 2025 });
+  assert.equal(result.lineItems[2].amount, 99.77);
+  assert.equal(result.status, "estimated_total");
+});
+
+test("la Action rechaza un importe de gestoría inválido", async () => {
+  for (const managementFee of [-1, "150", 125.005]) {
+    const response = await callRealActionHandler(apiHandler, { ...canonicalVolvoLaRiojaDto(), managementFee });
+    assert.equal(response.statusCode, 400);
+    assert.equal(response.jsonBody.error.code, "ACTION_MANAGEMENT_FEE_INVALID");
+  }
+});
+
 test("endpoint Action real conserva mismo tramo IEDMT Mercedes GLC con 131 o 143 NEDC", async () => {
   const co2_131 = await actionData(canonicalMercedesGlcDto(131));
   const co2_143 = await actionData(canonicalMercedesGlcDto(143));

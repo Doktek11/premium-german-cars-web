@@ -6,7 +6,7 @@ import { trackLeadEvent } from "../lib/analytics";
 import { getInitialEmissionsStandard, getInitialIntegerParam, getInitialRawParamValue, getInitialRateParam, getInitialSpecialCase, getInitialStringValue, getInitialVehicleCondition, normalizeCalculatorRegistrationDate, parseCalculatorBoeValue, parseCalculatorNumberInput } from "../lib/calculatorUrlPrefill";
 import { calculateRegistrationTax, DEFAULT_TERRITORY_ID, getTerritoryFromParam, VEHICLE_CONDITIONS } from "../lib/registrationTax.mjs";
 import type { EmissionsStandard, VehicleCondition } from "../lib/registrationTax.mjs";
-import { calculatorFaqs, calculatorJsonLd } from "../data/corePageSchemas.mjs";
+import { calculatorFaqs, calculatorJsonLd, fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 import { SEO } from "../components/SEO";
@@ -284,9 +284,8 @@ export const CalculadoraImpuestos = () => {
     setSearchParams(params, { replace: true });
   };
 
-  const abrirAsistenteIA = () => {
+  const trackAssistantClick = () => {
     trackLeadEvent("lead_followup_click", { leadType: "calculadora-impuestos", channel: "assistant", pagePath: location.pathname, cta: "calculator_ai_assistant", ...commonAnalytics, context: leadContext });
-    window.open("https://chatgpt.com/g/g-6a1be090eecc8191861cf1da04ae2a44-pgc-asistente-de-valoracion-oficial", "_blank");
   };
 
   const handleWhatsAppVerification = () => {
@@ -323,14 +322,40 @@ export const CalculadoraImpuestos = () => {
       <Navbar />
       <main className="pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 px-4 sm:px-6">
         <div className="container mx-auto max-w-5xl">
-          <header className="mb-5 text-left">
-            <h1 className="mb-3 text-2xl font-serif font-bold uppercase leading-tight tracking-tighter sm:text-3xl md:text-4xl">Calculadora de impuesto de matriculacion para coches importados</h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-gray-400 sm:text-base">Calcula cuánto te costará matricular en España un coche usado de Alemania.</p>
+          <header data-assistant-pgc-block="primary" className="mb-10 rounded-2xl border border-gold-400/30 bg-gold-400/5 p-5 text-left sm:p-8 lg:p-10">
+            <h1 className="max-w-3xl text-3xl font-serif font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+              {fiscalAssistantEntry.heading}
+            </h1>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-gray-300 sm:text-base">
+              {fiscalAssistantEntry.inputs}
+            </p>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-300 sm:text-base">
+              {fiscalAssistantEntry.description}
+            </p>
+            <a href={fiscalAssistantEntry.href}
+              target="_blank" rel="noopener noreferrer" onClick={trackAssistantClick}
+              className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold-400 px-5 py-3 text-center text-sm font-bold text-black hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 sm:w-auto">
+              {fiscalAssistantEntry.cta} <ArrowRight size={17} aria-hidden="true" />
+            </a>
+            <p className="mt-2 text-xs text-gray-400">{fiscalAssistantEntry.note}</p>
+            {hasPrefilledData && <a href="#calculadora-inputs" className="mt-4 inline-block text-sm text-gold-300 underline underline-offset-4">Ver los datos del enlace en la calculadora manual</a>}
           </header>
 
+          <section className="mt-10 pt-10 border-t border-white/10"><div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-6"><div className="text-left"><h2 className="text-3xl font-serif font-bold flex items-center gap-3"><CheckCircle2 className="text-gold-400" size={28} /> Ejemplos orientativos</h2><p className="text-gray-500 mt-2 text-sm">Ejemplos con datos ilustrativos y fecha de cálculo del 1 de julio de 2026.</p></div><Car className="hidden md:block text-white/10" size={80} /></div><div className="overflow-hidden rounded-2xl border border-white/5 bg-white/[0.02] mb-12"><div className="overflow-x-auto -mx-4 sm:mx-0"><table className="w-full text-left border-collapse min-w-[720px]"><thead><tr className="bg-white/5"><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gold-400 font-black">Modelo</th><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold text-center">Valor BOE nuevo</th><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold text-center">Primera matriculacion</th><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold text-center">CO2</th><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gold-400 font-black text-right">Cuota</th></tr></thead><tbody className="divide-y divide-white/5">{examples.map((item) => <tr key={item.model} className="hover:bg-white/[0.03] transition-colors"><td className="p-5 font-bold text-white text-left">{item.model}</td><td className="p-5 text-center text-gray-400 font-mono text-xs">{euro(item.boeValue)}</td><td className="p-5 text-center text-gray-400 font-mono text-xs">{item.firstRegistrationDate}</td><td className="p-5 text-center text-gray-500 font-mono text-xs italic">{item.emissions} g/km</td><td className="p-5 text-right font-mono font-bold text-white bg-white/[0.01]">{item.result.supportedCalculation ? euro(item.result.tax) : "Revision"}</td></tr>)}</tbody></table></div></div>
+            <SeoIntentLinks title="Completa el coste de importacion" intro="El impuesto es una parte del presupuesto. Revisa tambien documentacion, transporte y tramites antes de comprar en Alemania." links={seoIntentLinks.calculator} />
+            <section className="mt-20 pt-20 border-t border-white/10 text-left"><h2 className="text-3xl font-serif font-bold mb-10 flex items-center gap-3"><HelpCircle className="text-gold-400" size={28} /> Preguntas frecuentes sobre la calculadora</h2><div className="grid grid-cols-1 md:grid-cols-2 gap-5">{calculatorFaqs.map((faq) => <article key={faq.question} className="bg-white/[0.02] border border-white/5 rounded-2xl p-6"><h3 className="font-bold text-white mb-3">{faq.question}</h3><p className="text-sm text-gray-400 leading-relaxed">{faq.answer}</p></article>)}</div></section>
+            <section className="mt-20 pt-20 border-t border-white/10 text-left"><h2 className="text-3xl font-serif font-bold mb-6 italic text-gold-400">Calcula antes de reservar</h2><p className="max-w-4xl text-gray-400 leading-relaxed">Antes de reservar un coche en Alemania, revisa el impuesto, el CO2, el Valor BOE, la base imponible, la documentacion y el coste final puesto en Espana.</p><button type="button" onClick={handleWhatsAppVerification} className={`inline-flex items-center justify-center gap-2 mt-8 px-7 py-4 rounded-full bg-gold-500 hover:bg-white text-black font-black transition-all`}>Verificar coche antes de comprar <ArrowRight size={18} /></button></section>
+          </section>
+
+        </div>
+
+        <details id="calculadora-manual" open={hasPrefilledData || undefined} className="group container mx-auto mt-10 max-w-5xl rounded-2xl border border-white/10 p-4 text-left sm:p-5">
+          <summary className="cursor-pointer rounded-sm text-sm font-semibold text-gray-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300 group-open:mb-5">
+            Abrir calculadora manual
+          </summary>
           <section aria-label="Calculadora de impuestos de importación" className="mb-8 text-left">
             {hasPrefilledData && <p className="mb-4 rounded-xl border border-gold-400/20 bg-gold-400/5 p-3 text-sm text-gold-100">Revisa los datos del enlace{isAssistantPrefill ? " del Asistente PGC" : ""} antes de usar la estimación.</p>}
-            <div id="calculadora-inputs" className="grid gap-4 lg:grid-cols-[1.25fr_1fr] lg:items-start">
+            <div id="calculadora-inputs" className="grid scroll-mt-24 gap-4 lg:grid-cols-[1.25fr_1fr] lg:items-start">
               <div className="min-w-0 space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <MunicipalityLookup key={lookupVersion} selected={municipality} onSelect={(place) => {
@@ -613,25 +638,9 @@ export const CalculadoraImpuestos = () => {
             </div>
           </section>
 
-          <section data-assistant-pgc-block="primary" className="mb-8 flex max-w-full flex-col items-start justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left sm:flex-row sm:items-center sm:p-5">
-            <div>
-              <h2 className="font-bold text-white">Asistente fiscal PGC</h2>
-              <p className="mt-1 text-sm text-gray-400">Abre ChatGPT para consultar otros impuestos y tasas o revisar la documentación del coche.</p>
-            </div>
-            <button type="button" onClick={abrirAsistenteIA} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-gold-400/35 px-4 py-2.5 text-sm font-bold text-gold-200 hover:bg-gold-500 hover:text-black">
-              Abrir Asistente PGC <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          </section>
-
           <section className="mb-8 bg-white/[0.02] border border-white/10 p-4 sm:p-6 md:p-8 rounded-2xl text-left"><h2 className="text-sm sm:text-base font-bold text-white uppercase tracking-[0.15em] mb-4">Como calcula esta herramienta</h2><ol className="space-y-3 text-sm text-gray-300 mb-5"><li>1. Identifica el alcance fiscal.</li><li>2. Aplica el porcentaje de antiguedad.</li><li>3. Obtiene el valor de mercado.</li><li>4. Minora los impuestos indirectos residuales.</li><li>5. Obtiene la base imponible.</li><li>6. Aplica el tipo actual.</li><li>7. Muestra supuestos y advertencias.</li></ol><p className="text-xs text-gray-500">Con el año o el mes y año, se comprueba cómo cambiaría la cuota según la fecha exacta. Para el ITP se aplica la regla de la comunidad del comprador.</p></section>
           <section className="mb-8 bg-gold-500/5 border border-gold-500/20 p-4 sm:p-6 rounded-2xl text-left"><h3 className="text-xs uppercase tracking-[0.2em] font-bold text-gold-400 mb-2">Ultima actualizacion BOE</h3><p className="text-sm text-gray-300">Revisado el 27 julio 2026. Formula alineada con Ley 38/1992, articulo 69, Orden HAC/1501/2025 y ventana temporal CO2 de Ley 11/2021 para vehiculos usados previamente matriculados en el extranjero.</p></section>
-
-          <section className="mt-24 pt-16 border-t border-white/10"><div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-6"><div className="text-left"><h2 className="text-3xl font-serif font-bold flex items-center gap-3"><CheckCircle2 className="text-gold-400" size={28} /> Ejemplos orientativos</h2><p className="text-gray-500 mt-2 text-sm">Ejemplos con datos ilustrativos y fecha de cálculo del 1 de julio de 2026.</p></div><Car className="hidden md:block text-white/10" size={80} /></div><div className="overflow-hidden rounded-2xl border border-white/5 bg-white/[0.02] mb-12"><div className="overflow-x-auto -mx-4 sm:mx-0"><table className="w-full text-left border-collapse min-w-[720px]"><thead><tr className="bg-white/5"><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gold-400 font-black">Modelo</th><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold text-center">Valor BOE nuevo</th><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold text-center">Primera matriculacion</th><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold text-center">CO2</th><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gold-400 font-black text-right">Cuota</th></tr></thead><tbody className="divide-y divide-white/5">{examples.map((item) => <tr key={item.model} className="hover:bg-white/[0.03] transition-colors"><td className="p-5 font-bold text-white text-left">{item.model}</td><td className="p-5 text-center text-gray-400 font-mono text-xs">{euro(item.boeValue)}</td><td className="p-5 text-center text-gray-400 font-mono text-xs">{item.firstRegistrationDate}</td><td className="p-5 text-center text-gray-500 font-mono text-xs italic">{item.emissions} g/km</td><td className="p-5 text-right font-mono font-bold text-white bg-white/[0.01]">{item.result.supportedCalculation ? euro(item.result.tax) : "Revision"}</td></tr>)}</tbody></table></div></div>
-            <SeoIntentLinks title="Completa el coste de importacion" intro="El impuesto es una parte del presupuesto. Revisa tambien documentacion, transporte y tramites antes de comprar en Alemania." links={seoIntentLinks.calculator} />
-            <section className="mt-20 pt-20 border-t border-white/10 text-left"><h2 className="text-3xl font-serif font-bold mb-10 flex items-center gap-3"><HelpCircle className="text-gold-400" size={28} /> Preguntas frecuentes sobre la calculadora</h2><div className="grid grid-cols-1 md:grid-cols-2 gap-5">{calculatorFaqs.map((faq) => <article key={faq.question} className="bg-white/[0.02] border border-white/5 rounded-2xl p-6"><h3 className="font-bold text-white mb-3">{faq.question}</h3><p className="text-sm text-gray-400 leading-relaxed">{faq.answer}</p></article>)}</div></section>
-            <section className="mt-20 pt-20 border-t border-white/10 text-left"><h2 className="text-3xl font-serif font-bold mb-6 italic text-gold-400">Calcula antes de reservar</h2><p className="max-w-4xl text-gray-400 leading-relaxed">Antes de reservar un coche en Alemania, revisa el impuesto, el CO2, el Valor BOE, la base imponible, la documentacion y el coste final puesto en Espana.</p><button type="button" onClick={handleWhatsAppVerification} className={`inline-flex items-center justify-center gap-2 mt-8 px-7 py-4 rounded-full bg-gold-500 hover:bg-white text-black font-black transition-all`}>Verificar coche antes de comprar <ArrowRight size={18} /></button></section>
-          </section>
-        </div>
+        </details>
       </main>
       <Footer />
       <WhatsAppButton />

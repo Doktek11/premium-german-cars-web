@@ -48,10 +48,10 @@ const blogPosts = [
   },
   {
     id: 9,
-    title: "¿Cuánto cuesta realmente importar un coche de Alemania en 2026?",
+    title: "¿Cuánto cuesta importar un coche de Alemania a España?",
     excerpt:
-      "Descubre los costes reales, impuestos y el impacto del ITP del 16% en Cataluña. Evite errores administrativos y optimice su inversión.",
-    date: "19 Ene, 2026",
+      "Presupuesta compra, transporte, ITV, impuestos y gestión. Consulta un ejemplo y estima el coste de matricular tu coche con el Asistente Fiscal PGC.",
+    date: "19 Mar, 2026",
     slug: "cuanto-cuesta-importar-coche-alemania-2026",
     category: "Guía Fiscal",
   },

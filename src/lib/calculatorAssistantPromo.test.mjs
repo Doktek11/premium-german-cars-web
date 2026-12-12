@@ -11,17 +11,21 @@ test("la calculadora mantiene su URL canónica y los metadatos de búsqueda", ()
   assert.match(source, /jsonLd=\{calculatorJsonLd\}/);
 });
 
-test("el formulario precede al asistente de ChatGPT", () => {
+test("el asistente es el acceso principal y el formulario manual queda al pie", () => {
   const form = source.indexOf('aria-label="Calculadora de impuestos de importación"');
   const assistant = source.indexOf('data-assistant-pgc-block="primary"');
-  assert.ok(form > 0 && form < assistant);
-  assert.doesNotMatch(source.slice(form, assistant), /<details[^>]*>\s*<summary[^>]*>[^<]*calculadora manual/i);
+  const manual = source.indexOf('id="calculadora-manual"');
+  assert.ok(assistant > 0 && assistant < manual && manual < form);
+  assert.match(source, /<details id="calculadora-manual" open=\{hasPrefilledData \|\| undefined\}/);
+  const navbar = readFileSync(new URL("../components/Navbar.tsx", import.meta.url), "utf8");
+  assert.equal((navbar.match(/Asistente Fiscal/g) ?? []).length, 2);
 });
 
-test("el asistente conserva el destino y un único botón con seguimiento", () => {
-  assert.equal((source.match(/onClick=\{abrirAsistenteIA\}/g) ?? []).length, 1);
+test("el asistente conserva el destino de ChatGPT y el seguimiento", () => {
+  assert.equal((source.match(/onClick=\{trackAssistantClick\}/g) ?? []).length, 1);
   assert.match(source, /channel: "assistant".*cta: "calculator_ai_assistant"/);
-  assert.match(source, /window\.open\("https:\/\/chatgpt\.com\/g\/g-6a1be090eecc8191861cf1da04ae2a44-pgc-asistente-de-valoracion-oficial", "_blank"\)/);
+  assert.match(source, /href="https:\/\/chatgpt\.com\/g\/g-6a1be090eecc8191861cf1da04ae2a44-pgc-asistente-de-valoracion-oficial"\s*target="_blank" rel="noopener noreferrer"/);
+  assert.match(source, /Calcular con el asistente de IA/);
 });
 
 test("WhatsApp sigue disponible mientras faltan datos", () => {

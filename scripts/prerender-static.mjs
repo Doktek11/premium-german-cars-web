@@ -11,6 +11,7 @@ import {
 } from "../src/data/blogArticleSchemas.mjs";
 import {
   calculatorJsonLd,
+  fiscalAssistantEntry,
   homeJsonLd,
   importacionJsonLd,
   revisionUnidadJsonLd,
@@ -128,8 +129,10 @@ const routes = [
     title: "Calculadora Impuesto Matriculación 2026 | Coche Importado Alemania",
     description:
       "Estima el impuesto de matriculacion de un coche usado importado con Valor BOE, primera matriculacion, CO2, territorio y base imponible fiscal.",
-    h1: "Calculadora de impuesto de matriculación para coches importados",
-    eyebrow: "Herramienta gratuita",
+    h1: fiscalAssistantEntry.heading,
+    eyebrow: "Asistente Fiscal PGC",
+    bodyDescription: fiscalAssistantEntry.inputs,
+    action: fiscalAssistantEntry,
     image: `${siteUrl}/calculadora-impuesto-matriculacion-2026.webp`,
     jsonLd: calculatorJsonLd,
   },
@@ -319,6 +322,10 @@ function renderPrerenderSections(route) {
 
 function renderBody(route) {
   const Wrapper = route.article ? "article" : "section";
+  const action = route.action ? `
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-gray-300 sm:text-base">${escapeHtml(route.action.description)}</p>
+            <a href="${escapeHtml(route.action.href)}" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex min-h-12 items-center rounded-xl bg-gold-400 px-5 py-3 text-sm font-bold text-black hover:bg-white">${escapeHtml(route.action.cta)}</a>
+            <p class="mt-2 text-xs text-gray-400">${escapeHtml(route.action.note)}</p>` : "";
 
   return `
       <div class="min-h-screen bg-black text-white">
@@ -326,7 +333,7 @@ function renderBody(route) {
           <${Wrapper} class="mx-auto max-w-5xl">
             <p class="mb-4 text-xs font-bold uppercase tracking-[0.28em] text-gold-400">${escapeHtml(route.eyebrow ?? "Premium German Cars")}</p>
             <h1 class="mb-6 font-serif text-4xl font-bold text-white md:text-6xl">${escapeHtml(route.h1 ?? route.title)}</h1>
-            <p class="max-w-3xl text-lg leading-relaxed text-gray-300">${escapeHtml(route.description)}</p>${renderPrerenderSections(route)}
+            <p class="max-w-3xl text-lg leading-relaxed text-gray-300">${escapeHtml(route.bodyDescription ?? route.description)}</p>${action}${renderPrerenderSections(route)}
           </${Wrapper}>
         </main>
       </div>

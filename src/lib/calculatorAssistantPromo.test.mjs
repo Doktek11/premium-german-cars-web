@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
 
 const source = readFileSync(new URL("../pages/CalculadoraImpuestos.tsx", import.meta.url), "utf8");
 
@@ -24,8 +25,11 @@ test("el asistente es el acceso principal y el formulario manual queda al pie", 
 test("el asistente conserva el destino de ChatGPT y el seguimiento", () => {
   assert.equal((source.match(/onClick=\{trackAssistantClick\}/g) ?? []).length, 1);
   assert.match(source, /channel: "assistant".*cta: "calculator_ai_assistant"/);
-  assert.match(source, /href="https:\/\/chatgpt\.com\/g\/g-6a1be090eecc8191861cf1da04ae2a44-pgc-asistente-de-valoracion-oficial"\s*target="_blank" rel="noopener noreferrer"/);
-  assert.match(source, /Calcular con el asistente de IA/);
+  assert.match(source, /href=\{fiscalAssistantEntry\.href\}\s*target="_blank" rel="noopener noreferrer"/);
+  assert.equal(fiscalAssistantEntry.href, "https://chatgpt.com/g/g-6a1be090eecc8191861cf1da04ae2a44-pgc-asistente-de-valoracion-oficial");
+  assert.equal(fiscalAssistantEntry.cta, "Calcular con el asistente de IA");
+  const prerender = readFileSync(new URL("../../scripts/prerender-static.mjs", import.meta.url), "utf8");
+  assert.match(prerender, /h1: fiscalAssistantEntry\.heading,[\s\S]*?action: fiscalAssistantEntry/);
 });
 
 test("WhatsApp sigue disponible mientras faltan datos", () => {

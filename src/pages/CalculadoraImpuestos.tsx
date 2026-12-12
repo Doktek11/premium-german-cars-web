@@ -6,7 +6,7 @@ import { trackLeadEvent } from "../lib/analytics";
 import { getInitialEmissionsStandard, getInitialIntegerParam, getInitialRawParamValue, getInitialRateParam, getInitialSpecialCase, getInitialStringValue, getInitialVehicleCondition, normalizeCalculatorRegistrationDate, parseCalculatorBoeValue, parseCalculatorNumberInput } from "../lib/calculatorUrlPrefill";
 import { calculateRegistrationTax, DEFAULT_TERRITORY_ID, getTerritoryFromParam, VEHICLE_CONDITIONS } from "../lib/registrationTax.mjs";
 import type { EmissionsStandard, VehicleCondition } from "../lib/registrationTax.mjs";
-import { calculatorFaqs, calculatorJsonLd } from "../data/corePageSchemas.mjs";
+import { calculatorFaqs, calculatorJsonLd, fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 import { SEO } from "../components/SEO";
@@ -324,20 +324,20 @@ export const CalculadoraImpuestos = () => {
         <div className="container mx-auto max-w-5xl">
           <header data-assistant-pgc-block="primary" className="mb-10 rounded-2xl border border-gold-400/30 bg-gold-400/5 p-5 text-left sm:p-8 lg:p-10">
             <h1 className="max-w-3xl text-3xl font-serif font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-              ¿Cuánto cuesta matricular en España tu coche de Alemania?
+              {fiscalAssistantEntry.heading}
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-gray-300 sm:text-base">
-              Pásale al asistente el enlace del anuncio o dile qué coche es, el mes y año de su primera matriculación y dónde y cuándo quieres matricularlo en España.
+              {fiscalAssistantEntry.inputs}
             </p>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-300 sm:text-base">
-              Te pedirá solo los datos que falten y calculará la matriculación, la circulación del primer año y la tasa DGT con los motores fiscales de PGC.
+              {fiscalAssistantEntry.description}
             </p>
-            <a href="https://chatgpt.com/g/g-6a1be090eecc8191861cf1da04ae2a44-pgc-asistente-de-valoracion-oficial"
+            <a href={fiscalAssistantEntry.href}
               target="_blank" rel="noopener noreferrer" onClick={trackAssistantClick}
               className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold-400 px-5 py-3 text-center text-sm font-bold text-black hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 sm:w-auto">
-              Calcular con el asistente de IA <ArrowRight size={17} aria-hidden="true" />
+              {fiscalAssistantEntry.cta} <ArrowRight size={17} aria-hidden="true" />
             </a>
-            <p className="mt-2 text-xs text-gray-400">Se abre en ChatGPT en una pestaña nueva.</p>
+            <p className="mt-2 text-xs text-gray-400">{fiscalAssistantEntry.note}</p>
             {hasPrefilledData && <a href="#calculadora-inputs" className="mt-4 inline-block text-sm text-gold-300 underline underline-offset-4">Ver los datos del enlace en la calculadora manual</a>}
           </header>
 

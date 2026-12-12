@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ArrowRight, Car, CheckCircle2, HelpCircle, RotateCcw } from "lucide-react";
 import { getLeadContext } from "../lib/leadAttribution";
 import { trackLeadEvent } from "../lib/analytics";
@@ -332,11 +332,10 @@ export const CalculadoraImpuestos = () => {
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-300 sm:text-base">
               {fiscalAssistantEntry.description}
             </p>
-            <a href={fiscalAssistantEntry.href}
-              target="_blank" rel="noopener noreferrer" onClick={trackAssistantClick}
+            <Link to={fiscalAssistantEntry.href} onClick={trackAssistantClick}
               className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold-400 px-5 py-3 text-center text-sm font-bold text-black hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 sm:w-auto">
               {fiscalAssistantEntry.cta} <ArrowRight size={17} aria-hidden="true" />
-            </a>
+            </Link>
             <p className="mt-2 text-xs text-gray-400">{fiscalAssistantEntry.note}</p>
             {hasPrefilledData && <a href="#calculadora-inputs" className="mt-4 inline-block text-sm text-gold-300 underline underline-offset-4">Ver los datos del enlace en la calculadora manual</a>}
           </header>

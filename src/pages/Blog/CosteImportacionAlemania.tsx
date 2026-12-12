@@ -65,7 +65,7 @@ export const CosteImportacionAlemania: React.FC = () => {
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
-              to="/calculadora-impuesto-matriculacion"
+              to="/asistente-fiscal"
               className="inline-flex items-center gap-2 bg-gold-400 text-black px-6 py-4 rounded-full text-[11px] uppercase tracking-[0.15em] font-bold hover:bg-white transition-colors min-h-[48px]"
             >
               Calcular con el Asistente Fiscal PGC <Calculator size={16} />
@@ -287,7 +287,7 @@ export const CosteImportacionAlemania: React.FC = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <Link
-              to="/calculadora-impuesto-matriculacion"
+              to="/asistente-fiscal"
               className="inline-flex items-center gap-2 bg-gold-400 text-black px-6 py-4 rounded-full text-[11px] uppercase tracking-[0.15em] font-bold hover:bg-white transition-colors min-h-[48px]"
             >
               Calcular con el Asistente Fiscal PGC <Calculator size={16} />

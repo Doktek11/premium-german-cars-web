@@ -137,6 +137,13 @@ const routes = [
     jsonLd: calculatorJsonLd,
   },
   {
+    path: "/asistente-fiscal",
+    title: "Asistente Fiscal PGC | Matricular un coche importado",
+    description: "Estima el coste de matricular un turismo usado de Alemania en España.",
+    h1: "Asistente Fiscal PGC",
+    noIndex: true,
+  },
+  {
     path: "/preguntas-frecuentes",
     title: "Preguntas frecuentes sobre importar coche de Alemania | PGC",
     description:
@@ -324,7 +331,7 @@ function renderBody(route) {
   const Wrapper = route.article ? "article" : "section";
   const action = route.action ? `
             <p class="mt-2 max-w-2xl text-sm leading-relaxed text-gray-300 sm:text-base">${escapeHtml(route.action.description)}</p>
-            <a href="${escapeHtml(route.action.href)}" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex min-h-12 items-center rounded-xl bg-gold-400 px-5 py-3 text-sm font-bold text-black hover:bg-white">${escapeHtml(route.action.cta)}</a>
+            <a href="${escapeHtml(route.action.href)}" class="mt-6 inline-flex min-h-12 items-center rounded-xl bg-gold-400 px-5 py-3 text-sm font-bold text-black hover:bg-white">${escapeHtml(route.action.cta)}</a>
             <p class="mt-2 text-xs text-gray-400">${escapeHtml(route.action.note)}</p>` : "";
 
   return `

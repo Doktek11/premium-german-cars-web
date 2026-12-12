@@ -27,12 +27,14 @@ function technicalNumber(value?: string) {
   return Number.isFinite(number) && number > 0 ? number : null;
 }
 
-export function BoeCarLookup({ year, onSelect }: { year?: number; onSelect: (car: BoeCar | null) => void }) {
+export function BoeCarLookup({ year, initialBrand = "", initialModel = "", onSelect }: {
+  year?: number; initialBrand?: string; initialModel?: string; onSelect: (car: BoeCar | null) => void;
+}) {
   const id = useId();
   const [brands, setBrands] = useState<BrandIndex | null>(null);
-  const [brand, setBrand] = useState("");
+  const [brand, setBrand] = useState(initialBrand.toUpperCase());
   const [catalog, setCatalog] = useState<{ brand: string; rows: CarRow[] } | null>(null);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialModel);
   const [indexFailed, setIndexFailed] = useState(false);
   const [failedBrand, setFailedBrand] = useState("");
   const [selection, setSelection] = useState("");
@@ -44,7 +46,9 @@ export function BoeCarLookup({ year, onSelect }: { year?: number; onSelect: (car
     fetch(`${catalogPath}/index.json`, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("No se pudo cargar el catálogo");
-        setBrands(await response.json() as BrandIndex);
+        const index = await response.json() as BrandIndex;
+        setBrand((current) => Object.prototype.hasOwnProperty.call(index, current) ? current : "");
+        setBrands(index);
       })
       .catch(() => {
         if (!controller.signal.aborted) setIndexFailed(true);

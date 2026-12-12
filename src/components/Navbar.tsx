@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Menu, X, Calculator } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 
-const assistantPath = "/calculadora-impuesto-matriculacion";
+const assistantPath = "/asistente-fiscal";
 
 export const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);

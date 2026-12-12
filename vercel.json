@@ -36,6 +36,10 @@
       "destination": "/calculadora-impuesto-matriculacion/index.html"
     },
     {
+      "source": "/asistente-fiscal",
+      "destination": "/asistente-fiscal/index.html"
+    },
+    {
       "source": "/preguntas-frecuentes",
       "destination": "/preguntas-frecuentes/index.html"
     },

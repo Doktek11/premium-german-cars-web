@@ -22,6 +22,6 @@ export interface IvtmDataLoadOptions {
 }
 
 export function loadIvtmData(options?: IvtmDataLoadOptions): Promise<IvtmLookup>;
-export function resolveIvtmMunicipalityData(municipalityCode: string, options?: IvtmDataLoadOptions): Promise<IvtmLookupResult>;
+export function resolveIvtmMunicipalityData(municipalityCode: string, options?: IvtmDataLoadOptions & { taxYear?: number }): Promise<IvtmLookupResult>;
 export function calculateMunicipalVehicleTaxWithLookup(input: MunicipalVehicleTaxInput, options?: IvtmDataLoadOptions): Promise<MunicipalVehicleTaxResult>;
 export function clearIvtmDataCacheForTests(): void;

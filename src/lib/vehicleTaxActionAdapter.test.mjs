@@ -537,8 +537,10 @@ test("Action La Rioja usa IEDMT peninsula, ITP depreciado y no provincia no fora
   assert.equal(result.engineExecutions.itp.result.taxableBase, 31557);
   assert.equal(result.engineExecutions.itp.result.taxAmount, 1262.28);
   assert.equal(result.engineExecutions.itp.warningCodes.includes("INVALID_BUYER_PROVINCE"), false);
-  assert.equal(result.taxSummary.exactTotal, null);
-  assert.equal(result.taxSummary.exactTotalBlockedBy.includes("ivtm"), true);
+  assert.equal(result.engineExecutions.ivtm.result.ratesYear, 2026);
+  assert.equal(result.engineExecutions.ivtm.result.taxAmount, 65);
+  assert.equal(result.taxSummary.exactTotal, 2619.06);
+  assert.equal(result.taxSummary.exactTotalBlockedBy.includes("ivtm"), false);
   assert.equal(result.taxSummary.lineItems.some((item) => item.status === "invalid" && item.amount === 0), false);
 
   const noDate = JSON.parse(JSON.stringify(input));
@@ -650,7 +652,7 @@ test("ITP profesional documental desde Action no se aplica a private unknown int
   assert.equal(conflict.engineExecutions.itp.warningCodes.includes("ENGINE_INPUTS_CONFLICT"), true);
   assert.equal(conflict.warningCodes.includes("ENGINE_INPUTS_CONFLICT"), true);
   assert.equal(conflict.warningCodes.includes("BONUS_STATUS_UNKNOWN"), true);
-  assert.equal(conflict.warningCodes.includes("MUNICIPAL_RATE_YEAR_OUTDATED"), true);
+  assert.equal(conflict.warningCodes.includes("MUNICIPAL_RATE_YEAR_OUTDATED"), false);
 
   const strict = await calculate(professionalItpDeclarationScenarioDto({ vatRegime: "rebu", scenarioPolicy: "confirmed_only" }));
   assert.notEqual(strict.engineExecutions.itp.status, "calculated_scenario");
@@ -663,7 +665,7 @@ test("profesional REBU sin factura calcula ITP no sujeto solo como escenario", a
     assert.equal(result.taxSummary, null);
     assert.equal(result.estimatedSummary.exactTotal, null);
     assert.equal(result.estimatedSummary.estimatedTotal, 212.22);
-    assert.equal(result.estimatedSummary.prudentBudget, 215.5);
+    assert.equal(result.estimatedSummary.prudentBudget, 212.22);
     for (const engineId of ["iedmt", "itp", "ivtm", "dgt_registration_fee"]) assert.equal(result.engineExecutions[engineId].status, "calculated_scenario", engineId);
     assert.equal(result.engineExecutions.iedmt.result.tax.toFixed(2), "81.65");
     assert.equal(result.engineExecutions.itp.result.applicability, "not_subject");
@@ -676,7 +678,7 @@ test("profesional REBU sin factura calcula ITP no sujeto solo como escenario", a
     assert.equal(result.engineExecutions.itp.warningCodes.includes("ASSUMED_TRANSACTION_DATE"), true);
     assert.equal(result.engineExecutions.itp.evidenceIds.some((id) => id.includes("doc")), false);
     assert.equal(result.engineExecutions.ivtm.result.referenceProratedTax, 30.8);
-    assert.equal(result.engineExecutions.ivtm.result.prudentBudget, 34.08);
+    assert.equal(result.engineExecutions.ivtm.result.prudentBudget, 30.8);
     assert.equal(result.engineExecutions.dgt_registration_fee.result.amount, 99.77);
     const itpLine = result.estimatedSummary.lineItems.find((item) => item.id === "itp");
     assert.equal(itpLine.amount, 0);
@@ -789,7 +791,7 @@ test("request natural sin documentType infiere contrato privado solo como hipote
   assert.equal(result.taxSummary, null);
   assert.equal(result.estimatedSummary.exactTotal, null);
   assert.equal(result.estimatedSummary.estimatedTotal, 2619.06);
-  assert.equal(result.estimatedSummary.prudentBudget, 2626);
+  assert.equal(result.estimatedSummary.prudentBudget, 2619.06);
   assert.equal(result.classification.documentType, "unknown");
   assert.notEqual(result.classification.rebuStatus, "confirmed");
   for (const engineId of ["iedmt", "itp", "ivtm", "dgt_registration_fee"]) assert.equal(result.engineExecutions[engineId].status, "calculated_scenario", engineId);
@@ -803,7 +805,7 @@ test("request natural sin documentType infiere contrato privado solo como hipote
   assert.equal(result.engineExecutions.itp.evidenceIds.includes("ev-volvo-doc-type"), false);
   assert.equal(JSON.stringify(result).includes("ev-volvo-doc-type"), false);
   assert.equal(result.engineExecutions.ivtm.result.referenceProratedTax, 65);
-  assert.equal(result.engineExecutions.ivtm.result.prudentBudget, 71.94);
+  assert.equal(result.engineExecutions.ivtm.result.prudentBudget, 65);
   assert.equal(result.engineExecutions.dgt_registration_fee.result.amount, 99.77);
 });
 
@@ -846,7 +848,7 @@ test("request natural con evidencias scenario calcula cuatro motores orientativo
   assert.equal(result.estimatedSummary.exactTotal, null);
   assert.equal(result.estimatedSummary.confirmedSubtotal, null);
   assert.equal(result.estimatedSummary.estimatedTotal, 2619.06);
-  assert.equal(result.estimatedSummary.prudentBudget, 2626);
+  assert.equal(result.estimatedSummary.prudentBudget, 2619.06);
   assert.equal(result.classification.sellerType, "private");
   assert.equal(result.classification.buyerType, "private");
   assert.equal(result.classification.documentType, "private_sale_contract");
@@ -861,8 +863,8 @@ test("request natural con evidencias scenario calcula cuatro motores orientativo
   assert.equal(result.engineExecutions.itp.inputsUsed.transactionDate, "2026-08-09");
   assert.equal(result.engineExecutions.itp.inputsUsed.vatRegime, "not_applicable_private_sale");
   assert.equal(result.engineExecutions.ivtm.result.referenceProratedTax, 65);
-  assert.equal(result.engineExecutions.ivtm.result.prudentBudget, 71.94);
-  assert.equal(result.engineExecutions.ivtm.result.dataStatus, "outdated");
+  assert.equal(result.engineExecutions.ivtm.result.prudentBudget, 65);
+  assert.equal(result.engineExecutions.ivtm.result.dataStatus, "verified_municipal");
   assert.equal(result.engineExecutions.dgt_registration_fee.result.amount, 99.77);
   assert.equal(JSON.stringify(result).includes("confirmed_official"), false);
 });
@@ -929,7 +931,7 @@ test("Volvo declarado sin documentos calcula estimacion orientativa separada", a
   assert.equal(result.estimatedSummary.exactTotal, null);
   assert.equal(result.estimatedSummary.confirmedSubtotal, null);
   assert.equal(result.estimatedSummary.estimatedTotal, 2619.06);
-  assert.equal(result.estimatedSummary.prudentBudget, 2626);
+  assert.equal(result.estimatedSummary.prudentBudget, 2619.06);
   assert.deepEqual(result.estimatedSummary.exactTotalBlockedBy, ["iedmt", "itp", "ivtm", "dgt_registration_fee"]);
   for (const engineId of ["iedmt", "itp", "ivtm", "dgt_registration_fee"]) {
     assert.equal(result.engineExecutions[engineId].status, "calculated_scenario", engineId);

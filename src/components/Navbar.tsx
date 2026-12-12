@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Menu, X, Calculator } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 
+const assistantPath = "/calculadora-impuesto-matriculacion";
+
 export const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -48,6 +50,12 @@ export const Navbar: React.FC = () => {
     setIsOpen(false);
   }, [location.pathname, navigate]);
 
+  const goToAssistant = () => {
+    setIsOpen(false);
+    if (location.pathname === assistantPath) window.scrollTo(0, 0);
+    else navigate(assistantPath);
+  };
+
   return (
     <nav
       className={`fixed w-full z-50 transition-all duration-500 border-b ${
@@ -76,7 +84,7 @@ export const Navbar: React.FC = () => {
         </button>
 
         {/* DESKTOP - Mantenemos tu esencia 97/100 */}
-        <div className="hidden lg:flex items-center space-x-10">
+        <div className="hidden lg:flex items-center space-x-6 xl:space-x-10">
           <button onClick={() => goToSection("#home")} className="nav-link font-medium tracking-wide">
             Inicio
           </button>
@@ -89,11 +97,11 @@ export const Navbar: React.FC = () => {
           </button>
 
           <button
-            onClick={() => navigate("/calculadora-impuesto-matriculacion")}
-            className={`nav-link font-medium tracking-wide flex items-center gap-2 ${location.pathname === '/calculadora-impuesto-matriculacion' ? 'text-gold-400' : ''}`}
+            onClick={goToAssistant}
+            className={`nav-link font-medium tracking-wide flex items-center gap-2 ${location.pathname === assistantPath ? 'text-gold-400' : ''}`}
           >
             <Calculator size={14} className="text-gold-400" />
-            Calculadora
+            Asistente Fiscal
           </button>
 
           <button onClick={() => goToSection("#stock")} className="nav-link font-medium tracking-wide">
@@ -136,22 +144,22 @@ export const Navbar: React.FC = () => {
 
       {/* MOBILE MENU - Animaciones optimizadas por GPU */}
       <div
-        className={`fixed inset-0 bg-[#050505] z-40 flex flex-col justify-center items-center transition-transform duration-500 ease-in-out ${
+        className={`fixed inset-x-0 top-0 z-40 flex h-dvh flex-col items-center overflow-y-auto bg-[#050505] transition-[transform,visibility] duration-500 ease-in-out lg:hidden ${
           isOpen 
             ? "translate-x-0" 
-            : "translate-x-full"
+            : "invisible translate-x-full"
         }`}
         style={{ willChange: 'transform' }}
       >
-        <div className="flex flex-col space-y-8 items-center">
+        <div className="my-auto flex flex-col items-center space-y-8 py-24">
             <button onClick={() => { navigate("/"); setIsOpen(false); }} className="text-2xl font-serif text-white hover:text-gold-400 transition-colors min-h-[48px] px-4 touch-manipulation active:scale-95">
               Inicio
             </button>
             <button onClick={() => { navigate("/importacion-coches-alemania"); setIsOpen(false); }} className="text-2xl font-serif text-white hover:text-gold-400 transition-colors min-h-[48px] px-4 touch-manipulation active:scale-95">
               Importación Alemania
             </button>
-            <button onClick={() => { navigate("/calculadora-impuesto-matriculacion"); setIsOpen(false); }} className="text-2xl font-serif text-gold-400 flex items-center gap-3 min-h-[48px] px-4 touch-manipulation active:scale-95">
-              <Calculator size={24} /> Calculadora
+            <button onClick={goToAssistant} className="text-2xl font-serif text-gold-400 flex items-center gap-3 min-h-[48px] px-4 touch-manipulation active:scale-95">
+              <Calculator size={24} /> Asistente Fiscal
             </button>
             <button onClick={() => { navigate("/blog"); setIsOpen(false); }} className="text-2xl font-serif text-white hover:text-gold-400 transition-colors min-h-[48px] px-4 touch-manipulation active:scale-95">
               Blog Premium

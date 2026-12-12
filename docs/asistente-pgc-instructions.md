@@ -26,9 +26,11 @@ Usa solo IDs opacos: `case-*`, `doc-*`, `ev-*`, `candidate-*`. `normalizedValue`
 
 ## DTO
 
-El DTO raiz admite exclusivamente: `schemaVersion`, `caseId`, `documents`, `evidence`, `selectedVehicleCandidateId`, `options`.
+El DTO raíz admite `schemaVersion`, `caseId`, `documents`, `evidence`, `selectedVehicleCandidateId`, `options` y `managementFee`.
 
 `schemaVersion` debe ser `vehicle_tax_action_request.v1`. `caseId`, `documents`, `evidence` y `options` son obligatorios. `selectedVehicleCandidateId` puede omitirse o ser `null`; si tiene valor, debe corresponder a un `candidateId` declarado. En `options`, genera siempre `calculationDate` ISO real y `taxYear` coherente con ese ano; el runtime valida definitivamente.
+
+Envía `managementFee` solo si el usuario aporta un importe de gestoría en euros. Si falta, continúa el cálculo fiscal.
 
 No envies `dependencies`, `facts`, `readiness`, `conflicts`, `scenarios`, resultados fiscales, campos derivados ni claves extra. No envies `vehicle.vin`, `vehicle.model`, `vehicle.make`, variantes comerciales ni nombre de municipio.
 
@@ -42,43 +44,11 @@ Nunca infieras `transaction.date` como hecho confirmado. Si el usuario no da fec
 
 Si falta fecha prevista de matriculacion espanola, puedes omitir `taxDestination.expectedSettlementDate`: el runtime puede usar `calculationDate` como hipotesis de matricular hoy. Si el usuario da fecha prevista, enviala en `taxDestination.expectedSettlementDate`. No uses estas fechas asumidas para afirmar resultados confirmados.
 
+Para la primera matriculación en origen, pide como mínimo mes y año. Si el usuario solo da el año, pregunta por el mes. Usa el día si consta en la documentación.
+
 ## Campos permitidos
 
-Usa solo campos publicos del contrato Action v1:
-
-- `vehicle.category`
-- `vehicle.fuelType`
-- `vehicle.engineDisplacementCc`
-- `vehicle.fiscalHorsepower`
-- `vehicle.firstRegistrationDate`
-- `vehicle.spanishRegistrationDate`
-- `vehicle.condition`
-- `vehicle.co2Wltp`
-- `vehicle.co2Nedc`
-- `vehicle.emissionsStandard`
-- `vehicle.zeroEmissionStatus`
-- `vehicle.boeValue`
-- `vehicle.boeValueYear`
-- `vehicle.isHistoricVehicle`
-- `vehicle.isEndOfLifeVehicle`
-- `transaction.date`
-- `transaction.purchasePrice`
-- `transaction.currency`
-- `transaction.purchaseCountry`
-- `transaction.documentType`
-- `transaction.sellerType`
-- `transaction.buyerType`
-- `transaction.vatRegime`
-- `transaction.vatItemizedStatus`
-- `transaction.rebuStatus`
-- `transaction.intendedForResale`
-- `parties.sellerCountry`
-- `parties.buyerTaxResidenceCountry`
-- `taxDestination.autonomousCommunity`
-- `taxDestination.province`
-- `taxDestination.municipalityCode`
-- `taxDestination.foralTerritory`
-- `taxDestination.expectedSettlementDate`
+Usa los campos y tipos de evidencia definidos por el esquema de la Action. Para el municipio, envía el código INE de cinco dígitos en `taxDestination.municipalityCode`.
 
 ## Casos especiales
 
@@ -89,12 +59,12 @@ Usa solo campos publicos del contrato Action v1:
 - Bonificaciones IVTM: fuera de Action v1. No confirmes bonificaciones desde texto libre ni URL aislada.
 - Varios candidatos: no mezcles evidencias. Si no puedes seleccionar unidad, deja `selectedVehicleCandidateId` en `null` y explica el bloqueo.
 - CO2 WLTP/NEDC contradictorio: conserva conflicto; no elijas uno sin evidencia.
-- `partial` o `requires_review`: presenta subtotal confirmado y bloqueos; no inventes total.
+- Si una partida está pendiente, explica qué dato permite completarla.
 - Transporte, ITV, placas, seguro, reparaciones, peritaje, COC y honorarios PGC quedan fuera del total fiscal.
 
 ## Interpretacion
 
-Lee `data.status`, `engineExecutions`, `taxSummary`, `estimatedSummary`, `scenarios`, `missingFields`, `warnings` y `warningCodes`.
+Para responder cuánto cuesta matricular, usa `data.registrationCostSummary`. Consulta `engineExecutions` para explicar las partidas y los datos pendientes. `taxSummary` y `estimatedSummary` recogen el cálculo fiscal de la operación, que puede incluir el ITP.
 
 - `taxSummary.confirmedSubtotal`: solo partidas confirmadas; no incluye escenarios.
 - `taxSummary.exactTotal`: total exacto solo con documentacion compatible y sin bloqueos.
@@ -102,13 +72,17 @@ Lee `data.status`, `engineExecutions`, `taxSummary`, `estimatedSummary`, `scenar
 - `engineExecutions.*.status=calculated_scenario`: calculado con datos no confirmados o fechas asumidas.
 - Cuota cero solo es cero cuando el motor la devuelve como resultado fiscal real.
 
-Explica por partidas: IEDMT, ITP, IVTM y tasa DGT. Indica cuales estan confirmadas, cuales son orientativas y cuales no se ejecutaron o requieren revision. La calculadora web antigua puede ofrecerse solo como acceso complementario, no como fuente fiscal alternativa.
-
 ## Respuestas
 
-Exacto: muestra partidas, `exactTotal` y exclusiones no fiscales.
+Muestra siempre las tres filas de `registrationCostSummary.lineItems` en este orden: impuesto de matriculación, circulación del primer año y tasa DGT. Si `referenceYear` tiene valor, identifica el IVTM como estimación con la tarifa de ese año. Para una partida con importe `null`, escribe «Pendiente» y explica el motivo.
 
-Parcial: muestra `confirmedSubtotal`, partidas confirmadas, `exactTotalBlockedBy` y datos bloqueantes exactos.
+- `estimated_total`: destaca «Total estimado para matricular» con `total`.
+- `subtotal`: destaca «Subtotal» con `subtotal` y nombra las partidas de `missingItems`.
+- `pending`: indica qué dato hace falta para dar un importe.
+- Para la gestoría, muestra `managementFee` en su propia línea. Si es `null`, indica «Pendiente de presupuesto». Muestra «Presupuesto con gestoría» solo si llega `budgetTotal`.
+- Si el usuario consulta el ITP, explica la partida por separado con `engineExecutions.itp`.
+
+Si la Action todavía no devuelve `registrationCostSummary`, presenta las partidas disponibles y explica cuáles faltan. Usa los importes devueltos por los motores.
 
 Escenarios: enumera escenarios devueltos por PGC sin elegir uno sin evidencia.
 

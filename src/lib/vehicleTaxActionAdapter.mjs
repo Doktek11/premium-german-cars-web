@@ -14,7 +14,7 @@ export const VEHICLE_TAX_ACTION_LIMITATIONS = Object.freeze({
   ivtmBonifications: "out_of_scope_structured_v1",
 });
 
-const ROOT_KEYS = Object.freeze(["caseId", "documents", "evidence", "options", "schemaVersion", "selectedVehicleCandidateId"]);
+const ROOT_KEYS = Object.freeze(["caseId", "documents", "evidence", "managementFee", "options", "schemaVersion", "selectedVehicleCandidateId"]);
 const DOCUMENT_KEYS = Object.freeze(["candidateId", "documentId", "documentType", "pageCount"]);
 const EVIDENCE_KEYS = Object.freeze(["candidateId", "documentId", "evidenceId", "extractionMethod", "field", "normalizedValue", "page", "sourceType", "valueType", "verificationStatus"]);
 const OPTION_KEYS = Object.freeze(["calculationDate", "currency", "maxScenarios", "scenarioPolicy", "taxYear"]);
@@ -274,6 +274,13 @@ export function buildVehicleTaxCaseFromActionDto(dto) {
   assertPlainObject(dto, "ACTION_REQUEST_INVALID", "Request body must be an object.");
   assertExactKeys(dto, ROOT_KEYS, "ACTION_REQUEST_KEYS_INVALID");
   if (dto.schemaVersion !== VEHICLE_TAX_ACTION_REQUEST_SCHEMA_VERSION) throw new VehicleTaxActionDtoError("ACTION_SCHEMA_INVALID", "schemaVersion is invalid.");
+  if (dto.managementFee != null) {
+    const fee = dto.managementFee;
+    const cents = typeof fee === "number" ? Math.round(fee * 100) : NaN;
+    if (!Number.isSafeInteger(cents) || fee < 0 || cents / 100 !== fee) {
+      throw new VehicleTaxActionDtoError("ACTION_MANAGEMENT_FEE_INVALID", "managementFee must be a non-negative amount in EUR with at most two decimal places.");
+    }
+  }
   const caseId = assertSafeId(dto.caseId, "caseId");
   const selectedVehicleCandidateId = assertSafeId(dto.selectedVehicleCandidateId, "candidateId", { nullable: true, optional: true });
   const options = validateOptions(dto.options);

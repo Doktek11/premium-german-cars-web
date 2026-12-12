@@ -32,8 +32,8 @@ const instructions = [
 
 export default async function handler(req, res) {
   const model = process.env.PGC_FISCAL_AI_MODEL;
-  const token = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
-  const available = Boolean(model && token);
+  const token = process.env.AI_GATEWAY_API_KEY || req.headers?.["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
+  const available = Boolean(model && typeof token === "string" && token);
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "GET") return res.status(200).json({ available });
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido." });

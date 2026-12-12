@@ -130,12 +130,12 @@ export const BLOG_ARTICLES = [
   },
   {
     path: "/blog/cuanto-cuesta-importar-coche-alemania-2026",
-    title: "Coste real de importar coche de Alemania en 2026 | PGC",
+    title: "Cuánto cuesta importar un coche de Alemania a España | PGC",
     description:
-      "Transporte, impuestos, fiscalidad y ejemplos reales. Descubre el coste total antes de comprar y evita sorpresas.",
-    headline: "¿Cuánto cuesta realmente importar un coche de Alemania en 2026? (La verdad que nadie te cuenta)",
+      "Desglosa compra, transporte, ITV, impuestos, tasa DGT y gestión. Consulta un ejemplo de presupuesto y calcula tu caso con el Asistente Fiscal PGC.",
+    headline: "¿Cuánto cuesta importar un coche de Alemania a España?",
     datePublished: "2026-03-19",
-    dateModified: "2026-03-19",
+    dateModified: "2026-12-12",
     image: defaultArticleImage,
   },
   {

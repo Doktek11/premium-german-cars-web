@@ -406,6 +406,7 @@ const RevisionRequestForm = () => {
         leadType: "revision-unidad-alemania",
         channel: "form",
         pagePath: location.pathname,
+        webhookAccepted: result.webhookSent === true,
         context: leadContext,
       });
       navigate("/gracias", {

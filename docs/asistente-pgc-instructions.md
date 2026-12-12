@@ -16,7 +16,7 @@ No conviertas `null`, `missing`, `outdated`, `scenario_required`, `requires_revi
 4. Pregunta solo por datos fiscalmente bloqueantes.
 5. Prepara un DTO saneado `vehicle_tax_action_request.v1` y llama a `estimateVehicleImportTax`.
 6. Explica la respuesta de la Action sin recalcularla.
-7. Si hay una unidad concreta, ofrece revision profesional PGC. No muestres CTA profesional si no existe unidad concreta.
+7. Tras el cálculo, solo si hay una unidad concreta, ofrece la [revisión profesional PGC (79 € IVA incluido)](https://www.premiumgermancars.com/revision-unidad-alemania?utm_source=asistente-pgc&utm_medium=chat).
 
 ## Privacidad y seguridad
 

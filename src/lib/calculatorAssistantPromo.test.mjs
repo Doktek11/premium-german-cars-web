@@ -40,6 +40,32 @@ test("WhatsApp sigue disponible mientras faltan datos", () => {
   assert.match(source, /const handleWhatsAppVerification = \(\) => \{\n\s*trackLeadEvent/);
 });
 
+test("el lector local sugiere campos de los catálogos y conserva los datos ambiguos sin completar", async () => {
+  const { readFiscalDescription } = await import("./fiscalAssistantDescription.ts");
+  const brands = ["BMW", "AUDI", "VOLKSWAGEN", "MERCEDES"];
+  const towns = ["Teruel", "Cambrils", "Coruña, A"];
+  const read = (description) => readFiscalDescription(description, brands, towns);
+  assert.deepEqual(read("BMW 320d de junio de 2016, en Teruel"), {
+    brand: "BMW", model: "320d", firstRegistration: "2016-06", municipality: "Teruel",
+  });
+  assert.deepEqual(read("VW Golf 03/2018 para matricular en Cambrils el 22 de enero de 2027"), {
+    brand: "VOLKSWAGEN", model: "golf", firstRegistration: "2018-03", municipality: "Cambrils",
+  });
+  assert.deepEqual(read("Mercedes-Benz Clase A 2018-05, en A Coruña"), {
+    brand: "MERCEDES", model: "clase a", firstRegistration: "2018-05", municipality: "A Coruña",
+  });
+  assert.deepEqual(read("BMW 320d de 2016 para matricular en Teruel el 20/04/2027"), {
+    brand: "BMW", model: "320d", firstRegistration: "", municipality: "Teruel",
+  });
+  assert.deepEqual(read("BMW o Audi, de junio de 2016 o mayo de 2017, en Teruel o Cambrils"), {
+    brand: "", model: "", firstRegistration: "", municipality: "",
+  });
+  assert.deepEqual(read("https://anuncio.example/bmw-320d-2016-06"), {
+    brand: "", model: "", firstRegistration: "", municipality: "",
+  });
+  assert.doesNotMatch(readFileSync(new URL("../pages/AsistenteFiscal.tsx", import.meta.url), "utf8"), /\/api\/asistente-fiscal-interpretar/);
+});
+
 test("el asistente web separa la gestoría y muestra solo las partidas disponibles", async () => {
   const { gunzipSync } = await import("node:zlib");
   const { calculateFiscalAssistantQuote } = await import("./fiscalAssistantQuote.ts");

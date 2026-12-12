@@ -8,8 +8,9 @@ import { Footer } from "../components/Footer";
 import { MunicipalityLookup } from "../components/MunicipalityLookup";
 import { Navbar } from "../components/Navbar";
 import { SEO } from "../components/SEO";
+import { readFiscalDescription } from "../lib/fiscalAssistantDescription";
 import { calculateFiscalAssistantQuote } from "../lib/fiscalAssistantQuote";
-import type { ImportIvtmRates, Municipality } from "../lib/importIvtm";
+import type { ImportIvtmRates, Municipality, MunicipalityCatalogue } from "../lib/importIvtm";
 import { loadCompressedJson } from "../lib/loadCompressedJson";
 import type { EmissionsStandard } from "../lib/registrationTax.mjs";
 
@@ -21,7 +22,7 @@ const currency = new Intl.NumberFormat("es-ES", { style: "currency", currency: "
 const euro = (value: number | null) => value === null ? "Pendiente" : currency.format(value);
 const moneyRange = (range: Quote["summary"]) => range === null ? "Pendiente"
   : range.minimum === range.maximum ? euro(range.minimum) : `${euro(range.minimum)} – ${euro(range.maximum)}`;
-const interpreter = "/api/asistente-fiscal-interpretar";
+const boeIndex = `/boe-cars/${BOE_CAR_CATALOG_YEAR}/index.json`;
 const revisionPath = "/revision-unidad-alemania?utm_source=asistente-pgc&utm_medium=web";
 
 function QuoteResult({ quote }: { quote: Quote }) {
@@ -74,20 +75,11 @@ export function AsistenteFiscal() {
   const [rates, setRates] = useState<ImportIvtmRates | null>(null);
   const [ratesFailed, setRatesFailed] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
-  const [aiAvailable, setAiAvailable] = useState(false);
   const [description, setDescription] = useState("");
   const [interpreting, setInterpreting] = useState(false);
   const [message, setMessage] = useState("");
   const [prefill, setPrefill] = useState({ marca: "", modelo: "", municipio: "", version: 0 });
   const resultRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch(interpreter, { signal: controller.signal }).then(async (response) => {
-      if (response.ok) setAiAvailable((await response.json()).available === true);
-    }).catch(() => undefined);
-    return () => controller.abort();
-  }, []);
 
   const needsRates = Boolean(municipality) && rates === null && !ratesFailed;
   useEffect(() => {
@@ -107,31 +99,40 @@ export function AsistenteFiscal() {
     event.preventDefault();
     setInterpreting(true);
     setMessage("");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 5000);
     try {
-      const response = await fetch(interpreter, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: description }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
+      const [brands, towns] = await Promise.allSettled([
+        fetch(boeIndex, { signal: controller.signal }).then(async (response) => {
+          if (!response.ok) throw new Error("No se pudo cargar el catálogo de marcas.");
+          return Object.keys(await response.json());
+        }),
+        loadCompressedJson<MunicipalityCatalogue>("/ivtm/municipalities.json.gz", controller.signal)
+          .then((catalogue) => Object.values(catalogue.names)),
+      ]);
+      const data = readFiscalDescription(description, brands.status === "fulfilled" ? brands.value : [],
+        towns.status === "fulfilled" ? towns.value : []);
+      if (!data.brand && !data.firstRegistration && !data.municipality) {
+        setMessage("Escribe la marca, el modelo, el mes y año y el municipio, o completa los campos de abajo.");
+        return;
+      }
       setPrefill((current) => ({
-        marca: data.marca ?? "", modelo: data.modelo ?? "", municipio: data.municipio ?? "",
+        marca: data.brand, modelo: data.model, municipio: data.municipality,
         version: current.version + 1,
       }));
       setVehicle(null);
       setMunicipality(null);
       setQuote(null);
-      setStep(1);
-      if (typeof data.primeraMatriculacion === "string" && /^\d{4}-\d{2}$/.test(data.primeraMatriculacion)) setFirst(data.primeraMatriculacion);
-      if (typeof data.fechaAlta === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data.fechaAlta)) setPlanned(data.fechaAlta);
-      if (typeof data.co2 === "number" && data.co2 >= 0 && data.co2 <= 600) setEmissions(String(data.co2));
-      if (data.norma === "nedc" || data.norma === "wltp") setStandard(data.norma);
-      setMessage("Comprueba los datos sugeridos y elige la versión exacta.");
-    } catch (error) {
-      setMessage(error instanceof Error && error.message === "Describe el coche sin enlaces ni datos personales."
-        ? error.message : "Puedes continuar con los campos de abajo.");
+      setFirst(data.firstRegistration <= today.slice(0, 7) ? data.firstRegistration : "");
+      setPlanned(today);
+      setEmissions("");
+      setStandard("unknown");
+      setFee("");
+      setMessage("Revisa los datos detectados y completa lo que falte.");
+    } catch {
+      setMessage("Puedes continuar con los campos de abajo.");
     } finally {
+      window.clearTimeout(timeout);
       setInterpreting(false);
     }
   }
@@ -161,11 +162,11 @@ export function AsistenteFiscal() {
             <h1 className="font-serif text-3xl font-bold sm:text-5xl">Asistente Fiscal PGC</h1>
             <p className="text-gray-300">Estima cuánto cuesta matricular en España un turismo usado de Alemania.</p>
           </header>
-          {aiAvailable && step === 1 && <form className={panelClass} onSubmit={interpret}>
+          {step === 1 && <form className={panelClass} onSubmit={interpret}>
             <label htmlFor="fiscal-description" className="font-semibold">Cuéntanos qué coche has encontrado</label>
             <textarea id="fiscal-description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500}
-              placeholder="BMW 320d de junio de 2016, para matricular en Teruel." className={fieldClass} rows={2} required />
-            <button type="submit" className={buttonClass} disabled={interpreting}>{interpreting ? "Leyendo los datos…" : "Completar datos con IA"}</button>
+              placeholder="Ej. BMW 320d de junio de 2016, en Teruel" className={fieldClass} rows={2} required />
+            <button type="submit" className={buttonClass} disabled={interpreting}>{interpreting ? "Buscando los datos…" : "Rellenar datos"}</button>
           </form>}
           <p role="status" className={message ? "text-sm text-gold-300" : "sr-only"}>{message}</p>
           <form className={panelClass} hidden={step !== 1} onSubmit={(event) => {
@@ -184,11 +185,12 @@ export function AsistenteFiscal() {
             </label>
             <BoeCarLookup key={prefill.version} year={first ? Number(first.slice(0, 4)) : undefined}
               initialBrand={prefill.marca} initialModel={prefill.modelo} onSelect={setVehicle} />
-            <button className={buttonClass} disabled={!vehicle}>Continuar <ArrowRight size={16} aria-hidden="true" /></button>
+            <button className={buttonClass} disabled={!vehicle || interpreting}>Continuar <ArrowRight size={16} aria-hidden="true" /></button>
           </form>
           <form className={panelClass} hidden={step !== 2} onSubmit={calculate} onChange={() => setQuote(null)}>
             <h2 className="font-serif text-2xl font-bold">¿Dónde y cuándo vas a matricularlo?</h2>
             {vehicle && <p className="text-sm text-gray-300">{vehicle.label}</p>}
+            {prefill.municipio && !municipality && <p className="text-sm text-gray-300">Confirma el municipio sugerido para calcular.</p>}
             <MunicipalityLookup key={prefill.version} selected={municipality} initialQuery={prefill.municipio}
               onSelect={(value) => { setMunicipality(value); setQuote(null); }} />
             <div className="grid gap-4 sm:grid-cols-2">

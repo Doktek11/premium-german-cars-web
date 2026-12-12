@@ -8,3 +8,11 @@ export const homeJsonLd: JsonLdNode;
 export const importacionJsonLd: JsonLdNode;
 export const calculatorJsonLd: JsonLdNode;
 export const revisionUnidadJsonLd: JsonLdNode;
+export const fiscalAssistantEntry: {
+  heading: string;
+  inputs: string;
+  description: string;
+  href: string;
+  cta: string;
+  note: string;
+};

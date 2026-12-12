@@ -11,12 +11,13 @@ function displayName(name: string) {
   return `${suffix[2]}${suffix[2].endsWith("'") ? "" : " "}${suffix[1]}`;
 }
 
-export function MunicipalityLookup({ selected, onSelect }: {
+export function MunicipalityLookup({ selected, initialQuery, onSelect }: {
   selected: Municipality | null | undefined;
+  initialQuery?: string;
   onSelect: (municipality: Municipality | null) => void;
 }) {
   const id = useId();
-  const [query, setQuery] = useState(selected?.name ?? "");
+  const [query, setQuery] = useState(selected?.name ?? initialQuery ?? "");
   const [catalogue, setCatalogue] = useState<MunicipalityCatalogue | null>(null);
   const [failed, setFailed] = useState(false);
   const [focused, setFocused] = useState(false);

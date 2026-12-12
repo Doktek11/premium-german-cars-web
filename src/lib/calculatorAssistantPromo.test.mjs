@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
 
 const source = readFileSync(new URL("../pages/CalculadoraImpuestos.tsx", import.meta.url), "utf8");
 
@@ -11,17 +12,24 @@ test("la calculadora mantiene su URL canónica y los metadatos de búsqueda", ()
   assert.match(source, /jsonLd=\{calculatorJsonLd\}/);
 });
 
-test("el formulario precede al asistente de ChatGPT", () => {
+test("el asistente se muestra encima del formulario manual abierto", () => {
   const form = source.indexOf('aria-label="Calculadora de impuestos de importación"');
   const assistant = source.indexOf('data-assistant-pgc-block="primary"');
-  assert.ok(form > 0 && form < assistant);
-  assert.doesNotMatch(source.slice(form, assistant), /<details[^>]*>\s*<summary[^>]*>[^<]*calculadora manual/i);
+  assert.ok(assistant > 0 && assistant < form);
+  assert.doesNotMatch(source, /<details id="calculadora-manual"/);
+  const navbar = readFileSync(new URL("../components/Navbar.tsx", import.meta.url), "utf8");
+  assert.equal((navbar.match(/Asistente Fiscal/g) ?? []).length, 2);
 });
 
-test("el asistente conserva el destino y un único botón con seguimiento", () => {
-  assert.equal((source.match(/onClick=\{abrirAsistenteIA\}/g) ?? []).length, 1);
+test("el acceso fiscal lleva al asistente en la web y conserva el seguimiento", () => {
+  assert.equal((source.match(/onClick=\{trackAssistantClick\}/g) ?? []).length, 1);
   assert.match(source, /channel: "assistant".*cta: "calculator_ai_assistant"/);
-  assert.match(source, /window\.open\("https:\/\/chatgpt\.com\/g\/g-6a1be090eecc8191861cf1da04ae2a44-pgc-asistente-de-valoracion-oficial", "_blank"\)/);
+  assert.match(source, /<Link to=\{fiscalAssistantEntry\.href\} onClick=\{trackAssistantClick\}/);
+  assert.equal(fiscalAssistantEntry.href, "/asistente-fiscal");
+  assert.equal(fiscalAssistantEntry.cta, "Abrir el Asistente Fiscal PGC");
+  const prerender = readFileSync(new URL("../../scripts/prerender-fiscal-assistant.mjs", import.meta.url), "utf8");
+  assert.match(prerender, /await import\("\.\/prerender-static\.mjs"\)/);
+  assert.match(prerender, /<a href="\$\{fiscalAssistantEntry\.href\}"/);
 });
 
 test("WhatsApp sigue disponible mientras faltan datos", () => {
@@ -30,6 +38,69 @@ test("WhatsApp sigue disponible mientras faltan datos", () => {
   assert.doesNotMatch(button[0], /disabled/);
   assert.match(source, /Enviar el anuncio por WhatsApp/);
   assert.match(source, /const handleWhatsAppVerification = \(\) => \{\n\s*trackLeadEvent/);
+});
+
+test("el lector local sugiere campos de los catálogos y conserva los datos ambiguos sin completar", async () => {
+  const { readFiscalDescription } = await import("./fiscalAssistantDescription.ts");
+  const brands = ["BMW", "AUDI", "VOLKSWAGEN", "MERCEDES"];
+  const towns = ["Teruel", "Cambrils", "Coruña, A"];
+  const read = (description) => readFiscalDescription(description, brands, towns);
+  assert.deepEqual(read("BMW 320d de junio de 2016, en Teruel"), {
+    brand: "BMW", model: "320d", firstRegistration: "2016-06", municipality: "Teruel",
+  });
+  assert.deepEqual(read("VW Golf 03/2018 para matricular en Cambrils el 22 de enero de 2027"), {
+    brand: "VOLKSWAGEN", model: "golf", firstRegistration: "2018-03", municipality: "Cambrils",
+  });
+  assert.deepEqual(read("Mercedes-Benz Clase A 2018-05, en A Coruña"), {
+    brand: "MERCEDES", model: "clase a", firstRegistration: "2018-05", municipality: "A Coruña",
+  });
+  assert.deepEqual(read("BMW 320d de 2016 para matricular en Teruel el 20/04/2027"), {
+    brand: "BMW", model: "320d", firstRegistration: "", municipality: "Teruel",
+  });
+  assert.deepEqual(read("BMW o Audi, de junio de 2016 o mayo de 2017, en Teruel o Cambrils"), {
+    brand: "", model: "", firstRegistration: "", municipality: "",
+  });
+  assert.deepEqual(read("https://anuncio.example/bmw-320d-2016-06"), {
+    brand: "", model: "", firstRegistration: "", municipality: "",
+  });
+  assert.doesNotMatch(readFileSync(new URL("../pages/AsistenteFiscal.tsx", import.meta.url), "utf8"), /\/api\/asistente-fiscal-interpretar/);
+});
+
+test("el asistente web separa la gestoría y muestra solo las partidas disponibles", async () => {
+  const { gunzipSync } = await import("node:zlib");
+  const { calculateFiscalAssistantQuote } = await import("./fiscalAssistantQuote.ts");
+  const rates = JSON.parse(gunzipSync(readFileSync(new URL("../../public/ivtm/rates.json.gz", import.meta.url))));
+  const input = {
+    today: "2026-12-12", firstRegistration: "2016-06", plannedRegistration: "2026-06-15",
+    municipality: {
+      ineCode: "44216", name: "Teruel", provinceCode: "44", provinceName: "Teruel",
+      autonomousCommunityCode: "02", autonomousCommunityName: "Aragón", catalogYear: 2026,
+    },
+    vehicle: { value: 32900, fuel: "D", fiscalHorsepower: 13.3 },
+    catalogYear: 2026, emissions: 138, standard: "nedc", rates, managementFee: 150,
+  };
+  const complete = calculateFiscalAssistantQuote(input);
+  assert.deepEqual(complete.registration, { minimum: 211.27, maximum: 236.12 });
+  assert.equal(complete.circulation, 95.44);
+  assert.equal(complete.circulationQuarters, 3);
+  assert.equal(complete.dgt, 99.77);
+  assert.equal(complete.status, "total");
+  assert.deepEqual(complete.summary, { minimum: 406.48, maximum: 431.33 });
+  assert.deepEqual(complete.budget, { minimum: 556.48, maximum: 581.33 });
+  assert.equal(calculateFiscalAssistantQuote({ ...input, managementFee: null }).budget, null);
+
+  const partial = calculateFiscalAssistantQuote({ ...input, emissions: null });
+  assert.equal(partial.status, "subtotal");
+  assert.equal(partial.registration, null);
+  assert.deepEqual(partial.summary, { minimum: 195.21, maximum: 195.21 });
+  assert.equal(partial.managementFee, 150);
+  assert.equal(partial.budget, null);
+
+  const nextYear = calculateFiscalAssistantQuote({ ...input, plannedRegistration: "2027-04-15" });
+  assert.equal(nextYear.status, "subtotal");
+  assert.equal(nextYear.dgt, null);
+  assert.equal(nextYear.circulationReferenceYear, 2026);
+  assert.equal(nextYear.circulation, 95.44);
 });
 
 test("Teruel conserva el ITP profesional en cero sin pedir valoración ni precio", async () => {

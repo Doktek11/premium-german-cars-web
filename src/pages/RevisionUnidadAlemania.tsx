@@ -27,6 +27,7 @@ import {
 } from "../data/corePageSchemas.mjs";
 
 const primaryCta = "Solicitar la revisión — 79 € IVA incluido";
+const revisionFormId = "solicitud-revision";
 const canonicalUrl =
   "https://www.premiumgermancars.com/revision-unidad-alemania";
 
@@ -217,15 +218,19 @@ const AnchorCta = ({
   children?: React.ReactNode;
   className?: string;
   onClick?: () => void;
-}) => (
-  <a
-    href="#solicitud-revision"
-    onClick={onClick}
-    className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gold-400 px-6 py-4 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${className}`}
-  >
-    {children} <ArrowRight size={16} />
-  </a>
-);
+}) => {
+  const { pathname, search } = useLocation();
+
+  return (
+    <a
+      href={`${pathname}${search}#${revisionFormId}`}
+      onClick={onClick}
+      className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gold-400 px-6 py-4 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${className}`}
+    >
+      {children} <ArrowRight size={16} />
+    </a>
+  );
+};
 
 const CheckList = ({ items }: { items: string[] }) => (
   <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1063,7 +1068,7 @@ export const RevisionUnidadAlemania: React.FC = () => {
           </div>
         </section>
         <section
-          id="solicitud-revision"
+          id={revisionFormId}
           className="container mx-auto px-4 sm:px-6 max-w-6xl scroll-mt-28 py-16 sm:py-20 md:py-24"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ArrowRight, Car, CheckCircle2, HelpCircle, RotateCcw } from "lucide-react";
 import { getLeadContext } from "../lib/leadAttribution";
 import { trackLeadEvent } from "../lib/analytics";
 import { getInitialEmissionsStandard, getInitialIntegerParam, getInitialRawParamValue, getInitialRateParam, getInitialSpecialCase, getInitialStringValue, getInitialVehicleCondition, normalizeCalculatorRegistrationDate, parseCalculatorBoeValue, parseCalculatorNumberInput } from "../lib/calculatorUrlPrefill";
 import { calculateRegistrationTax, DEFAULT_TERRITORY_ID, getTerritoryFromParam, VEHICLE_CONDITIONS } from "../lib/registrationTax.mjs";
 import type { EmissionsStandard, VehicleCondition } from "../lib/registrationTax.mjs";
-import { calculatorFaqs, calculatorJsonLd } from "../data/corePageSchemas.mjs";
+import { calculatorFaqs, calculatorJsonLd, fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 import { SEO } from "../components/SEO";
@@ -284,9 +284,8 @@ export const CalculadoraImpuestos = () => {
     setSearchParams(params, { replace: true });
   };
 
-  const abrirAsistenteIA = () => {
+  const trackAssistantClick = () => {
     trackLeadEvent("lead_followup_click", { leadType: "calculadora-impuestos", channel: "assistant", pagePath: location.pathname, cta: "calculator_ai_assistant", ...commonAnalytics, context: leadContext });
-    window.open("https://chatgpt.com/g/g-6a1be090eecc8191861cf1da04ae2a44-pgc-asistente-de-valoracion-oficial", "_blank");
   };
 
   const handleWhatsAppVerification = () => {
@@ -327,6 +326,16 @@ export const CalculadoraImpuestos = () => {
             <h1 className="mb-3 text-2xl font-serif font-bold uppercase leading-tight tracking-tighter sm:text-3xl md:text-4xl">Calculadora de impuesto de matriculacion para coches importados</h1>
             <p className="max-w-2xl text-sm leading-relaxed text-gray-400 sm:text-base">Calcula cuánto te costará matricular en España un coche usado de Alemania.</p>
           </header>
+
+          <section data-assistant-pgc-block="primary" className="mb-8 flex max-w-full flex-col items-start justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left sm:flex-row sm:items-center sm:p-5">
+            <div>
+              <h2 className="font-bold text-white">Asistente fiscal PGC</h2>
+              <p className="mt-1 text-sm text-gray-400">{fiscalAssistantEntry.description}</p>
+            </div>
+            <Link to={fiscalAssistantEntry.href} onClick={trackAssistantClick} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-gold-400/35 px-4 py-2.5 text-sm font-bold text-gold-200 hover:bg-gold-500 hover:text-black">
+              {fiscalAssistantEntry.cta} <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </section>
 
           <section aria-label="Calculadora de impuestos de importación" className="mb-8 text-left">
             {hasPrefilledData && <p className="mb-4 rounded-xl border border-gold-400/20 bg-gold-400/5 p-3 text-sm text-gold-100">Revisa los datos del enlace{isAssistantPrefill ? " del Asistente PGC" : ""} antes de usar la estimación.</p>}
@@ -611,16 +620,6 @@ export const CalculadoraImpuestos = () => {
                 )}
               </div>
             </div>
-          </section>
-
-          <section data-assistant-pgc-block="primary" className="mb-8 flex max-w-full flex-col items-start justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left sm:flex-row sm:items-center sm:p-5">
-            <div>
-              <h2 className="font-bold text-white">Asistente fiscal PGC</h2>
-              <p className="mt-1 text-sm text-gray-400">Abre ChatGPT para consultar otros impuestos y tasas o revisar la documentación del coche.</p>
-            </div>
-            <button type="button" onClick={abrirAsistenteIA} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-gold-400/35 px-4 py-2.5 text-sm font-bold text-gold-200 hover:bg-gold-500 hover:text-black">
-              Abrir Asistente PGC <ArrowRight size={14} aria-hidden="true" />
-            </button>
           </section>
 
           <section className="mb-8 bg-white/[0.02] border border-white/10 p-4 sm:p-6 md:p-8 rounded-2xl text-left"><h2 className="text-sm sm:text-base font-bold text-white uppercase tracking-[0.15em] mb-4">Como calcula esta herramienta</h2><ol className="space-y-3 text-sm text-gray-300 mb-5"><li>1. Identifica el alcance fiscal.</li><li>2. Aplica el porcentaje de antiguedad.</li><li>3. Obtiene el valor de mercado.</li><li>4. Minora los impuestos indirectos residuales.</li><li>5. Obtiene la base imponible.</li><li>6. Aplica el tipo actual.</li><li>7. Muestra supuestos y advertencias.</li></ol><p className="text-xs text-gray-500">Con el año o el mes y año, se comprueba cómo cambiaría la cuota según la fecha exacta. Para el ITP se aplica la regla de la comunidad del comprador.</p></section>

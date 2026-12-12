@@ -144,14 +144,14 @@ export const Navbar: React.FC = () => {
 
       {/* MOBILE MENU - Animaciones optimizadas por GPU */}
       <div
-        className={`fixed inset-0 bg-[#050505] z-40 flex flex-col justify-center items-center transition-[transform,visibility] duration-500 ease-in-out lg:hidden ${
+        className={`fixed inset-x-0 top-0 z-40 flex h-dvh flex-col items-center overflow-y-auto bg-[#050505] transition-[transform,visibility] duration-500 ease-in-out lg:hidden ${
           isOpen 
             ? "translate-x-0" 
             : "invisible translate-x-full"
         }`}
         style={{ willChange: 'transform' }}
       >
-        <div className="flex flex-col space-y-8 items-center">
+        <div className="my-auto flex flex-col items-center space-y-8 py-24">
             <button onClick={() => { navigate("/"); setIsOpen(false); }} className="text-2xl font-serif text-white hover:text-gold-400 transition-colors min-h-[48px] px-4 touch-manipulation active:scale-95">
               Inicio
             </button>

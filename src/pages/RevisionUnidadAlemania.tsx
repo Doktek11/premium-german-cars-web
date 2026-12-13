@@ -26,8 +26,9 @@ import {
   revisionUnidadFaqs,
   revisionUnidadJsonLd,
 } from "../data/corePageSchemas.mjs";
+import { REVISION_PRICE_EUR, REVISION_PRICE_LABEL } from "../data/servicePricing.mjs";
 
-const primaryCta = "Solicitar la revisión — 79 € IVA incluido";
+const primaryCta = `Solicitar la revisión — ${REVISION_PRICE_LABEL} IVA incluido`;
 const revisionFormId = "solicitud-revision";
 const canonicalUrl =
   "https://www.premiumgermancars.com/revision-unidad-alemania";
@@ -91,6 +92,7 @@ const notIncluded = [
   "Inspección física del vehículo en Alemania.",
   "Diagnosis mecánica o medición de pintura.",
   "Certificación del kilometraje o de la ausencia de accidentes.",
+  "Compra de un informe de historial (CARFAX u otro proveedor).",
   "Reserva o negociación del vehículo.",
   "Contacto directo con el vendedor.",
   "Cotización cerrada del transporte.",
@@ -347,7 +349,7 @@ const RevisionRequestForm = () => {
     announcementUrl: formData.announcementUrl.trim(),
     registrationPlace: formData.registrationPlace.trim(),
     service_type: "revision_unidad_alemania",
-    servicePrice: "79",
+    servicePrice: String(REVISION_PRICE_EUR),
     servicePriceCurrency: "EUR",
     serviceVatIncluded: true,
     requestStatus: "pendiente de comprobar",
@@ -425,7 +427,7 @@ const RevisionRequestForm = () => {
           leadType: "revision-unidad-alemania",
           name: formData.name,
           model: "revisión de una unidad",
-          budget: "79",
+          budget: String(REVISION_PRICE_EUR),
           leadReference: result.leadId || result.reference || "",
         },
       });
@@ -774,7 +776,7 @@ export const RevisionUnidadAlemania: React.FC = () => {
                   Enviar la solicitud no implica ningún cargo. Comprobaremos el anuncio antes de confirmar el encargo.
                 </p>
                 <p className="max-w-3xl text-sm leading-relaxed text-gold-100">
-                  Los 79 € se descuentan íntegramente si posteriormente
+                  Los {REVISION_PRICE_LABEL} se descuentan íntegramente si posteriormente
                   contratas con Premium German Cars la gestión completa de la
                   importación de la unidad analizada.
                 </p>
@@ -908,7 +910,7 @@ export const RevisionUnidadAlemania: React.FC = () => {
 
         <section className="container mx-auto px-4 sm:px-6 max-w-6xl py-16 sm:py-20 md:py-24">
           <SectionHeader title="¿Qué no incluye la revisión inicial?">
-            <p>La revisión de 79 € no incluye:</p>
+            <p>La revisión de {REVISION_PRICE_LABEL} no incluye:</p>
           </SectionHeader>
           <CheckList items={notIncluded} />
           <p className="mt-8 max-w-3xl text-gray-300 leading-relaxed">
@@ -957,13 +959,13 @@ export const RevisionUnidadAlemania: React.FC = () => {
                   Precio final
                 </span>
                 <div className="font-serif text-5xl font-bold text-white sm:text-6xl">
-                  79 € <span className="text-base font-sans">IVA incluido</span>
+                  {REVISION_PRICE_LABEL} <span className="text-base font-sans">IVA incluido</span>
                 </div>
               </div>
               <CheckList items={priceItems} />
               <p className="mt-8 text-gray-300 leading-relaxed">
                 Si posteriormente nos encargas la gestión integral de la unidad
-                analizada, descontaremos íntegramente los 79 € de nuestros
+                analizada, descontaremos íntegramente los {REVISION_PRICE_LABEL} de nuestros
                 honorarios.
               </p>
               <div className="mt-8 text-center">
@@ -1080,7 +1082,7 @@ export const RevisionUnidadAlemania: React.FC = () => {
               <div className="border border-gold-400/20 bg-gold-400/5 p-6">
                 <Euro className="mb-4 text-gold-400" size={28} />
                 <h3 className="text-xl font-bold text-white mb-3">
-                  79 € IVA incluido
+                  {REVISION_PRICE_LABEL} IVA incluido
                 </h3>
                 <p className="text-gray-300 leading-relaxed">
                   Enviar la solicitud no implica ningún cargo. Primero comprobaremos que el anuncio contiene información suficiente para realizar la revisión.

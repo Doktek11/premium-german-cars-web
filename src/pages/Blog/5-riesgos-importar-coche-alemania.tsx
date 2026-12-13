@@ -1,3 +1,4 @@
+import { REVISION_PRICE_LABEL } from "../../data/servicePricing.mjs";
 ﻿import { Link } from "react-router-dom";
 import { Navbar } from "../../components/Navbar";
 import { Footer } from "../../components/Footer";
@@ -101,7 +102,7 @@ const RiesgosImportarCocheAlemania = () => {
                   })}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold-400 px-5 py-3 text-center text-sm font-bold text-black transition-colors hover:bg-white"
                 >
-                  Revisar mi anuncio · 79 € IVA incluido <ArrowRight size={16} aria-hidden="true" />
+                  Revisar mi anuncio · {REVISION_PRICE_LABEL} IVA incluido <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <Link
                   to="/revision-unidad-alemania?cta=blog-riesgos#informe-de-muestra"

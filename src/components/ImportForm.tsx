@@ -5,6 +5,7 @@ import { getLeadContext } from "../lib/leadAttribution";
 import { trackLeadEvent } from "../lib/analytics";
 import { readCustomSearchCta } from "../lib/customSearch.mjs";
 import { cars } from "../data/cars";
+import { IMPORT_PRICE_LABEL } from "../data/servicePricing.mjs";
 
 export const ImportForm: React.FC = () => {
   const location = useLocation();
@@ -224,7 +225,7 @@ ${formData.details || "Sin detalles adicionales"}`;
               transporte y matriculación.
             </p>
             <p className="text-sm text-gray-400">
-              Enviar la solicitud es gratuito. Tú decides si quieres iniciar el encargo tras recibir la propuesta.
+              Enviar la solicitud es gratuito. La búsqueda e importación integral tiene unos honorarios de {IMPORT_PRICE_LABEL} IVA incluido. Tú decides si quieres iniciar el encargo tras recibir la propuesta.
             </p>
           </div>
 

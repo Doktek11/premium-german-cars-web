@@ -1,3 +1,4 @@
+import { REVISION_PRICE_LABEL } from "../data/servicePricing.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -66,7 +67,7 @@ function QuoteResult({ quote }: { quote: Quote }) {
           <Link to={revisionPath} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-center text-sm font-bold hover:bg-white hover:text-black">
             Ya tengo un anuncio <ArrowRight size={16} aria-hidden="true" />
           </Link>
-          <p className="text-xs text-gray-300">Revisión de una unidad por 79 € IVA incluido. Solicitarla no implica ningún cargo.</p>
+          <p className="text-xs text-gray-300">Revisión de una unidad por {REVISION_PRICE_LABEL} IVA incluido. Solicitarla no implica ningún cargo.</p>
         </div>
       </div>
     </section>

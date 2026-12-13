@@ -1,3 +1,4 @@
+import { REVISION_PRICE_LABEL } from "../../data/servicePricing.mjs";
 import { Link } from "react-router-dom";
 import { CustomSearchLink } from "../../components/CustomSearchLink";
 import { Footer } from "../../components/Footer";
@@ -76,7 +77,7 @@ export default function CasoMacanAlemania() {
               vendedor y el coste estimado de traerla antes de que reserves.
             </p>
             <Link to="/revision-unidad-alemania?cta=caso-macan" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gold-400 px-5 py-3 text-center text-sm font-bold text-black transition-colors hover:bg-white">
-              Revisar un anuncio · 79 € IVA incluido
+              Revisar un anuncio · {REVISION_PRICE_LABEL} IVA incluido
             </Link>
           </section>
         </article>

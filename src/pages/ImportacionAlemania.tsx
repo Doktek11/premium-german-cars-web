@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRight,
   Calculator,
@@ -19,24 +19,10 @@ import {
   importacionFaqs as faqs,
   importacionJsonLd,
 } from "../data/corePageSchemas.mjs";
+import { IMPORT_DEPOSIT_EUR, IMPORT_PRICE_LABEL, REVISION_PRICE_LABEL } from "../data/servicePricing.mjs";
 
 const revisionPath = "/revision-unidad-alemania?cta=importacion";
-
-const leadCards = [
-  {
-    title: "Ya has encontrado un coche",
-    text: "Nos envías el enlace del anuncio y revisamos si merece la pena antes de pagar señal: precio, vendedor, historial, documentación, CO₂, COC, transporte, ITV e impuesto.",
-    cta: "Ya tengo un anuncio",
-    to: revisionPath,
-    icon: ClipboardCheck,
-  },
-  {
-    title: "Quieres que busquemos por ti",
-    text: "Cuéntanos qué coche quieres y cuánto puedes invertir con el coche en España. Valoraremos si la búsqueda encaja y, si podemos ayudarte, te enviaremos una propuesta por escrito antes de empezar.",
-    cta: "Quiero que me busquéis un coche",
-    icon: Search,
-  },
-];
+const pricesId = "precios";
 
 const processSteps = [
   {
@@ -184,9 +170,17 @@ const InternalCta = ({
 );
 
 export const ImportacionAlemania: React.FC = () => {
+  const { hash } = useLocation();
+
   useEffect(() => {
+    if (hash === `#${pricesId}`) {
+      const frame = window.requestAnimationFrame(() => {
+        document.getElementById(pricesId)?.scrollIntoView();
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
     window.scrollTo(0, 0);
-  }, []);
+  }, [hash]);
 
   return (
     <>
@@ -229,43 +223,46 @@ export const ImportacionAlemania: React.FC = () => {
                   Ya tengo un anuncio <ClipboardCheck size={16} aria-hidden="true" />
                 </InternalCta>
               </div>
+              <Link to={`#${pricesId}`} className="mt-5 inline-flex text-sm font-semibold text-gold-200 underline underline-offset-4 hover:text-white">
+                Ver precios y qué incluye cada servicio
+              </Link>
             </div>
           </div>
         </section>
 
-        <section className="container mx-auto px-4 sm:px-6 max-w-6xl py-16 sm:py-20 md:py-24">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {leadCards.map((card) => {
-              const Icon = card.icon;
-
-              return (
-                <article
-                  key={card.title}
-                  className="border border-white/10 bg-white/[0.04] p-6 sm:p-8"
-                >
-                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full bg-gold-400 text-black">
-                    <Icon size={20} />
-                  </div>
-                  <h2 className="text-2xl font-serif font-bold text-white mb-4">
-                    {card.title}
-                  </h2>
-                  <p className="text-gray-300 leading-relaxed mb-6">{card.text}</p>
-                  {card.to ? (
-                    <InternalCta to={card.to}>
-                      {card.cta} <ArrowRight size={16} />
-                    </InternalCta>
-                  ) : (
-                    <div className="space-y-4">
-                      <p className="text-sm leading-relaxed text-gray-300">
-                        La propuesta detalla nuestros honorarios y los gastos estimados del coche, el transporte y la matriculación.
-                      </p>
-                      <CustomSearchLink cta="importacion-opciones">{card.cta}</CustomSearchLink>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
+        <section id={pricesId} className="container mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 md:py-24">
+          <SectionHeader title="Precios de nuestros servicios" />
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <article className="flex flex-col gap-4 border border-white/10 bg-white/[0.04] p-6">
+              <h3 className="font-serif text-xl font-bold">Consulta inicial</h3>
+              <p className="text-2xl font-bold text-gold-200">Gratis</p>
+              <p className="flex-1 leading-relaxed text-gray-300">
+                Dinos qué coche buscas y tu presupuesto con el coche matriculado en España. Si el encargo encaja, te enviaremos una propuesta por escrito con nuestros honorarios y los gastos estimados.
+              </p>
+              <div><CustomSearchLink cta="importacion-opciones">Quiero que me busquéis un coche</CustomSearchLink></div>
+            </article>
+            <article className="flex flex-col gap-4 border border-white/10 bg-white/[0.04] p-6">
+              <h3 className="font-serif text-xl font-bold">Revisión de un anuncio</h3>
+              <p className="font-bold text-gold-200"><strong className="text-2xl">{REVISION_PRICE_LABEL}</strong> IVA incluido</p>
+              <p className="flex-1 leading-relaxed text-gray-300">
+                Recibe un informe sobre una unidad concreta con el coste estimado en España, la documentación pendiente y nuestra recomendación antes de reservar.
+              </p>
+              <div><InternalCta to={revisionPath}>Ya tengo un anuncio <ArrowRight size={16} aria-hidden="true" /></InternalCta></div>
+            </article>
+            <article className="flex flex-col gap-4 border border-gold-400/30 bg-gold-400/5 p-6">
+              <h3 className="font-serif text-xl font-bold">Búsqueda e importación integral</h3>
+              <p className="font-bold text-gold-200"><strong className="text-2xl">{IMPORT_PRICE_LABEL}</strong> IVA incluido</p>
+              <p className="leading-relaxed text-gray-300">
+                Buscamos y seleccionamos el coche, comprobamos la unidad elegida y coordinamos la compra, el transporte, la ITV y la matriculación.
+              </p>
+              <p className="text-sm leading-relaxed text-gray-300">
+                Al aceptar la propuesta, abonas {IMPORT_DEPOSIT_EUR} € a cuenta de los honorarios. Si ya pagaste la revisión del mismo coche, también descontamos su importe.
+              </p>
+            </article>
           </div>
+          <p className="mt-5 max-w-4xl text-sm leading-relaxed text-gray-300">
+            El presupuesto separa nuestros honorarios del precio del coche, el transporte, la ITV, los impuestos, las tasas y otros gastos de matriculación. Si conviene solicitar un CARFAX o un peritaje, se presupuestan aparte.
+          </p>
         </section>
 
         <section className="container mx-auto px-4 sm:px-6 max-w-4xl pb-16 sm:pb-20 md:pb-24">

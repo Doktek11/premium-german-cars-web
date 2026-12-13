@@ -100,6 +100,7 @@ test("la campaña de entrada y el botón se conservan por separado hasta el webh
       name: "Prueba ficticia",
       email: "prueba@example.invalid",
       phone: "600000000",
+      servicePrice: "79",
     },
   }, {
     status(code) { assert.equal(code, 200); return this; },
@@ -112,4 +113,6 @@ test("la campaña de entrada y el botón se conservan por separado hasta el webh
   assert.equal(record.utmSource, "instagram");
   assert.equal(record.utmMedium, "social");
   assert.equal(record.utmCampaign, "macan");
+  assert.equal(record.servicePrice, "59");
+  assert.equal(record.contact.servicePrice, "59");
 });

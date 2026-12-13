@@ -1,5 +1,6 @@
 import { readCustomSearchCta } from "../src/lib/customSearch.mjs";
 import { readRevisionCta } from "../src/lib/revisionCta.mjs";
+import { REVISION_PRICE_EUR } from "../src/data/servicePricing.mjs";
 
 const RECIPIENT_EMAIL = process.env.IMPORT_FORM_TO || "info@premiumgermancars.com";
 const CRM_WEBHOOK_URL =
@@ -138,7 +139,7 @@ function buildHtml(payload, attribution) {
     ? safePayload.announcementUrl || "Unidad pendiente de revisar"
     : `${safePayload.brand} ${safePayload.model}`;
   const budgetSummary = isRevisionUnitLead
-    ? "79 EUR IVA incluido"
+    ? `${REVISION_PRICE_EUR} EUR IVA incluido`
     : `${safePayload.budget} EUR`;
 
   return `
@@ -325,7 +326,7 @@ export default async function handler(req, res) {
     announcementUrl = "",
     registrationPlace = "",
     service_type = "",
-    servicePrice = "",
+    servicePrice: submittedServicePrice = "",
     servicePriceCurrency = "",
     serviceVatIncluded = false,
     requestStatus = "",
@@ -338,6 +339,7 @@ export default async function handler(req, res) {
   const hasValidEmail = trimmedEmail.includes("@");
   const isCalculatorLead = leadType === "calculadora-impuestos";
   const isRevisionUnitLead = leadType === "revision-unidad-alemania";
+  const servicePrice = isRevisionUnitLead ? String(REVISION_PRICE_EUR) : submittedServicePrice;
   const isCustomSearchLead = leadType === "busqueda-personalizada";
 
   if (isCustomSearchLead && (!brand || !model || !budget || !trimmedEmail || !trimmedPhone)) {

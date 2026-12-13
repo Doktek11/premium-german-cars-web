@@ -1,3 +1,4 @@
+import { REVISION_PRICE_LABEL } from "../data/servicePricing.mjs";
 import { useEffect, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, CheckCircle2, MessageCircle, Phone } from "lucide-react";
@@ -116,7 +117,7 @@ export const ThankYouPage = () => {
                     Comprobaremos que el anuncio contiene la información necesaria para realizar la revisión.
                   </p>
                   <p>
-                    Si podemos efectuar el análisis, recibirás por correo electrónico o WhatsApp la confirmación del encargo y las instrucciones para pagar los 79 € IVA incluido mediante Bizum o transferencia bancaria.
+                    Si podemos efectuar el análisis, recibirás por correo electrónico o WhatsApp la confirmación del encargo y las instrucciones para pagar los {REVISION_PRICE_LABEL} IVA incluido mediante Bizum o transferencia bancaria.
                   </p>
                   <p>
                     El plazo habitual de entrega es de 24–48 horas laborables desde la recepción del pago y de todos los datos necesarios.

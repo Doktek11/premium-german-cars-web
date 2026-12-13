@@ -1,3 +1,4 @@
+import { REVISION_PRICE_LABEL } from "../data/servicePricing.mjs";
 import type { ReactNode } from "react";
 
 export const revisionSampleId = "informe-de-muestra";
@@ -47,7 +48,7 @@ export function RevisionSampleReport({ action }: { action: ReactNode }) {
           Informe de muestra de la revisión
         </h2>
         <p className="mt-4 max-w-3xl leading-relaxed text-gray-300">
-          Caso ficticio de un BMW 320d para mostrar qué recibirías al solicitar la revisión de 79 €.
+          Caso ficticio de un BMW 320d para mostrar qué recibirías al solicitar la revisión de {REVISION_PRICE_LABEL}.
         </p>
 
         <article className="mt-8 space-y-8 border border-white/15 bg-black/50 p-5 sm:p-8">
@@ -97,7 +98,7 @@ export function RevisionSampleReport({ action }: { action: ReactNode }) {
             <p className="text-sm leading-relaxed text-gray-300">
               Escenario intermedio de {euro((lowerTotal + upperTotal) / 2)}. El ejemplo fiscal
               usa 138 g/km NEDC y un alta en Teruel el 13 de diciembre de 2026. Transporte, ITV, placas
-              y gestoría son estimaciones. La revisión de 79 € IVA incluido y una posible inspección física
+              y gestoría son estimaciones. La revisión de {REVISION_PRICE_LABEL} IVA incluido y una posible inspección física
               quedan fuera de este total.
             </p>
           </div>

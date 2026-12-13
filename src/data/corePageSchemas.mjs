@@ -9,6 +9,7 @@ import {
   SITE_URL,
 } from "../lib/structuredData.mjs";
 import { IMPORT_SERVICE_SCHEMA_INPUT } from "./commercialServices.mjs";
+import { REVISION_PRICE_EUR, REVISION_PRICE_LABEL } from "./servicePricing.mjs";
 
 export const homeFaqs = [
   ["¿Cuánto cuesta importar un coche de Alemania a España?", "Depende del precio del coche, transporte, ITV, impuesto de matriculación, tasas, documentación y servicio de gestión. Antes de comprar, conviene calcular el coste total y no fijarse solo en el precio anunciado."],
@@ -106,7 +107,12 @@ export const revisionUnidadFaqs = [
   {
     question: "¿Contactáis con el concesionario?",
     answer:
-      "La revisión de 79 € se basa inicialmente en el anuncio y en la información públicamente disponible. Si es necesario contactar con el vendedor, solicitar documentación o confirmar por escrito las condiciones de compra, te indicaremos el siguiente paso antes de realizar gestiones adicionales.",
+      `La revisión de ${REVISION_PRICE_LABEL} se basa en el anuncio y en la documentación disponible. Si hay que contactar con el vendedor o pedir documentación, te indicaremos qué solicitar antes de reservar.`,
+  },
+  {
+    question: "¿Incluye un informe CARFAX?",
+    answer:
+      "Si ya tienes un informe de historial, podemos revisar lo que consta en él. Si conviene comprar uno para esa unidad, te indicaremos el precio por separado antes de solicitarlo.",
   },
   {
     question: "¿Comprobáis si el coche ha tenido accidentes?",
@@ -136,12 +142,12 @@ export const revisionUnidadFaqs = [
   {
     question: "¿Puedo enviar más de un coche?",
     answer:
-      "La tarifa de 79 € corresponde al análisis de una unidad. Si estás comparando varios vehículos, podemos prepararte una propuesta específica de búsqueda o preselección.",
+      `La tarifa de ${REVISION_PRICE_LABEL} corresponde al análisis de una unidad. Si estás comparando varios vehículos, podemos prepararte una propuesta específica de búsqueda o preselección.`,
   },
   {
-    question: "¿Se descuentan los 79 € si contrato la importación?",
+    question: `¿Se descuentan los ${REVISION_PRICE_LABEL} si contrato la importación?`,
     answer:
-      "Sí. Si posteriormente encargas a Premium German Cars la gestión integral de la unidad analizada, descontaremos íntegramente los 79 € de nuestros honorarios.",
+      `Sí. Si posteriormente encargas a Premium German Cars la gestión integral de la unidad analizada, descontaremos íntegramente los ${REVISION_PRICE_LABEL} de nuestros honorarios.`,
   },
   {
     question: "¿Cómo se realiza el pago?",
@@ -287,7 +293,7 @@ export const revisionUnidadJsonLd = createGraph([
       "@type": "Offer",
       "@id": `${revisionUnidadUrl}#offer`,
       url: revisionUnidadUrl,
-      price: "79",
+      price: String(REVISION_PRICE_EUR),
       priceCurrency: "EUR",
       availability: "https://schema.org/InStock",
       description: "Precio final con IVA incluido para la revisión de una unidad.",

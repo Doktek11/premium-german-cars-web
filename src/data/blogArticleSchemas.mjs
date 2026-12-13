@@ -186,12 +186,12 @@ export const BLOG_ARTICLES = [
   },
   {
     path: "/blog/5-riesgos-importar-coche-alemania",
-    title: "Importar coche de Alemania: 5 riesgos reales en 2026 | PGC",
+    title: "Importar un coche de Alemania | 5 riesgos antes de pagar",
     description:
-      "Conoce los 5 riesgos más frecuentes al importar un coche de Alemania y cómo evitarlos con un protocolo de verificación profesional.",
-    headline: "Importar Coche de Alemania: 5 Riesgos Reales y Cómo Evitarlos en 2026",
+      "¿Vas a reservar un coche en Alemania? Comprueba el precio final, el vendedor, el historial y los documentos antes de dar la señal.",
+    headline: "5 riesgos al importar un coche de Alemania y qué comprobar antes de pagar",
     datePublished: "2026-01-07",
-    dateModified: "2026-01-07",
+    dateModified: "2026-12-13",
     image: defaultArticleImage,
   },
   {

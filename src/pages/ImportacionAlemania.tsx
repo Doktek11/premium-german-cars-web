@@ -32,7 +32,7 @@ const leadCards = [
   },
   {
     title: "Quieres que busquemos por ti",
-    text: "Definimos el coche objetivo y buscamos unidades en Alemania que encajen por presupuesto, equipamiento, kilometraje, historial y coste final en España.",
+    text: "Cuéntanos qué coche quieres y cuánto puedes invertir con el coche en España. Valoraremos si la búsqueda encaja y, si podemos ayudarte, te enviaremos una propuesta por escrito antes de empezar.",
     cta: "Quiero que me busquéis un coche",
     icon: Search,
   },
@@ -255,7 +255,12 @@ export const ImportacionAlemania: React.FC = () => {
                       {card.cta} <ArrowRight size={16} />
                     </InternalCta>
                   ) : (
-                    <CustomSearchLink cta="importacion-opciones">{card.cta}</CustomSearchLink>
+                    <div className="space-y-4">
+                      <p className="text-sm leading-relaxed text-gray-300">
+                        La propuesta detalla nuestros honorarios y los gastos estimados del coche, el transporte y la matriculación.
+                      </p>
+                      <CustomSearchLink cta="importacion-opciones">{card.cta}</CustomSearchLink>
+                    </div>
                   )}
                 </article>
               );

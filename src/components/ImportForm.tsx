@@ -215,9 +215,16 @@ ${formData.details || "Sin detalles adicionales"}`;
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white mb-6 leading-tight">
               ¿Qué coche quieres que te busquemos?
             </h2>
-            <p className="text-gray-400 font-light text-lg leading-relaxed mb-8">
-              Dinos el modelo, tu presupuesto total y qué equipamiento necesitas.
-              Te contactaremos para concretar la búsqueda de una unidad en Alemania.
+            <p className="text-gray-300 text-lg leading-relaxed mb-4">
+              Dinos el modelo, el equipamiento y tu presupuesto con el coche ya matriculado en España.
+            </p>
+            <p className="text-gray-300 leading-relaxed mb-4">
+              Revisaremos si el encargo encaja con tu presupuesto. Si podemos ayudarte, te enviaremos
+              una propuesta por escrito con nuestros honorarios y los gastos estimados de compra,
+              transporte y matriculación.
+            </p>
+            <p className="text-sm text-gray-400">
+              Enviar la solicitud es gratuito. Tú decides si quieres iniciar el encargo tras recibir la propuesta.
             </p>
           </div>
 
@@ -276,7 +283,7 @@ ${formData.details || "Sin detalles adicionales"}`;
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                   <div className="group">
                     <label className="block text-xs uppercase tracking-widest text-gray-500 mb-3 group-focus-within:text-gold-400">
-                      Presupuesto (EUR)
+                      Presupuesto total en España (€)
                     </label>
                     <input
                       required

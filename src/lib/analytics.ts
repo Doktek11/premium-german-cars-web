@@ -56,7 +56,7 @@ function buildAttributionProperties(
     entryPath: toOptionalString(context.entryPath),
     entryQuery: toOptionalString(context.entryQuery),
     lastPath: toOptionalString(context.lastPath),
-    utmSource: toOptionalString(context.utmSource) ?? "direct",
+    utmSource: toOptionalString(context.utmSource),
     utmMedium: toOptionalString(context.utmMedium),
     utmCampaign: toOptionalString(context.utmCampaign),
     utmTerm: toOptionalString(context.utmTerm),

@@ -1,4 +1,5 @@
 const STORAGE_KEY = "pgc_lead_attribution";
+const GOOGLE_SEARCH_HOST = /^google\.(?:com|[a-z]{2}|(?:co|com)\.[a-z]{2})$/;
 
 export interface StoredLeadAttribution {
   sessionId: string;
@@ -68,11 +69,37 @@ function writeStoredLeadAttribution(value: StoredLeadAttribution) {
     return;
   }
 
-  window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+  try {
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+  } catch {
+    // Attribution is optional when storage is unavailable.
+  }
 }
 
 function getSearchParamValue(params: URLSearchParams, key: string) {
   return params.get(key) ?? "";
+}
+
+function inferLeadOrigin(referrer: string, siteHostname: string, entryParams: URLSearchParams) {
+  if (entryParams.get("gclid")) {
+    return { source: "google", medium: "cpc" };
+  }
+
+  if (referrer) {
+    try {
+      const { protocol, hostname } = new URL(referrer);
+      const host = hostname.replace(/^www\./, "");
+      if ((protocol === "https:" || protocol === "http:") && host !== siteHostname.replace(/^www\./, "")) {
+        return GOOGLE_SEARCH_HOST.test(host)
+          ? { source: "google", medium: "organic" }
+          : { source: host, medium: "referral" };
+      }
+    } catch {
+      // An unusable referrer provides no source information.
+    }
+  }
+
+  return { source: "direct", medium: "" };
 }
 
 function createSessionId() {
@@ -96,7 +123,7 @@ export function persistLeadAttribution(
     sessionId: currentValue.sessionId || createSessionId(),
     entryPath: currentValue.entryPath || pathname,
     entryQuery: currentValue.entryQuery || search,
-    firstReferrer: currentValue.firstReferrer || referrer || "",
+    firstReferrer: currentValue.entryPath ? currentValue.firstReferrer : referrer,
     firstSeenAt: currentValue.firstSeenAt || now,
     lastPath: pathname,
     lastQuery: search,
@@ -117,11 +144,33 @@ export function getLeadContext(
   title: string
 ): LeadContext {
   const storedValue = readStoredLeadAttribution();
-
-  return {
+  const context = {
     ...storedValue,
     sourcePath: pathname,
     sourceQuery: search,
     sourceTitle: title,
+  };
+
+  if (typeof window === "undefined") {
+    return context;
+  }
+
+  const entryQuery = storedValue.entryPath ? storedValue.entryQuery : search;
+  const firstReferrer = storedValue.entryPath ? storedValue.firstReferrer : document.referrer;
+  const entryParams = new URLSearchParams(entryQuery);
+  const utmSource = storedValue.utmSource.trim() || getSearchParamValue(entryParams, "utm_source").trim();
+  const utmMedium = storedValue.utmMedium.trim() || getSearchParamValue(entryParams, "utm_medium").trim();
+  const origin = inferLeadOrigin(firstReferrer, window.location.hostname, entryParams);
+
+  return {
+    ...context,
+    entryPath: storedValue.entryPath || pathname,
+    entryQuery,
+    firstReferrer,
+    utmSource: utmSource || (utmMedium && origin.source === "direct" ? "" : origin.source),
+    utmMedium: utmMedium || (utmSource ? "" : origin.medium),
+    utmCampaign: storedValue.utmCampaign || getSearchParamValue(entryParams, "utm_campaign"),
+    utmTerm: storedValue.utmTerm || getSearchParamValue(entryParams, "utm_term"),
+    utmContent: storedValue.utmContent || getSearchParamValue(entryParams, "utm_content"),
   };
 }

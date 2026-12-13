@@ -11,26 +11,18 @@ import { Footer } from "../../components/Footer";
 import { WhatsAppButton } from "../../components/WhatsAppButton";
 import { SEO } from "../../components/SEO";
 import { SeoIntentLinks, seoIntentLinks } from "../../components/SeoIntentLinks";
-import { getBlogArticleJsonLd } from "../../data/blogArticleSchemas.mjs";
+import { getBlogArticleJsonLd, getBlogArticleMetadata } from "../../data/blogArticleSchemas.mjs";
 
-const articleUrl =
-  "https://www.premiumgermancars.com/blog/que-motor-elegir-importar-alemania-2026";
-const metaTitle =
-  "Diésel o Gasolina en 2026: Impuesto, CO₂ y Qué Motor Conviene | PGC";
-const metaDescription =
-  "Compara diésel, gasolina, MHEV y PHEV para importar de Alemania en 2026. Descubre cómo influyen el CO₂, el uso real y el impuesto de matriculación.";
+const article = getBlogArticleMetadata("/blog/que-motor-elegir-importar-alemania-2026");
+const articleJsonLd = getBlogArticleJsonLd(article.path);
+const updatedDate = new Intl.DateTimeFormat("es-ES", {
+  dateStyle: "long",
+  timeZone: "UTC",
+}).format(new Date(article.dateModified));
 const comparisonWhatsAppUrl =
   "https://wa.me/34603743608?text=Hola,%20tengo%20un%20di%C3%A9sel%20y%20un%20gasolina%20vistos%20en%20Alemania%20y%20quiero%20comparar%20impuesto,%20CO%E2%82%82,%20documentaci%C3%B3n%20y%20coste%20final%20puesto%20en%20Espa%C3%B1a.";
 const valuationWhatsAppUrl =
   "https://wa.me/34603743608?text=Hola,%20tengo%20un%20coche%20visto%20en%20Alemania%20y%20quiero%20saber%20si%20compensa%20importarlo.";
-
-const quickSummary = [
-  ["Diésel moderno", "Autopista, viajes largos y kilometraje anual elevado."],
-  ["Gasolina", "Uso ocasional, pocos kilómetros o conducción más emocional."],
-  ["MHEV", "Uso mixto cuando la unidad obtiene distintivo ECO."],
-  ["Híbrido", "Ciudad y uso diario con recorridos variables."],
-  ["PHEV", "Uso con posibilidad real de carga frecuente."],
-];
 
 const comparisonRows = [
   [
@@ -113,10 +105,6 @@ const faqItems = [
   },
 ];
 
-const articleJsonLd = getBlogArticleJsonLd(
-  "/blog/que-motor-elegir-importar-alemania-2026"
-);
-
 const BulletList = ({ items }: { items: string[] }) => (
   <ul className="my-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
     {items.map((item) => (
@@ -159,11 +147,11 @@ export const EleccionMotor2026: React.FC = () => {
   return (
     <>
       <SEO
-        title={metaTitle}
-        description={metaDescription}
-        canonical={articleUrl}
-        article={true}
-        image="/logoPGC.svg"
+        title={article.title}
+        description={article.description}
+        canonical={article.url}
+        article
+        image={article.image}
         jsonLd={articleJsonLd}
       />
 
@@ -183,11 +171,8 @@ export const EleccionMotor2026: React.FC = () => {
               Blog
             </Link>
           </nav>
-          <span className="mb-5 block text-xs font-bold uppercase tracking-[0.35em] text-gold-400">
-            Guía de compra 2026
-          </span>
           <h1 className="mb-6 font-serif text-3xl font-bold leading-tight sm:text-4xl md:text-5xl lg:text-6xl">
-            Diésel o gasolina en 2026: qué motor conviene e impuesto de matriculación
+            {article.headline}
           </h1>
           <p className="mx-auto max-w-3xl text-lg leading-relaxed text-gray-300 sm:text-xl">
             Compara diésel, gasolina, MHEV, híbrido y PHEV antes de importar un coche de Alemania. El motor correcto depende del uso, el CO₂ y el coste final puesto en España.
@@ -195,60 +180,19 @@ export const EleccionMotor2026: React.FC = () => {
           <div className="mt-6 flex items-center justify-center gap-3 text-sm text-gray-500">
             <span>Premium German Cars</span>
             <span className="h-1 w-1 rounded-full bg-gold-400" />
-            <time dateTime="2026-07-04">Actualizado: 4 Jul, 2026</time>
+            <time dateTime={article.dateModified}>Actualizado el {updatedDate}</time>
           </div>
         </header>
 
         <article className="prose prose-invert prose-gold mx-auto max-w-4xl px-4 text-gray-300 sm:px-6">
-          <p className="border-l-4 border-gold-400 pl-6 text-lg font-light italic leading-relaxed text-gray-200 sm:text-xl">
-            Elegir entre un coche diésel o gasolina en 2026 no es solo una cuestión de consumo o sensaciones. Al importar desde Alemania, la decisión también afecta al impuesto de matriculación, la etiqueta ambiental, el mantenimiento y el valor futuro.
-          </p>
-          <p>
-            La respuesta corta a “¿qué conviene más?” es que depende de la unidad concreta. Un diésel moderno puede quedar en un tramo fiscal inferior si homologa menos CO₂, mientras que un gasolina puede compensar por precio, kilometraje, historial, equipamiento o demanda futura.
-          </p>
-          <p>
-            Antes de elegir motor conviene cruzar dos decisiones: qué tecnología encaja con tu uso real y cuánto costará matricular ese coche específico en España.
-          </p>
-
-          <CalculatorCta text="¿Ya tienes un coche visto en Alemania? Calcula el impuesto antes de comparar motores o pagar una reserva." />
-
-          <h2>Resumen rápido: diésel o gasolina, ¿cuál conviene más?</h2>
-          <p>No existe una respuesta universal. Como orientación inicial:</p>
-          <div className="not-prose my-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {quickSummary.map(([title, text]) => (
-              <div key={title} className="border border-white/10 bg-white/[0.025] p-5">
-                <h3 className="mb-2 text-base font-bold text-white">{title}</h3>
-                <p className="m-0 text-sm leading-relaxed text-gray-400">{text}</p>
-              </div>
-            ))}
-          </div>
-          <p>
-            Fiscalmente, el matiz decisivo es que el impuesto no depende directamente de si el coche es diésel o gasolina. Se determina por su clasificación según emisiones oficiales de CO₂ y por la base imponible aplicable. En usados importados, la Agencia Tributaria indica que debe tomarse el valor de mercado en la fecha de devengo, con las reglas previstas para vehículos previamente matriculados en el extranjero.
-          </p>
-
-          <h2>¿Paga más impuesto de matriculación un diésel o un gasolina?</h2>
-          <p>
-            No necesariamente paga más por ser gasolina ni menos por ser diésel. En Península y Baleares, los tipos estatales de referencia se distribuyen por tramos de emisiones: hasta 120 g/km, más de 120 y menos de 160 g/km, desde 160 y menos de 200 g/km, y desde 200 g/km. Las comunidades autónomas pueden aprobar tipos propios, por lo que el cálculo debe ajustarse al lugar de matriculación y a los datos vigentes.
-          </p>
-          <BulletList
-            items={[
-              "Un diésel eficiente puede quedar en un tramo bajo.",
-              "Un gasolina potente puede entrar en un tramo superior.",
-              "Dos versiones del mismo modelo pueden pagar importes diferentes.",
-              "Un coche sin CO₂ acreditado puede complicar la matriculación.",
-            ]}
-          />
-          <p>
-            La pregunta útil no es solo “¿diésel o gasolina?”, sino “¿qué CO₂ oficial tiene esta unidad y sobre qué base se calculará el impuesto?”. Puedes consultar el procedimiento general del Modelo 576 en la{" "}
-            <a
-              href="https://sede.agenciatributaria.gob.es/Sede/vehiculos-embarcaciones/primera-matriculacion-medios-transporte/modelo-576.html"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Agencia Tributaria
-            </a>
-            .
-          </p>
+          {article.prerenderSections?.map(({ id, heading, paragraphs }) => (
+            <section key={id} aria-labelledby={id} className="not-prose mb-10 space-y-4 rounded-xl border border-white/15 bg-white/5 p-5 sm:p-7">
+              <h2 id={id} className="font-serif text-2xl font-bold text-white sm:text-3xl">{heading}</h2>
+              <ul className="list-disc space-y-2 pl-5 text-gray-200">
+                {paragraphs.map((paragraph) => <li key={paragraph}>{paragraph}</li>)}
+              </ul>
+            </section>
+          ))}
 
           <h2>Ejemplo orientativo: mismo modelo, distinto motor</h2>
           <p>
@@ -297,6 +241,32 @@ export const EleccionMotor2026: React.FC = () => {
           </p>
           <p>
             En un caso real, el gasolina podria pagar mas impuesto si cae en un tramo superior. Aun asi, puede ser mejor compra si cuesta menos, tiene mejor historial, menos kilometros o un equipamiento mas valioso. La comparacion correcta se hace con el coste total puesto en Espana.
+          </p>
+
+          <CalculatorCta text="¿Ya tienes un coche visto en Alemania? Calcula el impuesto antes de comparar motores o pagar una reserva." />
+
+          <h2>¿Paga más impuesto de matriculación un diésel o un gasolina?</h2>
+          <p>
+            No necesariamente paga más por ser gasolina ni menos por ser diésel. En Península y Baleares, los tipos estatales de referencia se distribuyen por tramos de emisiones: hasta 120 g/km, más de 120 y menos de 160 g/km, desde 160 y menos de 200 g/km, y desde 200 g/km. Las comunidades autónomas pueden aprobar tipos propios, por lo que el cálculo debe ajustarse al lugar de matriculación y a los datos vigentes.
+          </p>
+          <BulletList
+            items={[
+              "Un diésel eficiente puede quedar en un tramo bajo.",
+              "Un gasolina potente puede entrar en un tramo superior.",
+              "Dos versiones del mismo modelo pueden pagar importes diferentes.",
+              "Un coche sin CO₂ acreditado puede complicar la matriculación.",
+            ]}
+          />
+          <p>
+            La pregunta útil no es solo “¿diésel o gasolina?”, sino “¿qué CO₂ oficial tiene esta unidad y sobre qué base se calculará el impuesto?”. Puedes consultar el procedimiento general del Modelo 576 en la{" "}
+            <a
+              href="https://sede.agenciatributaria.gob.es/Sede/vehiculos-embarcaciones/primera-matriculacion-medios-transporte/modelo-576.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Agencia Tributaria
+            </a>
+            .
           </p>
 
           <h2>Qué motor elegir en 2026 según tu uso</h2>

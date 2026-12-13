@@ -99,7 +99,7 @@ const SectionHeader = ({
 export const HomeLandingSeo = () => {
   return (
     <>
-      <section className="py-16 sm:py-20 md:py-28 bg-metallic-950 border-t border-white/5">
+      <section id="introduccion-importacion" className="py-16 sm:py-20 md:py-28 bg-metallic-950 border-t border-white/5">
         <div className="container mx-auto px-4 sm:px-6">
           <SectionHeader title="Importar un coche de Alemania con seguridad, no solo encontrar un buen precio">
             <p>

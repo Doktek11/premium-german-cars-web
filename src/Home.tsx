@@ -25,10 +25,34 @@ function SectionLoader() {
 
 export function Home() {
   const location = useLocation();
+  const sectionHash = location.hash === "#stock" || location.hash === "#guarantee" ? location.hash : "";
 
   useEffect(() => {
-    const sectionHash = location.hash === "#stock" || location.hash === "#guarantee" ? location.hash : "";
-    const id = location.state?.scrollTo || sectionHash;
+    if (sectionHash) {
+      const target = document.getElementById(sectionHash.slice(1));
+      const main = target?.closest("main");
+      if (!target || !main) return;
+
+      let frame = 0;
+      const scrollWhenReady = () => {
+        if (!main.querySelector("#introduccion-importacion") || !main.querySelector("#import")) return;
+        if (sectionHash === "#guarantee" && !target.querySelector("h2")) return;
+
+        observer.disconnect();
+        frame = window.requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: "instant", block: "start" });
+        });
+      };
+      const observer = new MutationObserver(scrollWhenReady);
+      observer.observe(main, { childList: true, subtree: true });
+      scrollWhenReady();
+      return () => {
+        observer.disconnect();
+        window.cancelAnimationFrame(frame);
+      };
+    }
+
+    const id = location.state?.scrollTo;
     if (id) {
       const el = document.querySelector(id);
       if (el) {
@@ -38,7 +62,7 @@ export function Home() {
         return () => window.clearTimeout(timer);
       }
     }
-  }, [location]);
+  }, [location, sectionHash]);
 
   return (
     <div className="bg-black">
@@ -60,14 +84,14 @@ export function Home() {
           <HomeLandingSeo />
         </Suspense>
 
-        <section className="content-auto">
+        <section className={sectionHash ? undefined : "content-auto"}>
           <Suspense fallback={<SectionLoader />}>
             <ImportForm />
           </Suspense>
         </section>
 
         {/* STOCK CON COLOR SUAVIZADO */}
-        <section id="stock" className="scroll-mt-24 py-16 sm:py-24 md:py-32 bg-metallic-900 content-auto">
+        <section id="stock" className={`scroll-mt-24 py-16 sm:py-24 md:py-32 bg-metallic-900 ${sectionHash ? "" : "content-auto"}`}>
           <div className="container mx-auto px-4 sm:px-6">
             <span className="text-gold-400 text-xs font-bold tracking-widest uppercase mb-4 block">
               Showroom
@@ -125,7 +149,7 @@ export function Home() {
           </div>
         </section>
 
-        <section id="guarantee" className="scroll-mt-24 content-auto">
+        <section id="guarantee" className={`scroll-mt-24 ${sectionHash ? "" : "content-auto"}`}>
           <Suspense fallback={<SectionLoader />}>
             <Guarantee />
           </Suspense>

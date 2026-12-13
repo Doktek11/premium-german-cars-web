@@ -13,21 +13,26 @@ import {
   CreditCard,
 } from "lucide-react";
 import { SeoIntentLinks, seoIntentLinks } from "../../components/SeoIntentLinks";
-import { getBlogArticleJsonLd } from "../../data/blogArticleSchemas.mjs";
+import { getBlogArticleJsonLd, getBlogArticleMetadata } from "../../data/blogArticleSchemas.mjs";
+import { trackLeadEvent } from "../../lib/analytics";
 
-const articleJsonLd = getBlogArticleJsonLd(
-  "/blog/5-riesgos-importar-coche-alemania"
-);
+const article = getBlogArticleMetadata("/blog/5-riesgos-importar-coche-alemania");
+const articleJsonLd = getBlogArticleJsonLd(article.path);
+const revisionPath = "/revision-unidad-alemania?utm_source=blog-riesgos&utm_medium=web#solicitud-revision";
+const updatedDate = new Intl.DateTimeFormat("es-ES", {
+  dateStyle: "long",
+  timeZone: "UTC",
+}).format(new Date(article.dateModified));
 
 const RiesgosImportarCocheAlemania = () => {
   return (
     <>
       <SEO
-        title="Importar coche de Alemania: 5 riesgos reales en 2026 | PGC"
-        description="Conoce los 5 riesgos más frecuentes al importar un coche de Alemania y cómo evitarlos con un protocolo de verificación profesional."
-        article={true}
-        image="/logoPGC.svg"
-        canonical="https://www.premiumgermancars.com/blog/5-riesgos-importar-coche-alemania"
+        title={article.title}
+        description={article.description}
+        article
+        image={article.image}
+        canonical={article.url}
         jsonLd={articleJsonLd}
       />
 
@@ -48,13 +53,13 @@ const RiesgosImportarCocheAlemania = () => {
                 Seguridad y Control de Riesgos
               </span>
               <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold leading-[1.1] tracking-tight">
-                Importar Coche de Alemania: 5 Riesgos Reales y Cómo Evitarlos en 2026
+                {article.headline}
               </h1>
             </div>
             <div className="flex items-center gap-6 mt-10 text-gray-500 text-[10px] uppercase tracking-[0.3em] font-bold">
               <span>Premium German Cars</span>
               <span className="w-8 h-[1px] bg-gold-400/30"></span>
-              <span>7 Enero, 2026</span>
+              <time dateTime={article.dateModified}>Actualizado el {updatedDate}</time>
             </div>
           </header>
 
@@ -71,6 +76,35 @@ const RiesgosImportarCocheAlemania = () => {
           </div>
 
           <div className="prose prose-invert prose-gold max-w-none text-gray-300 leading-relaxed">
+            <section aria-labelledby="antes-de-dar-la-senal" className="mb-16 space-y-5 rounded-2xl border border-white/15 bg-white/5 p-5 sm:p-8">
+              <h2 id="antes-de-dar-la-senal" className="text-2xl font-bold text-white md:text-3xl">
+                Qué comprobar antes de dar una señal por un coche en Alemania
+              </h2>
+              <ul className="list-disc space-y-2 pl-5 text-gray-300">
+                <li>Pide el precio final por escrito y confirma qué incluye.</li>
+                <li>Verifica la identidad del vendedor y comprueba a quién pertenece la cuenta del pago.</li>
+                <li>Pide el número de bastidor y contrástalo con el historial y el kilometraje anunciado.</li>
+                <li>Comprueba qué documentación te entregarán y qué necesitarás para matricularlo en España.</li>
+                <li>Confirma por escrito qué coche queda reservado y en qué condiciones te devolverían la señal.</li>
+              </ul>
+              <p className="text-gray-300">
+                Si ya tienes un anuncio, envíanos el enlace. Revisamos el vendedor, la documentación disponible y el coste estimado antes de que decidas si reservas.
+              </p>
+              <Link
+                to={revisionPath}
+                onClick={() => trackLeadEvent("revision_unit_cta_click", {
+                  leadType: "revision-unidad-alemania",
+                  channel: "blog",
+                  pagePath: article.path,
+                  cta: "blog-riesgos",
+                })}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold-400 px-5 py-3 text-center text-sm font-bold text-black transition-colors hover:bg-white"
+              >
+                Revisar mi anuncio · 79 € IVA incluido <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <p className="text-sm text-gray-400">Enviar la solicitud es gratis y no te compromete a contratar.</p>
+            </section>
+
             <section className="mb-20">
               <p className="text-xl md:text-2xl font-bold text-white mb-8 leading-snug">
                 Cada año miles de compradores en España se plantean importar un coche de Alemania atraídos por una realidad evidente: el mercado alemán ofrece más unidades, mejor equipadas y, en muchos casos, a precios más competitivos.
@@ -114,7 +148,7 @@ const RiesgosImportarCocheAlemania = () => {
                 <li>Operaciones donde el IVA no es deducible.</li>
               </ul>
               <p className="text-base text-gray-400 mt-8">
-                Antes de valorar un vehículo, siempre recomendamos calcular el coste real de la importación. Puedes hacerlo con nuestra <Link to="/calculadora-impuesto-matriculacion" className="text-gold-400 hover:text-white">calculadora de importación</Link> para estimar impuestos, transporte y costes de matriculación.
+                Estima los impuestos y la tasa DGT con el <Link to="/asistente-fiscal" className="text-gold-400 hover:text-white">Asistente Fiscal PGC</Link>. Consulta la <Link to="/blog/cuanto-cuesta-importar-coche-alemania-2026" className="text-gold-400 hover:text-white">guía de costes de importación</Link> para añadir transporte, ITV y gestoría.
               </p>
             </section>
 
@@ -230,20 +264,11 @@ const RiesgosImportarCocheAlemania = () => {
               </p>
             </section>
 
-            <section className="mb-20 border border-red-500/20 bg-red-950/10 p-8">
-              <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">
-                Antes de pagar, verifica la unidad
-              </h2>
-              <p className="text-gray-300 text-lg mb-0">
-                Si ya tienes un coche localizado en Alemania, revisamos vendedor, historial, documentación, fiscalidad y coste total antes de cualquier transferencia.
-              </p>
-            </section>
-
             <section className="mb-24">
               <h2 className="text-2xl md:text-3xl font-bold text-white mb-6">Preguntas Frecuentes sobre Importar un Coche de Alemania</h2>
               <h3 className="text-lg font-bold text-white mb-2">¿Cuánto cuesta importar un coche de Alemania?</h3>
               <p className="mb-6 text-justify text-lg text-gray-400">
-                Depende del precio del vehículo, transporte, impuestos y costes de matriculación. Para calcularlo de forma aproximada puedes utilizar nuestra calculadora de importación de coches desde Alemania, que estima todos los costes principales.
+                Depende del precio del vehículo, el transporte y los costes de matriculación. La <Link to="/blog/cuanto-cuesta-importar-coche-alemania-2026" className="text-gold-400 hover:text-white">guía de costes</Link> reúne las partidas y muestra un ejemplo de presupuesto.
               </p>
 
               <h3 className="text-lg font-bold text-white mb-2">¿Cuánto tarda matricular un coche importado?</h3>
@@ -286,10 +311,10 @@ const RiesgosImportarCocheAlemania = () => {
                   Hablar por WhatsApp <Mail size={16} />
                 </a>
                 <Link
-                  to="/calculadora-impuesto-matriculacion"
+                  to="/asistente-fiscal"
                   className="inline-flex items-center justify-center gap-3 border border-white/10 text-white px-12 py-5 font-black uppercase text-[10px] tracking-[0.3em] hover:bg-white hover:text-black transition-all duration-500"
                 >
-                  Calculadora de Importación <ArrowRight size={16} />
+                  Asistente Fiscal PGC <ArrowRight size={16} />
                 </Link>
               </div>
               <p className="text-[9px] text-gray-600 mt-12 font-black tracking-[0.4em] uppercase">

@@ -8,6 +8,7 @@ import { blogIndexJsonLd } from "../../data/structuralPageSchemas.mjs";
 import { getBlogArticleMetadata } from "../../data/blogArticleSchemas.mjs";
 
 const macanCase = getBlogArticleMetadata("/blog/importar-porsche-macan-alemania");
+const importRisks = getBlogArticleMetadata("/blog/5-riesgos-importar-coche-alemania");
 
 const blogPosts = [
   {
@@ -87,10 +88,8 @@ const blogPosts = [
   },
   {
     id: 6,
-    title:
-      "Los 5 Riesgos Más Comunes al Importar un Coche de Alemania (y Cómo Evitarlos)",
-    excerpt:
-      "Evite estafas, problemas de IVA y vicios ocultos. Conozca nuestro protocolo de verificación de tolerancia cero para una importación segura en 2026.",
+    title: importRisks.headline,
+    excerpt: importRisks.description,
     date: "07 Ene, 2026",
     slug: "5-riesgos-importar-coche-alemania",
     category: "Seguridad",

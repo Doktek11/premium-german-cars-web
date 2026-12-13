@@ -667,6 +667,18 @@ export const RevisionUnidadAlemania: React.FC = () => {
     });
   }, [leadContext, location.pathname]);
 
+  useEffect(() => {
+    if (location.hash !== `#${revisionFormId}`) {
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(revisionFormId)?.scrollIntoView();
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.hash]);
+
   const trackCtaClick = (cta: string) => {
     trackLeadEvent("revision_unit_cta_click", {
       leadType: "revision-unidad-alemania",

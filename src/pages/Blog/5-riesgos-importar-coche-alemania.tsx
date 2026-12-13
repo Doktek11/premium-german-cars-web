@@ -226,7 +226,9 @@ const RiesgosImportarCocheAlemania = () => {
               </p>
               <h3 className="text-sm uppercase tracking-[0.3em] font-black text-gold-400 mb-4">Documentos imprescindibles</h3>
               <ul className="space-y-3 text-sm">
-                <li>COC (Certificado de Conformidad) original.</li>
+                <li>
+                  <Link to="/blog/certificado-conformidad-coc-itv-matriculacion" className="text-gold-400 hover:text-white">Certificado de Conformidad (COC) o ficha reducida</Link>, según corresponda.
+                </li>
                 <li>Documentación alemana Teil I y Teil II.</li>
                 <li>Contrato de compraventa legal.</li>
                 <li>Certificación de normativa Euro correspondiente.</li>

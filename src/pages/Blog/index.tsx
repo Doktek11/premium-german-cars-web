@@ -9,6 +9,7 @@ import { getBlogArticleMetadata } from "../../data/blogArticleSchemas.mjs";
 
 const macanCase = getBlogArticleMetadata("/blog/importar-porsche-macan-alemania");
 const importRisks = getBlogArticleMetadata("/blog/5-riesgos-importar-coche-alemania");
+const cocGuide = getBlogArticleMetadata("/blog/certificado-conformidad-coc-itv-matriculacion");
 
 const blogPosts = [
   {
@@ -31,10 +32,8 @@ const blogPosts = [
   },
   {
     id: 12,
-    title:
-      "Certificado de Conformidad (COC): Guía para una matriculación sin errores",
-    excerpt:
-      "Evite la homologación individual y retrasos en la ITV. Todo lo que necesita saber sobre el COC al importar su vehículo desde Alemania.",
+    title: cocGuide.headline,
+    excerpt: cocGuide.description,
     date: "29 Ene, 2026",
     slug: "certificado-conformidad-coc-itv-matriculacion",
     category: "Normativa",

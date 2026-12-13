@@ -7,6 +7,41 @@ import { AUDIT_REVIEW_SERVICE_SCHEMA_INPUT } from "./commercialServices.mjs";
 
 const defaultArticleImage = `${SITE_URL}/logoPGC.svg`;
 
+const cocOverview = [
+  {
+    id: "que-es-el-coc",
+    heading: "¿Qué es el COC de un coche?",
+    paragraphs: [
+      "El Certificado de Conformidad (COC, Certificate of Conformity) lo emite el fabricante. Acredita que esa unidad se fabricó conforme a un tipo de vehículo homologado en la UE y recoge datos como el número de bastidor y el número de homologación.",
+    ],
+  },
+  {
+    id: "matricular-sin-coc",
+    heading: "¿Se puede matricular un coche sin COC?",
+    paragraphs: [
+      "Sí, en los casos en que la ITV admite una ficha reducida para ese vehículo. Si el coche usado ya está matriculado en Alemania y tiene homologación europea, consulta con la estación ITV si puedes presentar una ficha reducida particularizada antes de pagar por un duplicado.",
+    ],
+  },
+];
+
+const cocFaqs = [
+  {
+    question: "¿Cuánto cuesta un duplicado del COC?",
+    answer:
+      "Pide precio y plazo a la marca para tu número de bastidor. Para los vehículos cubiertos por el Reglamento (UE) 2018/858, el fabricante debe expedir un duplicado en papel a petición del propietario durante los diez años posteriores a la fabricación y solo puede cobrar hasta el coste de expedirlo.",
+  },
+  {
+    question: "¿Qué es el COC electrónico?",
+    answer:
+      "Desde el 5 de julio de 2026, el reglamento europeo permite al fabricante prescindir de la entrega en papel cuando facilite el certificado como datos estructurados a la autoridad. Si te ofrecen un certificado digital, confirma con la ITV cómo puedes acreditarlo para esa unidad.",
+  },
+  {
+    question: "¿El COC y la ficha técnica española son lo mismo?",
+    answer:
+      "El COC lo emite el fabricante y acredita la conformidad del vehículo. La ficha técnica española la expide la estación ITV después de la inspección correspondiente. Esa ficha se utiliza para la matriculación en la DGT.",
+  },
+];
+
 const motorFaqs = [
   {
     question: "¿Paga más impuesto un gasolina que un diésel?",
@@ -96,13 +131,15 @@ const auditFaqs = [
 export const BLOG_ARTICLES = [
   {
     path: "/blog/certificado-conformidad-coc-itv-matriculacion",
-    title: "Certificado de Conformidad (COC): Qué es y cómo conseguirlo | PGC",
+    title: "Certificado de Conformidad (COC) | Qué es y qué hacer si falta",
     description:
-      "Evita la homologación individual. Guía completa sobre el Certificado de Conformidad (COC) para matricular coches de Alemania en España sin errores.",
-    headline: "Certificado de Conformidad (COC): qué es, por qué lo necesitas y cómo evitar problemas en la ITV",
+      "¿Tu coche de Alemania viene sin COC? Descubre qué es el certificado, cómo pedir un duplicado y cuándo sirve una ficha reducida para la ITV.",
+    headline: "Certificado de Conformidad (COC) para importar un coche de Alemania",
     datePublished: "2026-01-29",
-    dateModified: "2026-01-29",
+    dateModified: "2026-12-13",
     image: defaultArticleImage,
+    faqs: cocFaqs,
+    prerenderSections: cocOverview,
   },
   {
     path: "/blog/importar-coche-aleman-guia-importacion-alemania",

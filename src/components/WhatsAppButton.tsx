@@ -4,7 +4,7 @@ import { MessageCircle } from "lucide-react";
 import { getLeadContext } from "../lib/leadAttribution";
 import { trackLeadEvent } from "../lib/analytics";
 
-export const WhatsAppButton = () => {
+export const WhatsAppButton = ({ message: customMessage }: { message?: string } = {}) => {
   const location = useLocation();
   const { pathname } = location;
   const phoneNumber = "34603743608";
@@ -19,20 +19,20 @@ export const WhatsAppButton = () => {
   );
 
   let message =
-    "Hola! Vengo de la web de Premium German Cars y me gustaria recibir mas informacion.";
+    "¡Hola! Vengo de la web de Premium German Cars y me gustaría recibir más información.";
 
   if (pathname.includes("mejores-modelos-importar-alemania-2026")) {
     message =
-      "Hola! He leido vuestro articulo sobre los mejores modelos para importar en 2026 y me gustaria asesoramiento sobre uno de ellos.";
+      "¡Hola! He leído vuestro artículo sobre los mejores modelos para importar en 2026 y me gustaría recibir asesoramiento sobre uno de ellos.";
   } else if (pathname.includes("car/")) {
     message =
-      "Hola! Estoy interesado en uno de los vehiculos de vuestro stock. Sigue disponible?";
+      "¡Hola! Estoy interesado en uno de los vehículos de vuestro stock. ¿Sigue disponible?";
   } else if (pathname.includes("importacion")) {
     message =
-      "Hola! Me gustaria solicitar un presupuesto personalizado para importar un coche de Alemania.";
+      "¡Hola! Me gustaría solicitar un presupuesto personalizado para importar un coche de Alemania.";
   }
 
-  const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+  const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(customMessage ?? message)}`;
   const pageCategory = pathname.includes("car/")
     ? "car"
     : pathname.includes("calculadora-impuesto-matriculacion")
@@ -66,7 +66,7 @@ export const WhatsAppButton = () => {
         className="sm:w-7 sm:h-7 group-hover:rotate-12 transition-transform"
       />
       <span className="absolute right-16 bg-white text-black text-xs font-bold px-3 py-2 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-        Hablamos?
+        ¿Hablamos?
       </span>
     </a>
   );

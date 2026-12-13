@@ -7,6 +7,7 @@ import { Footer } from "../components/Footer";
 import { WhatsAppButton } from "../components/WhatsAppButton";
 import { SEO } from "../components/SEO";
 import { SeoIntentLinks, seoIntentLinks } from "../components/SeoIntentLinks";
+import { CustomSearchLink } from "../components/CustomSearchLink";
 import { getLeadContext } from "../lib/leadAttribution";
 import { trackLeadEvent } from "../lib/analytics";
 import {
@@ -68,6 +69,7 @@ export const CarPage = () => {
 
   const pageMetadata = getCarPageMetadata(car.slug);
   const isBmwSerie116i = car.slug === "bmw-serie-1-116i";
+  const isSold = car.status === "Vendido";
   const title = pageMetadata.title;
   const description = pageMetadata.seoDescription;
   const carUrl = pageMetadata.url;
@@ -112,6 +114,7 @@ export const CarPage = () => {
         title={title}
         description={description}
         canonical={carUrl}
+        image={`https://www.premiumgermancars.com${pageMetadata.image}`}
         jsonLd={carJsonLd}
       />
 
@@ -124,19 +127,23 @@ export const CarPage = () => {
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold mb-4">
               {car.make} <span className="text-gold-400">{car.model}</span>
             </h1>
+            {isSold && <p className="mb-2 font-semibold text-gold-400">Vehículo vendido</p>}
             <p className="text-gold-400 text-2xl sm:text-3xl font-serif">
+              {isSold && <span className="block text-sm font-sans text-gray-300">Precio de referencia</span>}
               {car.price.toLocaleString("de-DE")} €
             </p>
           </div>
 
           {/* CTA RÁPIDO */}
           <div className="mb-12">
-            <button
+            {isSold ? (
+              <CustomSearchLink cta="ficha-vendida" carSlug={car.slug}>Buscar una unidad similar</CustomSearchLink>
+            ) : <button
               onClick={() => handleWhatsAppContact("pedido")}
               className="inline-block px-8 py-4 bg-gold-400 text-black font-bold uppercase tracking-widest text-xs hover:bg-white transition-all duration-300 shadow-lg shadow-gold-400/10 min-h-[48px] touch-manipulation"
             >
               Comenzar pedido
-            </button>
+            </button>}
           </div>
 
           {/* GALERÍA OPTIMIZADA WEBP */}
@@ -198,12 +205,12 @@ export const CarPage = () => {
                 </div>
               </div>
 
-              <button
+              {!isSold && <button
                 onClick={() => handleWhatsAppContact("dossier")}
                 className="w-full mt-10 py-4 border border-gold-400 text-gold-400 font-bold uppercase tracking-widest text-xs hover:bg-gold-400 hover:text-black transition-all min-h-[48px] touch-manipulation"
               >
                 Solicitar Dossier
-              </button>
+              </button>}
             </div>
           </div>
 
@@ -226,14 +233,14 @@ export const CarPage = () => {
 
           <SeoIntentLinks
             title="Calcula y compara antes de reservar"
-            intro="Si esta unidad no encaja al cien por cien, revisa coste, fiscalidad y riesgos antes de buscar una alternativa en Alemania."
-            links={seoIntentLinks.car}
+            intro={isSold ? "Consulta el coste, la fiscalidad y los riesgos antes de buscar una unidad similar en Alemania." : "Si esta unidad no encaja al cien por cien, revisa coste, fiscalidad y riesgos antes de buscar una alternativa en Alemania."}
+            links={isBmwSerie116i ? seoIntentLinks.car : seoIntentLinks.car.filter((link) => link.href !== "/blog/bmw-reestreno-alemania-2026")}
           />
         </div>
       </main>
 
       <Footer />
-      <WhatsAppButton />
+      <WhatsAppButton message={isSold ? `¡Hola! He visto el ${car.make} ${car.model} vendido en vuestra web. ¿Podéis buscarme una unidad similar?` : undefined} />
     </>
   );
 };

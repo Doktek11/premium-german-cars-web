@@ -4,22 +4,27 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { getLeadContext } from "../lib/leadAttribution";
 import { trackLeadEvent } from "../lib/analytics";
 import { readCustomSearchCta } from "../lib/customSearch.mjs";
+import { cars } from "../data/cars";
 
 export const ImportForm: React.FC = () => {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const leadCta = readCustomSearchCta(params.get("cta"));
+  const referenceCar = leadCta === "ficha-vendida"
+    ? cars.find((car) => car.slug === params.get("vehiculo") && car.status === "Vendido")
+    : undefined;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [formData, setFormData] = useState({
-    brand: "",
-    model: "",
+    brand: referenceCar?.make ?? "",
+    model: referenceCar?.model ?? "",
     budget: "",
     email: "",
     phone: "",
     details: "",
   });
-  const location = useLocation();
   const navigate = useNavigate();
   const sectionRef = useRef<HTMLElement>(null);
-  const leadCta = readCustomSearchCta(new URLSearchParams(location.search).get("cta"));
 
   useEffect(() => {
     if (location.hash !== "#import") return;
@@ -53,8 +58,8 @@ export const ImportForm: React.FC = () => {
     return `Solicitud de importación - Premium German Cars
 
 Tipo de lead: búsqueda personalizada
-Vehiculo: ${vehicleLabel || "Sin definir"}
-Presupuesto maximo: ${formData.budget} EUR
+Vehículo: ${vehicleLabel || "Sin definir"}
+Presupuesto máximo: ${formData.budget} EUR
 
 Datos de contacto:
 Email: ${formData.email}
@@ -130,7 +135,7 @@ ${formData.details || "Sin detalles adicionales"}`;
       responseStatus = response.status;
 
       if (!response.ok) {
-        throw new Error("No se pudo enviar tu solicitud. Intentalo de nuevo.");
+        throw new Error("No se pudo enviar tu solicitud. Inténtalo de nuevo.");
       }
 
       trackLeadEvent("lead_submit_success", {
@@ -154,7 +159,7 @@ ${formData.details || "Sin detalles adicionales"}`;
         context: leadContext,
       });
       setSubmitError(
-        "No pudimos enviar el formulario ahora mismo. Escribenos por WhatsApp y te atendemos al instante."
+        "No pudimos enviar el formulario ahora mismo. Escríbenos por WhatsApp y te atendemos."
       );
     } finally {
       setIsSubmitting(false);
@@ -320,7 +325,7 @@ ${formData.details || "Sin detalles adicionales"}`;
                   <textarea
                     name="details"
                     rows={2}
-                    placeholder="Techo panorámico, acabado mate, menos de 50.000km..."
+                    placeholder="Techo panorámico, acabado mate, menos de 50.000 km..."
                     className="w-full bg-transparent border-b border-gray-700 text-white pb-3 focus:border-gold-400 focus:outline-none transition-colors resize-none text-base min-h-[44px] touch-manipulation"
                     onChange={handleChange}
                     value={formData.details}
@@ -333,7 +338,7 @@ ${formData.details || "Sin detalles adicionales"}`;
                     disabled={isSubmitting}
                     className="flex-1 px-8 py-4 bg-white text-black font-bold uppercase text-[10px] tracking-widest hover:bg-gold-400 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px] touch-manipulation active:scale-95"
                   >
-                    {isSubmitting ? "Enviando..." : "Enviar Solicitud"}{" "}
+                    {isSubmitting ? "Enviando..." : "Enviar solicitud"}{" "}
                     <Send size={14} />
                   </button>
 
@@ -342,7 +347,7 @@ ${formData.details || "Sin detalles adicionales"}`;
                     onClick={handleWhatsAppSubmit}
                     className="flex-1 px-8 py-4 bg-[#25D366] text-white font-bold uppercase text-[10px] tracking-widest hover:bg-[#128C7E] transition-all flex items-center justify-center gap-2 shadow-xl shadow-green-900/10 min-h-[48px] touch-manipulation active:scale-95"
                   >
-                    Contactar WhatsApp <MessageCircle size={14} />
+                    Contactar por WhatsApp <MessageCircle size={14} />
                   </button>
                 </div>
 

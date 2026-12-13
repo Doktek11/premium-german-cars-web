@@ -10,6 +10,7 @@ const revisionLinks = [
   ["/blog/5-riesgos-importar-coche-alemania", "../pages/Blog/5-riesgos-importar-coche-alemania.tsx", "blog-riesgos"],
   ["/blog/importar-porsche-macan-alemania", "../pages/Blog/CasoMacanAlemania.tsx", "caso-macan"],
   ["/asistente-fiscal", "../pages/AsistenteFiscal.tsx", "asistente-pgc"],
+  ["/calculadora-impuesto-matriculacion", "../pages/CalculadoraImpuestos.tsx", "calculadora-resultado"],
 ];
 
 function mockBrowser(t) {

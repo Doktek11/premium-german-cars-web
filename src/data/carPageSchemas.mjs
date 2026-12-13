@@ -44,9 +44,9 @@ export const CAR_PAGE_METADATA = [
     status: "Vendido",
     image: "/rs6dos.webp",
     gallery: ["/rs6.webp", "/rs6dos.webp", "/rs6tres.webp"],
-    title: "Audi RS6 Avant en venta | Importado desde Alemania",
+    title: "Audi RS6 Avant vendido | Busca uno similar en Alemania",
     seoDescription:
-      "Compra Audi RS6 Avant importado desde Alemania. Kilómetros certificados, historial verificado y entrega llave en mano en España.",
+      "Esta unidad del Audi RS6 Avant está vendida. Solicita una búsqueda a la carta para encontrar un Audi RS6 Avant similar en Alemania.",
     productDescription:
       "Audi RS6 Avant de 2022 con 44.500 km y motor 4.0 V8 TFSI, con frenos cerámicos y paquete dinámico RS.",
   },
@@ -61,9 +61,9 @@ export const CAR_PAGE_METADATA = [
     status: "Vendido",
     image: "/mercedes1.webp",
     gallery: ["/mercedes1.webp", "/mercedes2.webp", "/mercedes3.webp"],
-    title: "Mercedes-Benz C63 AMG en venta | Importado desde Alemania",
+    title: "Mercedes-Benz C63 AMG vendido | Busca uno similar",
     seoDescription:
-      "Compra Mercedes-Benz C63 AMG importado desde Alemania. Kilómetros certificados, historial verificado y entrega llave en mano en España.",
+      "Esta unidad del Mercedes-Benz C63 AMG está vendida. Solicita una búsqueda a la carta para encontrar una unidad similar en Alemania.",
     productDescription:
       "Mercedes-AMG C63 de 2021 con 38.200 km y motor 4.0 V8 Biturbo hecho a mano.",
   },
@@ -78,9 +78,9 @@ export const CAR_PAGE_METADATA = [
     status: "Vendido",
     image: "/audi1.webp",
     gallery: ["/audi1.webp", "/audi2.webp", "/audi3.webp", "/audi4.webp"],
-    title: "Audi A3 Sportback 35 TFSI en venta | Importado desde Alemania",
+    title: "Audi A3 Sportback 35 TFSI vendido | Busca uno similar",
     seoDescription:
-      "Compra Audi A3 Sportback 35 TFSI importado desde Alemania. Kilómetros certificados, historial verificado y entrega llave en mano en España.",
+      "Esta unidad del Audi A3 Sportback 35 TFSI está vendida. Solicita una búsqueda a la carta para encontrar una unidad similar en Alemania.",
     productDescription:
       "Audi A3 Sportback 35 TFSI de 2021 con 42.000 km y motor de gasolina 1.5 TFSI de 150 CV.",
   },

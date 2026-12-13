@@ -272,7 +272,7 @@ export const seoIntentLinks = {
     {
       href: "/blog/5-riesgos-importar-coche-alemania",
       label: "riesgos al comprar en Alemania",
-      description: "Qué verificar antes de pagar un BMW usado o de reestreno.",
+      description: "Qué verificar antes de pagar un coche usado o de reestreno.",
     },
   ],
 } satisfies Record<string, SeoIntentLink[]>;

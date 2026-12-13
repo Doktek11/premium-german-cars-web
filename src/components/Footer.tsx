@@ -1,11 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Instagram, Facebook, Phone, Mail, MapPin, ShieldCheck, HelpCircle } from 'lucide-react';
+import { Instagram, Phone, Mail, MapPin, ShieldCheck, HelpCircle } from 'lucide-react';
 
 export const Footer: React.FC = () => {
     return (
         <footer className="bg-metallic-950 text-white pt-12 sm:pt-16 md:pt-20 pb-6 sm:pb-8 md:pb-10 border-t border-white/10">
-            <div className="container mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 md:gap-12 mb-12" id="contact">
+            <div className="container mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 md:gap-12 mb-12">
                 {/* Columna 1: Logo y RRSS */}
                 <div>
                     <Link to="/" className="inline-block mb-6 transition-transform hover:scale-105" aria-label="Ir al inicio">
@@ -21,22 +21,13 @@ export const Footer: React.FC = () => {
                     </p>
                     <div className="flex space-x-4 mb-8">
                         <a 
-                            href="https://www.instagram.com/premiumgermancars1?igsh=MWEzejNrZDhjbmowYg%3D%3D" 
+                            href="https://www.instagram.com/premiumgermancars1/"
                             target="_blank" 
                             rel="noopener noreferrer" 
                             aria-label="Instagram de Premium German Cars"
                             className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-gold-500 hover:text-black transition-colors"
                         >
                             <Instagram size={20} aria-hidden="true" />
-                        </a>
-                        <a 
-                            href="https://facebook.com" 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
-                            aria-label="Facebook de Premium German Cars"
-                            className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-gold-500 hover:text-black transition-colors"
-                        >
-                            <Facebook size={20} aria-hidden="true" />
                         </a>
                     </div>
 
@@ -72,11 +63,11 @@ export const Footer: React.FC = () => {
                         </li>
                         <li className="flex items-center gap-3">
                             <Phone className="text-gold-400 w-5 h-5 flex-shrink-0" />
-                            <span>+34 603 743 608</span>
+                            <a href="tel:+34603743608" className="hover:text-gold-400">+34 603 743 608</a>
                         </li>
                         <li className="flex items-center gap-3">
                             <Mail className="text-gold-400 w-5 h-5 flex-shrink-0" />
-                            <span>info@premiumgermancars.com</span>
+                            <a href="mailto:info@premiumgermancars.com" className="hover:text-gold-400">info@premiumgermancars.com</a>
                         </li>
                     </ul>
                 </div>
@@ -94,8 +85,8 @@ export const Footer: React.FC = () => {
                             </Link>
                         </li>
                         <li><Link to="/blog" className="hover:text-gold-400 transition-colors font-medium">Blog Premium</Link></li>
-                        <li><button onClick={() => document.getElementById('stock')?.scrollIntoView({behavior: 'smooth'})} className="hover:text-gold-400 transition-colors">Stock Disponible</button></li>
-                        <li><button onClick={() => document.getElementById('guarantee')?.scrollIntoView({behavior: 'smooth'})} className="hover:text-gold-400 transition-colors text-left">Garantías</button></li>
+                        <li><Link to="/#stock" className="hover:text-gold-400 transition-colors">Stock disponible</Link></li>
+                        <li><Link to="/#guarantee" className="hover:text-gold-400 transition-colors">Garantías</Link></li>
                     </ul>
                 </div>
                 

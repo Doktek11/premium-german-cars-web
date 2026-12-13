@@ -31,7 +31,7 @@ const rootHtmlPath = join(distDir, "index.html");
 const sitemapPath = join(projectRoot, "public", "sitemap.xml");
 
 const siteUrl = SITE_URL;
-const defaultImage = `${siteUrl}/og.jpg`;
+const defaultImage = `${siteUrl}/bmwconcesionario-1280.webp`;
 
 const privacyPolicyPrerenderSections = Object.freeze([
   {
@@ -97,19 +97,19 @@ const articleRoutes = BLOG_ARTICLES.map((article) => ({
 const routes = [
   {
     path: "/",
-    title: "Importacion de coches premium desde Alemania a Espana | Premium German Cars",
+    title: "Importación de coches premium desde Alemania a España | Premium German Cars",
     description:
-      "Importa tu coche premium desde Alemania con verificacion, transporte, ITV y matriculacion en Espana. Busqueda personalizada y entrega llave en mano.",
-    h1: "Importacion de coches premium desde Alemania a Espana",
+      "Importa tu coche premium desde Alemania con verificación, transporte, ITV y matriculación en España. Búsqueda personalizada y entrega llave en mano.",
+    h1: "Importación de coches premium desde Alemania a España",
     eyebrow: "Excelencia alemana",
     image: `${siteUrl}/amggtr-mobile.webp`,
     jsonLd: homeJsonLd,
   },
   {
     path: "/importacion-coches-alemania",
-    title: "Importar coche de Alemania a España | Premium German Cars",
+    title: "Importar coche de Alemania a España 2026 | Coste, ITV y Matriculación",
     description:
-      "Importa tu coche premium desde Alemania con búsqueda, verificación, transporte, ITV y matriculación. Servicio en España desde Cambrils.",
+      "Servicio para importar coches premium desde Alemania a España. Revisamos anuncio, historial, CO₂, COC, costes, transporte, ITV e impuesto de matriculación antes de comprar.",
     h1: "Importar coche de Alemania a España con gestión integral",
     eyebrow: "Servicio de importación premium",
     jsonLd: importacionJsonLd,
@@ -128,7 +128,7 @@ const routes = [
     path: "/calculadora-impuesto-matriculacion",
     title: "Calculadora Impuesto Matriculación 2026 | Coche Importado Alemania",
     description:
-      "Estima el impuesto de matriculacion de un coche usado importado con Valor BOE, primera matriculacion, CO2, territorio y base imponible fiscal.",
+      "Estima el impuesto de matriculación de un coche usado importado con valor BOE, primera matriculación, CO₂, territorio y base imponible fiscal.",
     h1: "Calculadora de impuesto de matriculación para coches importados",
     eyebrow: "Herramienta gratuita",
     image: `${siteUrl}/calculadora-impuesto-matriculacion-2026.webp`,

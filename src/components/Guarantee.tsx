@@ -3,7 +3,7 @@ import { ShieldCheck, FileCheck, Euro } from "lucide-react";
 
 export const Guarantee: React.FC = () => {
   return (
-    <section id="guarantee" className="py-16 sm:py-20 md:py-32 bg-[#0a0a0a] border-t border-white/5 overflow-hidden">
+    <section className="py-16 sm:py-20 md:py-32 bg-[#0a0a0a] border-t border-white/5 overflow-hidden">
       <div className="container mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           <div className="order-2 lg:order-1 relative">

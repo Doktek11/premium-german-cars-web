@@ -14,7 +14,7 @@ export const SEO: React.FC<SEOProps> = ({
   title,
   description,
   canonical,
-  image = "https://www.premiumgermancars.com/og.jpg",
+  image = "https://www.premiumgermancars.com/bmwconcesionario-1280.webp",
   article = false,
   noIndex = false,
   jsonLd,

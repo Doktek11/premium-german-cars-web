@@ -56,12 +56,12 @@ export const importacionFaqs = [
 
 export const calculatorFaqs = [
   {
-    question: "Como se calcula el impuesto de matriculacion en la calculadora?",
+    question: "¿Cómo se calcula el impuesto de matriculación en la calculadora?",
     answer:
-      "Para vehiculos usados importados previamente matriculados, la herramienta parte del Valor BOE del vehiculo nuevo, aplica el coeficiente oficial por antiguedad, estima el valor de mercado y obtiene la base imponible minorando los impuestos indirectos residuales cuando el supuesto esta soportado.",
+      "Para vehículos usados importados previamente matriculados, la herramienta parte del valor BOE del vehículo nuevo, aplica el coeficiente oficial por antigüedad, estima el valor de mercado y obtiene la base imponible minorando los impuestos indirectos residuales cuando la herramienta admite ese supuesto.",
   },
   {
-    question: "Que datos necesito para usar la calculadora?",
+    question: "¿Qué datos necesito para usar la calculadora?",
     answer:
       "Indica el territorio de matriculación, el CO₂ oficial, la fecha de primera matriculación y el valor BOE. Puedes buscar el valor por marca y modelo en la calculadora. Si el tipo aplicable es del 0 %, puedes estimar la cuota con el territorio y el CO₂.",
   },
@@ -76,24 +76,24 @@ export const calculatorFaqs = [
       "Elige el municipio y la fecha de matriculación en España. La calculadora utiliza la potencia fiscal del coche y la tarifa del ejercicio disponible. En el régimen común se cobra por trimestres naturales, incluido el de matriculación. El prorrateo se adapta a la norma foral donde corresponda.",
   },
   {
-    question: "La cuota es definitiva?",
+    question: "¿La cuota es definitiva?",
     answer:
-      "No. Es una estimacion orientativa dentro de una matriz fiscal concreta. Debe validarse con COC, ficha tecnica, documentacion, Modelo 576 y normativa vigente antes de comprar o matricular.",
+      "No. Es una estimación orientativa dentro de una matriz fiscal concreta. Debe validarse con el COC, la ficha técnica, la documentación, Modelo 576 y normativa vigente antes de comprar o matricular.",
   },
   {
-    question: "Que casos no calcula automaticamente?",
+    question: "¿Qué casos no calcula automáticamente?",
     answer:
       "Derivamos a revisión los vehículos nuevos, los casos sin CO₂ acreditado y los trámites en Canarias, Ceuta y Melilla. Para calcular la base imponible detallada, la matriz histórica comienza el 1 de enero de 2008.",
   },
   {
-    question: "Que CO2 debo introducir?",
+    question: "¿Qué CO₂ debo introducir?",
     answer:
-      "Debes introducir las emisiones oficiales acreditadas para la unidad concreta. Conviene comprobarlas en el COC, ficha tecnica o documentacion oficial y no depender solo del anuncio.",
+      "Debes introducir las emisiones oficiales acreditadas para la unidad concreta. Conviene comprobarlas en el COC, la ficha técnica o la documentación oficial y no depender solo del anuncio.",
   },
   {
-    question: "Por que la base imponible no coincide con el valor BOE depreciado?",
+    question: "¿Por qué la base imponible no coincide con el valor BOE depreciado?",
     answer:
-      "En usados previamente matriculados en el extranjero, la base imponible puede obtenerse retirando del valor de mercado el importe residual de impuestos indirectos incluidos en ese valor, segun el esquema fiscal aplicable.",
+      "En usados previamente matriculados en el extranjero, la base imponible puede obtenerse retirando del valor de mercado el importe residual de impuestos indirectos incluidos en ese valor, según el esquema fiscal aplicable.",
   },
 ];
 
@@ -223,7 +223,7 @@ export const calculatorJsonLd = createGraph([
     name: "Calculadora de impuesto de matriculación para coches importados",
     url: calculatorUrl,
     description:
-      "Herramienta para estimar el impuesto de matriculacion de un coche usado importado segun Valor BOE, primera matriculacion, CO2, territorio y base imponible fiscal.",
+      "Herramienta para estimar el impuesto de matriculación de un coche usado importado según el valor BOE, la primera matriculación, el CO₂, territorio y base imponible fiscal.",
     applicationCategory: "FinanceApplication",
     operatingSystem: "Web",
     inLanguage: "es-ES",

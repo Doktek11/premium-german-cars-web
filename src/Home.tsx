@@ -27,13 +27,15 @@ export function Home() {
   const location = useLocation();
 
   useEffect(() => {
-    const id = location.state?.scrollTo;
+    const sectionHash = location.hash === "#stock" || location.hash === "#guarantee" ? location.hash : "";
+    const id = location.state?.scrollTo || sectionHash;
     if (id) {
       const el = document.querySelector(id);
       if (el) {
-        setTimeout(() => {
+        const timer = window.setTimeout(() => {
           el.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 100);
+        return () => window.clearTimeout(timer);
       }
     }
   }, [location]);
@@ -65,7 +67,7 @@ export function Home() {
         </section>
 
         {/* STOCK CON COLOR SUAVIZADO */}
-        <section id="stock" className="py-16 sm:py-24 md:py-32 bg-metallic-900 content-auto">
+        <section id="stock" className="scroll-mt-24 py-16 sm:py-24 md:py-32 bg-metallic-900 content-auto">
           <div className="container mx-auto px-4 sm:px-6">
             <span className="text-gold-400 text-xs font-bold tracking-widest uppercase mb-4 block">
               Showroom
@@ -123,7 +125,7 @@ export function Home() {
           </div>
         </section>
 
-        <section id="guarantee" className="content-auto">
+        <section id="guarantee" className="scroll-mt-24 content-auto">
           <Suspense fallback={<SectionLoader />}>
             <Guarantee />
           </Suspense>

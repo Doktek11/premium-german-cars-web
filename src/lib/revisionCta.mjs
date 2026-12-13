@@ -1,4 +1,5 @@
-const revisionCtas = ["blog-riesgos", "caso-macan", "asistente-pgc"];
+const legacyRevisionCtas = ["blog-riesgos", "caso-macan", "asistente-pgc"];
+const revisionCtas = [...legacyRevisionCtas, "calculadora-resultado"];
 
 export function readRevisionCta(value) {
   return revisionCtas.includes(value) ? value : "";
@@ -6,8 +7,9 @@ export function readRevisionCta(value) {
 
 export function readLegacyRevisionCta(params) {
   const hasCampaign = ["utm_campaign", "utm_term", "utm_content"].some((key) => params.has(key));
-  return params.get("utm_medium") === "web" && !hasCampaign
-    ? readRevisionCta(params.get("utm_source"))
+  const source = params.get("utm_source");
+  return params.get("utm_medium") === "web" && !hasCampaign && legacyRevisionCtas.includes(source)
+    ? source
     : "";
 }
 

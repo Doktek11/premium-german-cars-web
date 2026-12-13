@@ -1,8 +1,8 @@
 import type React from "react";
+import { Link } from "react-router-dom";
 import { homeFaqs } from "../data/homeSeo";
 
-const whatsappReviewUrl =
-  "https://wa.me/34603743608?text=Hola!%20He%20visto%20una%20unidad%20en%20Alemania%20y%20me%20gustar%C3%ADa%20que%20la%20revisarais.";
+const revisionPath = "/revision-unidad-alemania?cta=portada";
 
 const brands = [
   {
@@ -116,9 +116,9 @@ export const HomeLandingSeo = () => {
               equipamiento y seguridad documental.
             </p>
           </SectionHeader>
-          <a href={whatsappReviewUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[48px] items-center justify-center border border-gold-400/50 px-6 py-3 text-xs font-bold uppercase tracking-widest text-gold-400 transition hover:bg-gold-400 hover:text-black">
-            Revisar una unidad de Mobile.de
-          </a>
+          <Link to={revisionPath} className="inline-flex min-h-[48px] items-center justify-center border border-gold-400/50 px-6 py-3 text-xs font-bold uppercase tracking-widest text-gold-400 transition hover:bg-gold-400 hover:text-black">
+            Ya tengo un anuncio
+          </Link>
         </div>
       </section>
 
@@ -233,9 +233,9 @@ export const HomeLandingSeo = () => {
             </a>{" "}
             o solicita una búsqueda personalizada y analizamos qué unidades encajan con tu presupuesto.
           </p>
-          <a href="#import" className="inline-flex min-h-[48px] items-center justify-center bg-gold-400 px-6 py-3 text-xs font-bold uppercase tracking-widest text-black transition hover:bg-white">
-            Solicitar búsqueda personalizada
-          </a>
+          <Link to="/?cta=portada#import" className="inline-flex min-h-[48px] items-center justify-center bg-gold-400 px-6 py-3 text-xs font-bold uppercase tracking-widest text-black transition hover:bg-white">
+            Quiero que me busquéis un coche
+          </Link>
         </div>
       </section>
 
@@ -267,9 +267,9 @@ export const HomeLandingSeo = () => {
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-400 mb-6">
               {reviewPoints.map((item) => <li key={item}>{item}</li>)}
             </ul>
-            <a href={whatsappReviewUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[48px] items-center justify-center border border-gold-400/50 px-6 py-3 text-xs font-bold uppercase tracking-widest text-gold-400 transition hover:bg-gold-400 hover:text-black">
-              Enviar una unidad para revisar
-            </a>
+            <Link to={revisionPath} className="inline-flex min-h-[48px] items-center justify-center border border-gold-400/50 px-6 py-3 text-xs font-bold uppercase tracking-widest text-gold-400 transition hover:bg-gold-400 hover:text-black">
+              Ya tengo un anuncio
+            </Link>
           </div>
         </div>
       </section>
@@ -323,13 +323,13 @@ export const HomeLandingSeo = () => {
               Solicita tu búsqueda personalizada
             </h2>
             <p className="text-lg leading-relaxed mb-8">
-              Cuentanos que coche estas buscando y analizamos el mercado alemán
+              Cuéntanos qué coche estás buscando y analizamos el mercado alemán
               por ti: modelos, presupuesto, disponibilidad, costes de importación
               y viabilidad de matriculación en España.
             </p>
-            <a href="#import" className="inline-flex min-h-[48px] items-center justify-center bg-black px-8 py-4 text-xs font-bold uppercase tracking-widest text-white transition hover:bg-white hover:text-black">
-              Solicitar búsqueda personalizada
-            </a>
+            <Link to="/?cta=portada#import" className="inline-flex min-h-[48px] items-center justify-center bg-black px-8 py-4 text-xs font-bold uppercase tracking-widest text-white transition hover:bg-white hover:text-black">
+              Quiero que me busquéis un coche
+            </Link>
           </div>
         </div>
       </section>

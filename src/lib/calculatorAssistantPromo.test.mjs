@@ -19,7 +19,8 @@ test("el asistente se muestra encima del formulario manual abierto", () => {
   assert.ok(assistant > 0 && assistant < form);
   assert.doesNotMatch(source, /<details id="calculadora-manual"/);
   const navbar = readFileSync(new URL("../components/Navbar.tsx", import.meta.url), "utf8");
-  assert.equal((navbar.match(/Asistente Fiscal/g) ?? []).length, 2);
+  assert.equal((navbar.match(/Calcular impuestos/g) ?? []).length, 2);
+  assert.match(navbar, /assistantPath = "\/asistente-fiscal"/);
 });
 
 test("el acceso fiscal lleva al asistente en la web y conserva el seguimiento", () => {

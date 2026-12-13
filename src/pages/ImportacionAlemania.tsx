@@ -20,21 +20,20 @@ import {
   importacionJsonLd,
 } from "../data/corePageSchemas.mjs";
 
-const reviewUrl =
-  "https://wa.me/34603743608?text=Hola,%20he%20visto%20un%20coche%20en%20Alemania%20y%20quiero%20saber%20si%20merece%20la%20pena%20antes%20de%20pagar%20una%20se%C3%B1al.";
+const revisionPath = "/revision-unidad-alemania?cta=importacion";
 
 const leadCards = [
   {
     title: "Ya has encontrado un coche",
     text: "Nos envías el enlace del anuncio y revisamos si merece la pena antes de pagar señal: precio, vendedor, historial, documentación, CO₂, COC, transporte, ITV e impuesto.",
-    cta: "Revisar una unidad",
-    href: reviewUrl,
+    cta: "Ya tengo un anuncio",
+    to: revisionPath,
     icon: ClipboardCheck,
   },
   {
     title: "Quieres que busquemos por ti",
     text: "Definimos el coche objetivo y buscamos unidades en Alemania que encajen por presupuesto, equipamiento, kilometraje, historial y coste final en España.",
-    cta: "Solicitar búsqueda personalizada",
+    cta: "Quiero que me busquéis un coche",
     icon: Search,
   },
 ];
@@ -163,29 +162,6 @@ const SectionHeader = ({
   </div>
 );
 
-const WhatsAppCta = ({
-  href,
-  children,
-  variant = "primary",
-}: {
-  href: string;
-  children: React.ReactNode;
-  variant?: "primary" | "secondary";
-}) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    className={
-      variant === "primary"
-        ? "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gold-400 px-6 py-4 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-colors hover:bg-white"
-        : "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-4 text-[11px] font-bold uppercase tracking-[0.15em] text-white transition-colors hover:bg-white hover:text-black"
-    }
-  >
-    {children}
-  </a>
-);
-
 const InternalCta = ({
   to,
   children,
@@ -249,7 +225,7 @@ export const ImportacionAlemania: React.FC = () => {
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <CustomSearchLink cta="importacion-cabecera" />
-                <InternalCta to="/revision-unidad-alemania">
+                <InternalCta to={revisionPath}>
                   Ya tengo un anuncio <ClipboardCheck size={16} aria-hidden="true" />
                 </InternalCta>
               </div>
@@ -274,10 +250,10 @@ export const ImportacionAlemania: React.FC = () => {
                     {card.title}
                   </h2>
                   <p className="text-gray-300 leading-relaxed mb-6">{card.text}</p>
-                  {card.href ? (
-                    <WhatsAppCta href={card.href} variant="secondary">
+                  {card.to ? (
+                    <InternalCta to={card.to}>
                       {card.cta} <ArrowRight size={16} />
-                    </WhatsAppCta>
+                    </InternalCta>
                   ) : (
                     <CustomSearchLink cta="importacion-opciones">{card.cta}</CustomSearchLink>
                   )}
@@ -401,9 +377,9 @@ export const ImportacionAlemania: React.FC = () => {
               Revisamos si merece la pena antes de que pagues una señal.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <WhatsAppCta href={reviewUrl}>
-                Revisar una unidad <Search size={16} />
-              </WhatsAppCta>
+              <InternalCta to={revisionPath} variant="primary">
+                Ya tengo un anuncio <Search size={16} aria-hidden="true" />
+              </InternalCta>
               <InternalCta to="/blog/5-riesgos-importar-coche-alemania">
                 Ver riesgos habituales <ArrowRight size={16} />
               </InternalCta>
@@ -515,9 +491,9 @@ export const ImportacionAlemania: React.FC = () => {
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4 mb-6">
             <CustomSearchLink cta="importacion-cierre" />
-            <WhatsAppCta href={reviewUrl} variant="secondary">
-              Revisar una unidad que he encontrado <Search size={16} />
-            </WhatsAppCta>
+            <InternalCta to={revisionPath}>
+              Ya tengo un anuncio <Search size={16} aria-hidden="true" />
+            </InternalCta>
           </div>
           <Link
             to="/calculadora-impuesto-matriculacion"

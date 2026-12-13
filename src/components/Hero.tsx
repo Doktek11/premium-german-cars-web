@@ -1,11 +1,9 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { getResponsiveImageProps } from "../lib/responsiveImages";
 
 export const Hero: React.FC = () => {
-  const reviewMessage =
-    "Hola! He visto una unidad en Alemania y me gustaría que la revisarais antes de comprar.";
-  const reviewUrl = `https://wa.me/34603743608?text=${encodeURIComponent(reviewMessage)}`;
   const heroImage = getResponsiveImageProps("/amggtr-mobile.webp", "100vw");
 
   return (
@@ -68,29 +66,27 @@ export const Hero: React.FC = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row flex-wrap gap-4 sm:gap-6 justify-center md:justify-start">
-            <a
-              href="#import"
+            <Link
+              to="/?cta=portada#import"
               className="px-8 py-4 sm:py-5 bg-gold-400 hover:bg-gold-500 text-black font-bold text-sm uppercase tracking-widest transition-all duration-300 shadow-xl flex items-center justify-center gap-3 min-h-[48px] touch-manipulation"
             >
-              Solicitar búsqueda personalizada
+              Quiero que me busquéis un coche
               <ArrowRight size={18} />
-            </a>
+            </Link>
 
             <a
               href="/asistente-fiscal"
               className="px-8 py-4 sm:py-5 border border-white/20 hover:border-white text-white font-semibold text-sm uppercase tracking-widest hover:bg-white/5 transition-all duration-300 flex items-center justify-center min-h-[48px] touch-manipulation"
             >
-              Abrir el Asistente Fiscal PGC
+              Calcular impuestos y tasa DGT
             </a>
 
-            <a
-              href={reviewUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/revision-unidad-alemania?cta=portada"
               className="px-8 py-4 sm:py-5 border border-gold-400/40 text-gold-400 font-semibold text-sm uppercase tracking-widest hover:bg-gold-400 hover:text-black transition-all duration-300 flex items-center justify-center min-h-[48px] touch-manipulation"
             >
-              Enviar una unidad para revisar
-            </a>
+              Ya tengo un anuncio
+            </Link>
           </div>
         </div>
       </div>

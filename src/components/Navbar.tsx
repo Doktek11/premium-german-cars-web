@@ -101,7 +101,7 @@ export const Navbar: React.FC = () => {
             className={`nav-link font-medium tracking-wide flex items-center gap-2 ${location.pathname === assistantPath ? 'text-gold-400' : ''}`}
           >
             <Calculator size={14} className="text-gold-400" />
-            Asistente Fiscal
+            Calcular impuestos
           </button>
 
           <button onClick={() => goToSection("#stock")} className="nav-link font-medium tracking-wide">
@@ -159,7 +159,7 @@ export const Navbar: React.FC = () => {
               Importación Alemania
             </button>
             <button onClick={goToAssistant} className="text-2xl font-serif text-gold-400 flex items-center gap-3 min-h-[48px] px-4 touch-manipulation active:scale-95">
-              <Calculator size={24} /> Asistente Fiscal
+              <Calculator size={24} /> Calcular impuestos
             </button>
             <button onClick={() => { navigate("/blog"); setIsOpen(false); }} className="text-2xl font-serif text-white hover:text-gold-400 transition-colors min-h-[48px] px-4 touch-manipulation active:scale-95">
               Blog Premium

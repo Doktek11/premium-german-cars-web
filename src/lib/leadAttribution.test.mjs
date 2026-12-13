@@ -12,6 +12,8 @@ const revisionLinks = [
   ["/asistente-fiscal", "../pages/AsistenteFiscal.tsx", "asistente-pgc"],
   ["/calculadora-impuesto-matriculacion", "../pages/CalculadoraImpuestos.tsx", "calculadora-resultado"],
   ["/blog/cuanto-cuesta-importar-coche-alemania-2026", "../pages/Blog/CosteImportacionAlemania.tsx", "guia-costes"],
+  ["/", "../components/Hero.tsx", "portada"],
+  ["/importacion-coches-alemania", "../pages/ImportacionAlemania.tsx", "importacion"],
 ];
 
 function mockBrowser(t) {

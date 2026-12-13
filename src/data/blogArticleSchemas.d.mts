@@ -11,6 +11,7 @@ export type BlogArticleMetadata = {
   dateModified: string;
   image: string;
   faqs?: FaqItem[];
+  prerenderSections?: { id: string; heading: string; paragraphs: string[] }[];
   keywords?: string[];
   about?: JsonLdNode[];
   service?: {

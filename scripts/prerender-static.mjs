@@ -91,6 +91,7 @@ const articleRoutes = BLOG_ARTICLES.map((article) => ({
   article: true,
   eyebrow: "Blog Premium",
   jsonLd: getBlogArticleJsonLd(article.path),
+  prerenderSections: article.prerenderSections,
 }));
 
 const routes = [

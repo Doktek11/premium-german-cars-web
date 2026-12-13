@@ -10,6 +10,7 @@ import { getBlogArticleMetadata } from "../../data/blogArticleSchemas.mjs";
 const macanCase = getBlogArticleMetadata("/blog/importar-porsche-macan-alemania");
 const importRisks = getBlogArticleMetadata("/blog/5-riesgos-importar-coche-alemania");
 const cocGuide = getBlogArticleMetadata("/blog/certificado-conformidad-coc-itv-matriculacion");
+const motorGuide = getBlogArticleMetadata("/blog/que-motor-elegir-importar-alemania-2026");
 
 const blogPosts = [
   {
@@ -23,10 +24,9 @@ const blogPosts = [
   // ✅ NUEVO ARTÍCULO AÑADIDO (coincide con la ruta SEO-friendly en App.tsx)
   {
     id: 13,
-    title: "Diésel o gasolina en 2026: qué motor conviene e impuesto",
-    excerpt:
-      "Compara diésel, gasolina, MHEV y PHEV según uso real, CO₂, impuesto de matriculación y coste final al importar desde Alemania.",
-    date: "4 Jul, 2026",
+    title: motorGuide.headline,
+    excerpt: motorGuide.description,
+    date: "13 Dic, 2026",
     slug: "que-motor-elegir-importar-alemania-2026",
     category: "Guía de Compra",
   },

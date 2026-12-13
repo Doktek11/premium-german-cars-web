@@ -177,14 +177,27 @@ export const BLOG_ARTICLES = [
   },
   {
     path: "/blog/que-motor-elegir-importar-alemania-2026",
-    title: "Diésel o Gasolina en 2026: Impuesto, CO₂ y Qué Motor Conviene | PGC",
+    title: "¿Diésel o gasolina para importar de Alemania? Qué elegir",
     description:
-      "Compara diésel, gasolina, MHEV y PHEV para importar de Alemania en 2026. Descubre cómo influyen el CO₂, el uso real y el impuesto de matriculación.",
-    headline: "Diésel o gasolina en 2026: qué motor conviene e impuesto de matriculación",
+      "¿Pocos kilómetros, ciudad o autopista? Compara diésel, gasolina e híbridos y descubre cómo cambia el impuesto al importar dos versiones del mismo modelo.",
+    headline: "¿Diésel o gasolina para importar un coche de Alemania?",
     datePublished: "2026-03-27",
-    dateModified: "2026-07-04",
+    dateModified: "2026-12-13",
     image: defaultArticleImage,
     faqs: motorFaqs,
+    prerenderSections: [
+      {
+        id: "motor-segun-uso",
+        heading: "Qué motor elegir según tus kilómetros y tu uso",
+        paragraphs: [
+          "Si haces muchos kilómetros por autopista, valora un diésel moderno.",
+          "Si haces pocos kilómetros o usas el coche de forma ocasional, empieza por comparar versiones de gasolina.",
+          "Para un uso mixto, incluye algún microhíbrido (MHEV) en la comparativa.",
+          "Si haces sobre todo ciudad y trayectos cortos, compara también un híbrido convencional.",
+          "Un híbrido enchufable (PHEV) tiene sentido si puedes cargarlo con frecuencia.",
+        ],
+      },
+    ],
     keywords: [
       "diésel o gasolina 2026",
       "qué motor conviene",

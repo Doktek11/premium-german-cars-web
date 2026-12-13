@@ -1,3 +1,5 @@
+import { readCustomSearchCta } from "../src/lib/customSearch.mjs";
+
 const RECIPIENT_EMAIL = process.env.IMPORT_FORM_TO || "info@premiumgermancars.com";
 const CRM_WEBHOOK_URL =
   process.env.LEADS_WEBHOOK_URL ||
@@ -307,6 +309,7 @@ export default async function handler(req, res) {
     sourceTitle = "",
     entryPath = "",
     entryQuery = "",
+    leadCta = "",
     firstReferrer = "",
     firstSeenAt = "",
     lastPath = "",
@@ -369,6 +372,7 @@ export default async function handler(req, res) {
     sourceTitle,
     entryPath,
     entryQuery,
+    leadCta: readCustomSearchCta(leadCta),
     firstReferrer,
     firstSeenAt,
     lastPath,
@@ -419,6 +423,11 @@ export default async function handler(req, res) {
     fecha: submittedAt,
     leadType,
     source: leadType,
+    entryPath: attribution.entryPath,
+    leadCta: attribution.leadCta,
+    utmSource: attribution.utmSource,
+    utmMedium: attribution.utmMedium,
+    utmCampaign: attribution.utmCampaign,
     name,
     brand,
     model,

@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import type { FormEvent } from "react";
 import { BoeCarLookup, BOE_CAR_CATALOG_YEAR } from "../components/BoeCarLookup";
 import type { BoeCar } from "../components/BoeCarLookup";
+import { CustomSearchLink } from "../components/CustomSearchLink";
 import { Footer } from "../components/Footer";
 import { MunicipalityLookup } from "../components/MunicipalityLookup";
 import { Navbar } from "../components/Navbar";
@@ -56,8 +57,18 @@ function QuoteResult({ quote }: { quote: Quote }) {
       {quote.circulationQuarters !== null && quote.circulation !== null &&
         <p className="text-sm text-gray-300">La circulación incluye {quote.circulationQuarters} {quote.circulationQuarters === 1 ? "trimestre" : "trimestres"} del primer año.</p>}
       <p className="text-sm text-gray-300">El precio de compra, los impuestos de la compra, el transporte y la ITV se presupuestan por separado.</p>
-      <Link to={revisionPath} className={buttonClass}>Solicitar revisión profesional <ArrowRight size={16} aria-hidden="true" /></Link>
-      <p className="text-xs text-gray-400">Revisión de una unidad por 79 € IVA incluido. El envío de la solicitud no implica ningún cargo.</p>
+      <div className="grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
+        <div className="space-y-2">
+          <CustomSearchLink cta="asistente-resultado" />
+          <p className="text-xs text-gray-300">Dinos qué buscas y cuánto quieres gastar con el coche en España.</p>
+        </div>
+        <div className="space-y-2">
+          <Link to={revisionPath} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-center text-sm font-bold hover:bg-white hover:text-black">
+            Ya tengo un anuncio <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          <p className="text-xs text-gray-300">Revisión de una unidad por 79 € IVA incluido. Solicitarla no implica ningún cargo.</p>
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { fiscalAssistantEntry } from "../src/data/corePageSchemas.mjs";
+import { calculatorSeo, fiscalAssistantEntry } from "../src/data/corePageSchemas.mjs";
 
 const dist = new URL("../dist/", import.meta.url);
 const shell = await readFile(new URL("index.html", dist), "utf8");
@@ -27,7 +27,9 @@ const assistantHtml = shell
 await import("./prerender-static.mjs");
 
 const calculatorUrl = new URL("calculadora-impuesto-matriculacion/index.html", dist);
-const calculator = await readFile(calculatorUrl, "utf8");
+const calculator = (await readFile(calculatorUrl, "utf8"))
+  .replaceAll("Calculadora Impuesto Matriculación 2026 | Coche Importado Alemania", calculatorSeo.title)
+  .replaceAll("Estima el impuesto de matriculacion de un coche usado importado con Valor BOE, primera matriculacion, CO2, territorio y base imponible fiscal.", calculatorSeo.description);
 const calculatorSectionEnd = "</section>";
 if (!calculator.includes(calculatorSectionEnd)) {
   throw new Error("Missing calculator section in prerendered HTML");

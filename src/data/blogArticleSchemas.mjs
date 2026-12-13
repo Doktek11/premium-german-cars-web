@@ -130,12 +130,12 @@ export const BLOG_ARTICLES = [
   },
   {
     path: "/blog/cuanto-cuesta-importar-coche-alemania-2026",
-    title: "Coste real de importar coche de Alemania en 2026 | PGC",
+    title: "Cuánto cuesta importar un coche de Alemania a España | PGC",
     description:
-      "Transporte, impuestos, fiscalidad y ejemplos reales. Descubre el coste total antes de comprar y evita sorpresas.",
-    headline: "¿Cuánto cuesta realmente importar un coche de Alemania en 2026? (La verdad que nadie te cuenta)",
+      "Desglosa compra, transporte, ITV, impuestos y gestoría. Ejemplo de un BMW 320d en Teruel y cómo calcular el presupuesto de tu coche.",
+    headline: "¿Cuánto cuesta importar un coche de Alemania a España?",
     datePublished: "2026-03-19",
-    dateModified: "2026-03-19",
+    dateModified: "2026-12-12",
     image: defaultArticleImage,
   },
   {
@@ -206,12 +206,12 @@ export const BLOG_ARTICLES = [
   },
   {
     path: "/blog/mejores-modelos-importar-alemania-2026",
-    title: "Mejores coches para importar de Alemania en 2026 | Guía PGC",
+    title: "Qué coches merece la pena importar de Alemania | Guía PGC",
     description:
-      "Modelos con alta demanda en España, baja depreciación y buena reventa. Criterio real para elegir sin perder dinero.",
-    headline: "Mejores Coches para Importar de Alemania en 2026 (Guía para Acertar y No Perder Dinero)",
+      "Compara BMW Serie 1, Golf, Audi A3, Mercedes Clase A y BMW X1 por uso, equipamiento, historial y coste puesto en España.",
+    headline: "Qué coches merece la pena importar de Alemania",
     datePublished: "2026-03-23",
-    dateModified: "2026-03-23",
+    dateModified: "2026-12-12",
     image: defaultArticleImage,
   },
   {

@@ -159,6 +159,12 @@ const importacionUrl = `${SITE_URL}/importacion-coches-alemania`;
 const calculatorUrl = `${SITE_URL}/calculadora-impuesto-matriculacion`;
 const revisionUnidadUrl = `${SITE_URL}/revision-unidad-alemania`;
 
+export const calculatorSeo = {
+  title: "Calculadora de impuesto de matriculación para coches importados",
+  description: "Estima el impuesto de matriculación de un coche importado por valor BOE, antigüedad y CO₂. Consulta también el impuesto de circulación y la tasa DGT.",
+  dateModified: "2026-12-12",
+};
+
 export const fiscalAssistantEntry = {
   heading: "¿Cuánto cuesta matricular en España tu coche de Alemania?",
   inputs: "Elige la versión del coche e indica el mes y año de su primera matriculación, el municipio y la fecha prevista de alta.",
@@ -197,10 +203,9 @@ export const calculatorJsonLd = createGraph([
   createOrganizationSchema(),
   createWebPageSchema({
     url: calculatorUrl,
-    name: "Calculadora Impuesto Matriculación 2026 | Coche Importado Alemania",
-    description:
-      "Estima el impuesto de matriculacion de un coche usado importado con Valor BOE, primera matriculacion, CO2, territorio y base imponible fiscal.",
-    dateModified: "2026-07-27",
+    name: calculatorSeo.title,
+    description: calculatorSeo.description,
+    dateModified: calculatorSeo.dateModified,
     breadcrumbId: `${calculatorUrl}#breadcrumb`,
     mainEntityId: `${calculatorUrl}#calculator`,
     hasPartIds: [`${calculatorUrl}#faq`],
@@ -223,7 +228,7 @@ export const calculatorJsonLd = createGraph([
     operatingSystem: "Web",
     inLanguage: "es-ES",
     isAccessibleForFree: true,
-    dateModified: "2026-07-27",
+    dateModified: calculatorSeo.dateModified,
     featureList: [
       "Calculo por tramos de emisiones CO2",
       "Estimacion desde Valor BOE y coeficiente oficial de antiguedad",

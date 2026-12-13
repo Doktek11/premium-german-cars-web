@@ -1,13 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
+import { calculatorSeo, fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
 
 const source = readFileSync(new URL("../pages/CalculadoraImpuestos.tsx", import.meta.url), "utf8");
 
 test("la calculadora mantiene su URL canónica y los metadatos de búsqueda", () => {
   assert.equal((source.match(/<h1\b/g) ?? []).length, 1);
-  assert.match(source, /<SEO title="Calculadora Impuesto Matriculacion 2026/);
+  assert.match(source, /<SEO title=\{calculatorSeo\.title\} description=\{calculatorSeo\.description\}/);
+  assert.equal(calculatorSeo.title, "Calculadora de impuesto de matriculación para coches importados");
   assert.match(source, /canonical="https:\/\/www\.premiumgermancars\.com\/calculadora-impuesto-matriculacion"/);
   assert.match(source, /jsonLd=\{calculatorJsonLd\}/);
 });

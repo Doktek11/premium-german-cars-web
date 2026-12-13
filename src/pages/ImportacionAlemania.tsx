@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { Footer } from "../components/Footer";
+import { CustomSearchLink } from "../components/CustomSearchLink";
 import { Navbar } from "../components/Navbar";
 import { SEO } from "../components/SEO";
 import { WhatsAppButton } from "../components/WhatsAppButton";
@@ -21,9 +22,6 @@ import {
 
 const reviewUrl =
   "https://wa.me/34603743608?text=Hola,%20he%20visto%20un%20coche%20en%20Alemania%20y%20quiero%20saber%20si%20merece%20la%20pena%20antes%20de%20pagar%20una%20se%C3%B1al.";
-
-const searchUrl =
-  "https://wa.me/34603743608?text=Hola,%20quiero%20solicitar%20una%20b%C3%BAsqueda%20personalizada%20de%20coche%20en%20Alemania.";
 
 const leadCards = [
   {
@@ -37,7 +35,6 @@ const leadCards = [
     title: "Quieres que busquemos por ti",
     text: "Definimos el coche objetivo y buscamos unidades en Alemania que encajen por presupuesto, equipamiento, kilometraje, historial y coste final en España.",
     cta: "Solicitar búsqueda personalizada",
-    href: searchUrl,
     icon: Search,
   },
 ];
@@ -243,20 +240,17 @@ export const ImportacionAlemania: React.FC = () => {
                 Servicio de importación premium
               </span>
               <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold leading-tight mb-6 sm:mb-8">
-                Importar coche de Alemania a España con revisión, transporte,
-                ITV y matriculación
+                Importar coche de Alemania a España con gestión integral
               </h1>
               <p className="max-w-3xl text-lg sm:text-xl md:text-2xl text-gray-200 leading-relaxed mb-8">
-                Ayudamos a compradores de España a encontrar, revisar y matricular
-                coches premium procedentes de Alemania evitando errores de
-                documentación, CO₂, impuesto de matriculación y coste final.
+                Dinos qué coche quieres y tu presupuesto puesto en España. Buscamos
+                unidades en Alemania, verificamos la que elijas y coordinamos el
+                transporte, la ITV y la matriculación.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <WhatsAppCta href={reviewUrl}>
-                  Revisar una unidad antes de comprar <Search size={16} />
-                </WhatsAppCta>
-                <InternalCta to="/calculadora-impuesto-matriculacion">
-                  Calcular impuesto de matriculación <Calculator size={16} />
+                <CustomSearchLink cta="importacion-cabecera" />
+                <InternalCta to="/revision-unidad-alemania">
+                  Ya tengo un anuncio <ClipboardCheck size={16} aria-hidden="true" />
                 </InternalCta>
               </div>
             </div>
@@ -280,9 +274,13 @@ export const ImportacionAlemania: React.FC = () => {
                     {card.title}
                   </h2>
                   <p className="text-gray-300 leading-relaxed mb-6">{card.text}</p>
-                  <WhatsAppCta href={card.href} variant="secondary">
-                    {card.cta} <ArrowRight size={16} />
-                  </WhatsAppCta>
+                  {card.href ? (
+                    <WhatsAppCta href={card.href} variant="secondary">
+                      {card.cta} <ArrowRight size={16} />
+                    </WhatsAppCta>
+                  ) : (
+                    <CustomSearchLink cta="importacion-opciones">{card.cta}</CustomSearchLink>
+                  )}
                 </article>
               );
             })}
@@ -516,11 +514,9 @@ export const ImportacionAlemania: React.FC = () => {
             una decisión.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4 mb-6">
-            <WhatsAppCta href={reviewUrl}>
+            <CustomSearchLink cta="importacion-cierre" />
+            <WhatsAppCta href={reviewUrl} variant="secondary">
               Revisar una unidad que he encontrado <Search size={16} />
-            </WhatsAppCta>
-            <WhatsAppCta href={searchUrl} variant="secondary">
-              Solicitar búsqueda personalizada <ArrowRight size={16} />
             </WhatsAppCta>
           </div>
           <Link

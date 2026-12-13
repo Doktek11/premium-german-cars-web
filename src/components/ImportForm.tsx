@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Send, MessageCircle } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getLeadContext } from "../lib/leadAttribution";
 import { trackLeadEvent } from "../lib/analytics";
+import { readCustomSearchCta } from "../lib/customSearch.mjs";
 
 export const ImportForm: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -17,6 +18,14 @@ export const ImportForm: React.FC = () => {
   });
   const location = useLocation();
   const navigate = useNavigate();
+  const sectionRef = useRef<HTMLElement>(null);
+  const leadCta = readCustomSearchCta(new URLSearchParams(location.search).get("cta"));
+
+  useEffect(() => {
+    if (location.hash !== "#import") return;
+    const frame = window.requestAnimationFrame(() => sectionRef.current?.scrollIntoView());
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.hash, location.key]);
 
   const leadContext = useMemo(
     () =>
@@ -66,27 +75,6 @@ ${formData.details || "Sin detalles adicionales"}`;
     });
   };
 
-  const buildPayload = () => ({
-    ...formData,
-    leadType: "busqueda-personalizada",
-    sourcePath: leadContext.sourcePath,
-    sourceQuery: leadContext.sourceQuery,
-    sourceTitle: leadContext.sourceTitle,
-    entryPath: leadContext.entryPath,
-    entryQuery: leadContext.entryQuery,
-    firstReferrer: leadContext.firstReferrer,
-    firstSeenAt: leadContext.firstSeenAt,
-    lastPath: leadContext.lastPath,
-    lastQuery: leadContext.lastQuery,
-    lastSeenAt: leadContext.lastSeenAt,
-    utmSource: leadContext.utmSource,
-    utmMedium: leadContext.utmMedium,
-    utmCampaign: leadContext.utmCampaign,
-    utmTerm: leadContext.utmTerm,
-    utmContent: leadContext.utmContent,
-    sessionId: leadContext.sessionId,
-  });
-
   const goToThankYouPage = () => {
     navigate("/gracias", {
       state: {
@@ -132,7 +120,12 @@ ${formData.details || "Sin detalles adicionales"}`;
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(buildPayload()),
+        body: JSON.stringify({
+          ...formData,
+          ...getLeadContext(location.pathname, location.search, document.title),
+          leadType: "busqueda-personalizada",
+          leadCta,
+        }),
       });
       responseStatus = response.status;
 
@@ -144,6 +137,7 @@ ${formData.details || "Sin detalles adicionales"}`;
         leadType: "busqueda-personalizada",
         channel: "form",
         pagePath: location.pathname,
+        cta: leadCta || undefined,
         budgetTier: getBudgetTier(),
         hasDetails: Boolean(formData.details.trim()),
         context: leadContext,
@@ -204,7 +198,8 @@ ${formData.details || "Sin detalles adicionales"}`;
   return (
     <section
       id="import"
-      className="py-20 sm:py-24 md:py-32 bg-metallic-950 relative border-t border-white/5"
+      ref={sectionRef}
+      className="scroll-mt-24 py-20 sm:py-24 md:py-32 bg-metallic-950 relative border-t border-white/5"
     >
       <div className="container mx-auto px-4 sm:px-6 relative z-10">
         <div className="flex flex-col lg:flex-row gap-16">
@@ -213,17 +208,12 @@ ${formData.details || "Sin detalles adicionales"}`;
               Búsqueda a la carta
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white mb-6 leading-tight">
-              No encuentras lo que buscas?
+              ¿Qué coche quieres que te busquemos?
             </h2>
             <p className="text-gray-400 font-light text-lg leading-relaxed mb-8">
-              Dinos que coche buscas y nosotros rastreamos las unidades
-              oficiales disponibles en Alemania por ti.
+              Dinos el modelo, tu presupuesto total y qué equipamiento necesitas.
+              Te contactaremos para concretar la búsqueda de una unidad en Alemania.
             </p>
-            <div className="border-l border-gold-400 pl-6 py-2">
-              <p className="text-white font-serif italic text-xl">
-                "Tu coche ideal existe. Nosotros sabemos donde esta."
-              </p>
-            </div>
           </div>
 
           <div className="lg:w-2/3">

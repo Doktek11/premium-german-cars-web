@@ -48,10 +48,10 @@ const blogPosts = [
   },
   {
     id: 9,
-    title: "¿Cuánto cuesta realmente importar un coche de Alemania en 2026?",
+    title: "¿Cuánto cuesta importar un coche de Alemania a España?",
     excerpt:
-      "Descubre los costes reales, impuestos y el impacto del ITP del 16% en Cataluña. Evite errores administrativos y optimice su inversión.",
-    date: "19 Ene, 2026",
+      "Desglosa compra, transporte, ITV, impuestos y gestoría con un ejemplo de un BMW 320d en Teruel.",
+    date: "12 Dic, 2026",
     slug: "cuanto-cuesta-importar-coche-alemania-2026",
     category: "Guía Fiscal",
   },
@@ -95,10 +95,10 @@ const blogPosts = [
   },
   {
     id: 4,
-    title: "Los 5 modelos más inteligentes para importar de Alemania en 2026",
+    title: "Qué coches merece la pena importar de Alemania",
     excerpt:
-      "Calidad real, historial transparente y valor de reventa. Descubre por qué la trazabilidad certificada es la clave para una importación segura.",
-    date: "02 Ene, 2026",
+      "Cinco modelos para comparar por uso, equipamiento, historial y coste final puesto en España.",
+    date: "12 Dic, 2026",
     slug: "mejores-modelos-importar-alemania-2026",
     category: "Guías",
   },

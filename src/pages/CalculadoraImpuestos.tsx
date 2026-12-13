@@ -6,7 +6,7 @@ import { trackLeadEvent } from "../lib/analytics";
 import { getInitialEmissionsStandard, getInitialIntegerParam, getInitialRawParamValue, getInitialRateParam, getInitialSpecialCase, getInitialStringValue, getInitialVehicleCondition, normalizeCalculatorRegistrationDate, parseCalculatorBoeValue, parseCalculatorNumberInput } from "../lib/calculatorUrlPrefill";
 import { calculateRegistrationTax, DEFAULT_TERRITORY_ID, getTerritoryFromParam, VEHICLE_CONDITIONS } from "../lib/registrationTax.mjs";
 import type { EmissionsStandard, VehicleCondition } from "../lib/registrationTax.mjs";
-import { calculatorFaqs, calculatorJsonLd, fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
+import { calculatorFaqs, calculatorJsonLd, calculatorSeo, fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 import { SEO } from "../components/SEO";
@@ -318,12 +318,12 @@ export const CalculadoraImpuestos = () => {
 
   return (
     <div className="min-h-screen bg-black text-white">
-      <SEO title="Calculadora Impuesto Matriculacion 2026 | Coche Importado Alemania" description="Calcula el impuesto de matriculacion de un coche usado importado segun Valor BOE, primera matriculacion, CO2, territorio y base imponible fiscal." canonical="https://www.premiumgermancars.com/calculadora-impuesto-matriculacion" jsonLd={calculatorJsonLd} />
+      <SEO title={calculatorSeo.title} description={calculatorSeo.description} canonical="https://www.premiumgermancars.com/calculadora-impuesto-matriculacion" jsonLd={calculatorJsonLd} />
       <Navbar />
       <main className="pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 px-4 sm:px-6">
         <div className="container mx-auto max-w-5xl">
           <header className="mb-5 text-left">
-            <h1 className="mb-3 text-2xl font-serif font-bold uppercase leading-tight tracking-tighter sm:text-3xl md:text-4xl">Calculadora de impuesto de matriculacion para coches importados</h1>
+            <h1 className="mb-3 text-2xl font-serif font-bold uppercase leading-tight tracking-tighter sm:text-3xl md:text-4xl">{calculatorSeo.title}</h1>
             <p className="max-w-2xl text-sm leading-relaxed text-gray-400 sm:text-base">Calcula cuánto te costará matricular en España un coche usado de Alemania.</p>
           </header>
 

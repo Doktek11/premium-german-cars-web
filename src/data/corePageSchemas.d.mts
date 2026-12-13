@@ -7,6 +7,7 @@ export const revisionUnidadFaqs: FaqItem[];
 export const homeJsonLd: JsonLdNode;
 export const importacionJsonLd: JsonLdNode;
 export const calculatorJsonLd: JsonLdNode;
+export const calculatorSeo: { title: string; description: string; dateModified: string };
 export const revisionUnidadJsonLd: JsonLdNode;
 export const fiscalAssistantEntry: {
   heading: string;

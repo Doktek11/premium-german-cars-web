@@ -626,6 +626,9 @@ export const CalculadoraImpuestos = () => {
                   <Link to={revisionPath} onClick={trackRevisionClick} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold-400/60 px-5 py-3 text-center text-sm font-bold text-gold-300 hover:bg-gold-400 hover:text-black">
                     Ya tengo un anuncio <ArrowRight size={16} aria-hidden="true" />
                   </Link>
+                  <Link to="/revision-unidad-alemania?cta=calculadora-resultado#informe-de-muestra" className="inline-flex min-h-11 items-center justify-center text-sm text-gold-300 underline underline-offset-4 hover:text-white">
+                    Ver informe de muestra
+                  </Link>
                   <CustomSearchLink cta="calculadora-resultado" />
                   <button type="button" onClick={handleWhatsAppVerification} className="min-h-11 text-sm text-gray-300 underline underline-offset-4 hover:text-white">
                     {quote === null ? "Enviar el anuncio por WhatsApp" : "Consultar por WhatsApp"}

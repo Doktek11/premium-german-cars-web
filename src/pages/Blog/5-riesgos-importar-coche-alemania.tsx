@@ -90,18 +90,26 @@ const RiesgosImportarCocheAlemania = () => {
               <p className="text-gray-300">
                 Si ya tienes un anuncio, envíanos el enlace. Revisamos el vendedor, la documentación disponible y el coste estimado antes de que decidas si reservas.
               </p>
-              <Link
-                to={revisionPath}
-                onClick={() => trackLeadEvent("revision_unit_cta_click", {
-                  leadType: "revision-unidad-alemania",
-                  channel: "blog",
-                  pagePath: article.path,
-                  cta: "blog-riesgos",
-                })}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold-400 px-5 py-3 text-center text-sm font-bold text-black transition-colors hover:bg-white"
-              >
-                Revisar mi anuncio · 79 € IVA incluido <ArrowRight size={16} aria-hidden="true" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Link
+                  to={revisionPath}
+                  onClick={() => trackLeadEvent("revision_unit_cta_click", {
+                    leadType: "revision-unidad-alemania",
+                    channel: "blog",
+                    pagePath: article.path,
+                    cta: "blog-riesgos",
+                  })}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold-400 px-5 py-3 text-center text-sm font-bold text-black transition-colors hover:bg-white"
+                >
+                  Revisar mi anuncio · 79 € IVA incluido <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/revision-unidad-alemania?cta=blog-riesgos#informe-de-muestra"
+                  className="inline-flex min-h-11 items-center text-sm text-gold-300 underline underline-offset-4 hover:text-white"
+                >
+                  Ver informe de muestra
+                </Link>
+              </div>
               <p className="text-sm text-gray-400">Enviar la solicitud es gratis y no te compromete a contratar.</p>
             </section>
 

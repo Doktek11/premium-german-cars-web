@@ -11,6 +11,7 @@ const revisionLinks = [
   ["/blog/importar-porsche-macan-alemania", "../pages/Blog/CasoMacanAlemania.tsx", "caso-macan"],
   ["/asistente-fiscal", "../pages/AsistenteFiscal.tsx", "asistente-pgc"],
   ["/calculadora-impuesto-matriculacion", "../pages/CalculadoraImpuestos.tsx", "calculadora-resultado"],
+  ["/blog/cuanto-cuesta-importar-coche-alemania-2026", "../pages/Blog/CosteImportacionAlemania.tsx", "guia-costes"],
 ];
 
 function mockBrowser(t) {
@@ -34,20 +35,22 @@ for (const [entry, pageFile, cta] of revisionLinks) {
   test(`la revisión desde ${cta} conserva Google y registra el botón`, (t) => {
     mockBrowser(t);
     const source = readFileSync(new URL(pageFile, import.meta.url), "utf8");
-    const href = source.match(/"(\/revision-unidad-alemania\?[^"]+)"/)?.[1];
-    assert.ok(href, "Falta el enlace al formulario de revisión");
-    const { pathname, search, searchParams } = new URL(href, "https://www.premiumgermancars.com");
-    assert.equal(searchParams.has("utm_source"), false);
+    const links = [...source.matchAll(/"(\/revision-unidad-alemania\?[^"]+)"/g)];
+    assert.ok(links.length, "Falta el enlace a la revisión");
 
     persistLeadAttribution(entry, "", google);
-    persistLeadAttribution(pathname, search, google);
-    const context = getLeadContext(pathname, search, "Revisión");
 
-    assert.equal(readRevisionCtaFromSearch(search), cta);
-    assert.equal(context.entryPath, entry);
-    assert.equal(context.entryQuery, "");
-    assert.equal(context.utmSource, "google");
-    assert.equal(context.utmMedium, "organic");
+    for (const [, href] of links) {
+      const { pathname, search, searchParams } = new URL(href, "https://www.premiumgermancars.com");
+      assert.equal(searchParams.has("utm_source"), false);
+      persistLeadAttribution(pathname, search, google);
+      const context = getLeadContext(pathname, search, "Revisión");
+      assert.equal(readRevisionCtaFromSearch(search), cta);
+      assert.equal(context.entryPath, entry);
+      assert.equal(context.entryQuery, "");
+      assert.equal(context.utmSource, "google");
+      assert.equal(context.utmMedium, "organic");
+    }
   });
 }
 

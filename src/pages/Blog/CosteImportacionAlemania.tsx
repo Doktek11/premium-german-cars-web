@@ -48,6 +48,12 @@ export const CosteImportacionAlemania = () => (
             </Link>
             <CustomSearchLink cta="guia-costes" />
           </div>
+          <p className="text-sm text-gray-300">
+            ¿Ya tienes un anuncio? Descubre qué incluye la revisión de 79 € en el{" "}
+            <Link to="/revision-unidad-alemania?cta=guia-costes#informe-de-muestra" className="font-semibold text-gold-300 underline underline-offset-4 hover:text-white">
+              informe de muestra
+            </Link>.
+          </p>
         </header>
 
         <section className="space-y-4">

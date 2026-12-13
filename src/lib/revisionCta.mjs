@@ -1,5 +1,5 @@
 const legacyRevisionCtas = ["blog-riesgos", "caso-macan", "asistente-pgc"];
-const revisionCtas = [...legacyRevisionCtas, "calculadora-resultado"];
+const revisionCtas = [...legacyRevisionCtas, "calculadora-resultado", "guia-costes"];
 
 export function readRevisionCta(value) {
   return revisionCtas.includes(value) ? value : "";

@@ -24,7 +24,7 @@ const euro = (value: number | null) => value === null ? "Pendiente" : currency.f
 const moneyRange = (range: Quote["summary"]) => range === null ? "Pendiente"
   : range.minimum === range.maximum ? euro(range.minimum) : `${euro(range.minimum)} – ${euro(range.maximum)}`;
 const boeIndex = `/boe-cars/${BOE_CAR_CATALOG_YEAR}/index.json`;
-const revisionPath = "/revision-unidad-alemania?utm_source=asistente-pgc&utm_medium=web";
+const revisionPath = "/revision-unidad-alemania?cta=asistente-pgc";
 
 function QuoteResult({ quote }: { quote: Quote }) {
   const rows = [

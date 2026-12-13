@@ -18,7 +18,7 @@ import { trackLeadEvent } from "../../lib/analytics";
 
 const article = getBlogArticleMetadata("/blog/5-riesgos-importar-coche-alemania");
 const articleJsonLd = getBlogArticleJsonLd(article.path);
-const revisionPath = "/revision-unidad-alemania?utm_source=blog-riesgos&utm_medium=web#solicitud-revision";
+const revisionPath = "/revision-unidad-alemania?cta=blog-riesgos#solicitud-revision";
 const updatedDate = new Intl.DateTimeFormat("es-ES", {
   dateStyle: "long",
   timeZone: "UTC",

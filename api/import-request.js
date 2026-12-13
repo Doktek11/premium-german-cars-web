@@ -1,4 +1,5 @@
 import { readCustomSearchCta } from "../src/lib/customSearch.mjs";
+import { readRevisionCta } from "../src/lib/revisionCta.mjs";
 
 const RECIPIENT_EMAIL = process.env.IMPORT_FORM_TO || "info@premiumgermancars.com";
 const CRM_WEBHOOK_URL =
@@ -372,7 +373,7 @@ export default async function handler(req, res) {
     sourceTitle,
     entryPath,
     entryQuery,
-    leadCta: readCustomSearchCta(leadCta),
+    leadCta: isRevisionUnitLead ? readRevisionCta(leadCta) : readCustomSearchCta(leadCta),
     firstReferrer,
     firstSeenAt,
     lastPath,

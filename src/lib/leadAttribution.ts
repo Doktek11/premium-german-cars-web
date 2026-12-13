@@ -1,3 +1,5 @@
+import { readLegacyRevisionCta } from "./revisionCta.mjs";
+
 const STORAGE_KEY = "pgc_lead_attribution";
 const GOOGLE_SEARCH_HOST = /^google\.(?:com|[a-z]{2}|(?:co|com)\.[a-z]{2})$/;
 
@@ -76,8 +78,18 @@ function writeStoredLeadAttribution(value: StoredLeadAttribution) {
   }
 }
 
-function getSearchParamValue(params: URLSearchParams, key: string) {
-  return params.get(key) ?? "";
+function readEntryCampaign(params: URLSearchParams) {
+  if (readLegacyRevisionCta(params)) {
+    return { utmSource: "", utmMedium: "", utmCampaign: "", utmTerm: "", utmContent: "" };
+  }
+
+  return {
+    utmSource: params.get("utm_source")?.trim() ?? "",
+    utmMedium: params.get("utm_medium")?.trim() ?? "",
+    utmCampaign: params.get("utm_campaign") ?? "",
+    utmTerm: params.get("utm_term") ?? "",
+    utmContent: params.get("utm_content") ?? "",
+  };
 }
 
 function inferLeadOrigin(referrer: string, siteHostname: string, entryParams: URLSearchParams) {
@@ -116,23 +128,19 @@ export function persistLeadAttribution(
   referrer: string
 ) {
   const currentValue = readStoredLeadAttribution();
-  const params = new URLSearchParams(search);
+  const entryQuery = currentValue.entryPath ? currentValue.entryQuery : search;
   const now = new Date().toISOString();
 
   const nextValue: StoredLeadAttribution = {
     sessionId: currentValue.sessionId || createSessionId(),
     entryPath: currentValue.entryPath || pathname,
-    entryQuery: currentValue.entryQuery || search,
+    entryQuery,
     firstReferrer: currentValue.entryPath ? currentValue.firstReferrer : referrer,
     firstSeenAt: currentValue.firstSeenAt || now,
     lastPath: pathname,
     lastQuery: search,
     lastSeenAt: now,
-    utmSource: currentValue.utmSource || getSearchParamValue(params, "utm_source"),
-    utmMedium: currentValue.utmMedium || getSearchParamValue(params, "utm_medium"),
-    utmCampaign: currentValue.utmCampaign || getSearchParamValue(params, "utm_campaign"),
-    utmTerm: currentValue.utmTerm || getSearchParamValue(params, "utm_term"),
-    utmContent: currentValue.utmContent || getSearchParamValue(params, "utm_content"),
+    ...readEntryCampaign(new URLSearchParams(entryQuery)),
   };
 
   writeStoredLeadAttribution(nextValue);
@@ -158,8 +166,8 @@ export function getLeadContext(
   const entryQuery = storedValue.entryPath ? storedValue.entryQuery : search;
   const firstReferrer = storedValue.entryPath ? storedValue.firstReferrer : document.referrer;
   const entryParams = new URLSearchParams(entryQuery);
-  const utmSource = storedValue.utmSource.trim() || getSearchParamValue(entryParams, "utm_source").trim();
-  const utmMedium = storedValue.utmMedium.trim() || getSearchParamValue(entryParams, "utm_medium").trim();
+  const campaign = readEntryCampaign(entryParams);
+  const { utmSource, utmMedium } = campaign;
   const origin = inferLeadOrigin(firstReferrer, window.location.hostname, entryParams);
 
   return {
@@ -167,10 +175,8 @@ export function getLeadContext(
     entryPath: storedValue.entryPath || pathname,
     entryQuery,
     firstReferrer,
+    ...campaign,
     utmSource: utmSource || (utmMedium && origin.source === "direct" ? "" : origin.source),
     utmMedium: utmMedium || (utmSource ? "" : origin.medium),
-    utmCampaign: storedValue.utmCampaign || getSearchParamValue(entryParams, "utm_campaign"),
-    utmTerm: storedValue.utmTerm || getSearchParamValue(entryParams, "utm_term"),
-    utmContent: storedValue.utmContent || getSearchParamValue(entryParams, "utm_content"),
   };
 }

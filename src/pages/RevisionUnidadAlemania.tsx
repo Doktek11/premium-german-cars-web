@@ -21,6 +21,7 @@ import { SEO } from "../components/SEO";
 import { WhatsAppButton } from "../components/WhatsAppButton";
 import { trackLeadEvent } from "../lib/analytics";
 import { getLeadContext } from "../lib/leadAttribution";
+import { readRevisionCtaFromSearch } from "../lib/revisionCta.mjs";
 import {
   revisionUnidadFaqs,
   revisionUnidadJsonLd,
@@ -262,6 +263,7 @@ const RevisionRequestForm = () => {
   const [hasStarted, setHasStarted] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const leadCta = readRevisionCtaFromSearch(location.search);
 
   const leadContext = useMemo(
     () =>
@@ -283,6 +285,7 @@ const RevisionRequestForm = () => {
       leadType: "revision-unidad-alemania",
       channel: "form",
       pagePath: location.pathname,
+      cta: leadCta || undefined,
       context: leadContext,
     });
   };
@@ -336,6 +339,7 @@ const RevisionRequestForm = () => {
 
   const buildPayload = () => ({
     leadType: "revision-unidad-alemania",
+    leadCta,
     name: formData.name.trim(),
     email: formData.email.trim(),
     phone: formData.phone.trim(),
@@ -376,6 +380,7 @@ const RevisionRequestForm = () => {
         channel: "form",
         pagePath: location.pathname,
         reason: "missing_required_fields",
+        cta: leadCta || undefined,
         context: leadContext,
       });
       return;
@@ -405,12 +410,14 @@ const RevisionRequestForm = () => {
         channel: "form",
         pagePath: location.pathname,
         hasDetails: Boolean(formData.details.trim()),
+        cta: leadCta || undefined,
         context: leadContext,
       });
       trackLeadEvent("revision_unit_request_success", {
         leadType: "revision-unidad-alemania",
         channel: "form",
         pagePath: location.pathname,
+        cta: leadCta || undefined,
         context: leadContext,
       });
       navigate("/gracias", {
@@ -429,6 +436,7 @@ const RevisionRequestForm = () => {
         pagePath: location.pathname,
         errorType: responseStatus ? "http_error" : "network_error",
         responseStatus: responseStatus || undefined,
+        cta: leadCta || undefined,
         context: leadContext,
       });
       setSubmitError(
@@ -663,6 +671,7 @@ export const RevisionUnidadAlemania: React.FC = () => {
       leadType: "revision-unidad-alemania",
       channel: "landing",
       pagePath: location.pathname,
+      cta: readRevisionCtaFromSearch(leadContext.sourceQuery) || undefined,
       context: leadContext,
     });
   }, [leadContext, location.pathname]);

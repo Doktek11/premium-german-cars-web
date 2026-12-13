@@ -75,7 +75,7 @@ export default function CasoMacanAlemania() {
               Si ya has encontrado una unidad, podemos revisar el anuncio, el
               vendedor y el coste estimado de traerla antes de que reserves.
             </p>
-            <Link to="/revision-unidad-alemania?utm_source=caso-macan&utm_medium=web" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gold-400 px-5 py-3 text-center text-sm font-bold text-black transition-colors hover:bg-white">
+            <Link to="/revision-unidad-alemania?cta=caso-macan" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gold-400 px-5 py-3 text-center text-sm font-bold text-black transition-colors hover:bg-white">
               Revisar un anuncio · 79 € IVA incluido
             </Link>
           </section>

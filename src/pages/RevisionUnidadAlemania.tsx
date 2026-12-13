@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
-  ClipboardCheck,
   Euro,
   FileSearch,
   HelpCircle,
@@ -17,6 +16,7 @@ import {
 
 import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
+import { RevisionSampleReport, revisionSampleId } from "../components/RevisionSampleReport";
 import { SEO } from "../components/SEO";
 import { WhatsAppButton } from "../components/WhatsAppButton";
 import { trackLeadEvent } from "../lib/analytics";
@@ -677,12 +677,13 @@ export const RevisionUnidadAlemania: React.FC = () => {
   }, [leadContext, location.pathname]);
 
   useEffect(() => {
-    if (location.hash !== `#${revisionFormId}`) {
+    const sectionId = location.hash.slice(1);
+    if (sectionId !== revisionFormId && sectionId !== revisionSampleId) {
       return;
     }
 
     const frame = window.requestAnimationFrame(() => {
-      document.getElementById(revisionFormId)?.scrollIntoView();
+      document.getElementById(sectionId)?.scrollIntoView();
     });
 
     return () => window.cancelAnimationFrame(frame);
@@ -759,7 +760,16 @@ export const RevisionUnidadAlemania: React.FC = () => {
                 </p>
               </div>
               <div className="flex flex-col items-start gap-4">
-                <AnchorCta onClick={() => trackCtaClick("hero_primary")} />
+                <div className="flex flex-wrap gap-3">
+                  <AnchorCta onClick={() => trackCtaClick("hero_primary")} />
+                  <a
+                    href={`${location.pathname}${location.search}#${revisionSampleId}`}
+                    onClick={() => trackCtaClick("hero_sample_report")}
+                    className="inline-flex min-h-12 items-center justify-center rounded-full border border-gold-400/50 px-6 py-3 text-center text-sm font-bold text-gold-200 transition-colors hover:bg-white/10"
+                  >
+                    Ver informe de muestra
+                  </a>
+                </div>
                 <p className="text-sm text-gray-400">
                   Enviar la solicitud no implica ningún cargo. Comprobaremos el anuncio antes de confirmar el encargo.
                 </p>
@@ -772,6 +782,10 @@ export const RevisionUnidadAlemania: React.FC = () => {
             </div>
           </div>
         </section>
+
+        <RevisionSampleReport
+          action={<AnchorCta onClick={() => trackCtaClick("sample_report_request")}>Enviar mi anuncio</AnchorCta>}
+        />
 
         <section className="container mx-auto px-4 sm:px-6 max-w-6xl py-16 sm:py-20 md:py-24">
           <SectionHeader title="Una buena oferta puede dejar de serlo al sumar todos los gastos">
@@ -835,42 +849,6 @@ export const RevisionUnidadAlemania: React.FC = () => {
               vehículos para nuestros clientes de importación desde Alemania.
             </p>
           </SectionHeader>
-        </section>
-
-        <section className="bg-metallic-950 py-16 sm:py-20 md:py-24">
-          <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
-            <SectionHeader title="Ejemplo de una conclusión" />
-            <article className="border border-gold-400/25 bg-gold-400/5 p-6 sm:p-8 md:p-10">
-              <span className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-gold-400">
-                <ClipboardCheck size={16} /> Ejemplo ilustrativo
-              </span>
-              <h3 className="mb-5 text-2xl font-serif font-bold text-white">
-                Resultado: unidad interesante, pendiente de confirmar tres
-                puntos.
-              </h3>
-              <div className="space-y-4 text-gray-300 leading-relaxed">
-                <p>
-                  El coste probable matriculado en España se sitúa entre 44.800
-                  y 45.600 €, sujeto a la cotización definitiva del transporte.
-                  Frente a unidades equivalentes en España, existe un ahorro
-                  estimado de entre 2.800 y 3.600 €.
-                </p>
-                <p>
-                  Antes de reservar recomendamos confirmar por escrito la
-                  validez de la garantía en España, la entrega del COC original y
-                  la ausencia de accidentes estructurales.
-                </p>
-                <p className="font-semibold text-white">
-                  Recomendación: avanzar únicamente si el vendedor confirma
-                  estos puntos.
-                </p>
-              </div>
-            </article>
-            <p className="mt-5 text-sm text-gray-500">
-              Ejemplo ilustrativo. Cada informe se prepara con los datos de la
-              unidad analizada.
-            </p>
-          </div>
         </section>
 
         <section className="container mx-auto px-4 sm:px-6 max-w-6xl py-16 sm:py-20 md:py-24">

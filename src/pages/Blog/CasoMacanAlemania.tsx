@@ -18,13 +18,13 @@ export default function CasoMacanAlemania() {
       <main className="bg-black pb-16 pt-28 text-white sm:pt-36">
         <article className="container mx-auto max-w-4xl space-y-12 px-4 sm:px-6">
           <header className="space-y-5">
-            <p className="text-sm font-bold text-gold-300">Búsqueda en curso · diciembre de 2026</p>
+            <p className="text-sm font-bold text-gold-300">Caso de búsqueda · diciembre de 2026</p>
             <h1 className="font-serif text-4xl font-bold leading-tight sm:text-5xl">{article.headline}</h1>
             <p className="text-lg leading-relaxed text-gray-300">
-              El encargo es buscar un Porsche Macan de 2018 o 2019 en Alemania,
-              con menos de 90.000 km y techo panorámico. La consulta indica
-              40.000 € de presupuesto. Falta confirmar si ese importe debe
-              cubrir el coche puesto en España.
+              La solicitud era para un Porsche Macan de 2018 o 2019 en Alemania,
+              con menos de 90.000 km y techo panorámico. El presupuesto indicado
+              era de 40.000 €, pendiente de confirmar si incluía el coste de
+              poner el coche en España.
             </p>
             <CustomSearchLink cta="caso-macan" />
           </header>
@@ -44,6 +44,10 @@ export default function CasoMacanAlemania() {
               La cámara, la suspensión y el equipo de sonido sirven para
               comparar candidatos una vez cumplidos los requisitos principales.
             </p>
+            <p className="leading-relaxed text-gray-300">
+              La búsqueda terminó en la primera criba, cuando el interesado nos
+              comunicó que ya había comprado un coche.
+            </p>
           </section>
 
           <section aria-labelledby="presupuesto-macan" className="space-y-4 rounded-2xl border border-white/15 bg-white/5 p-5 sm:p-8">
@@ -54,10 +58,10 @@ export default function CasoMacanAlemania() {
               <li>Sumar transporte, ITV, impuesto de matriculación, circulación, tasa DGT, placas y honorarios y comparar el total entre candidatos.</li>
             </ol>
             <p className="leading-relaxed text-gray-300">
-              En esta búsqueda sigue pendiente el municipio de matriculación.
-              Con la versión, el CO₂ y el destino confirmados podremos
-              cerrar un presupuesto por unidad y valorar si el Macan S
-              encaja dentro del mismo límite que el 2.0.
+              Para comparar dos unidades, además del precio necesitamos confirmar
+              la versión, el CO₂ y el municipio donde se va a matricular.
+              Con esos datos podemos valorar si un Macan S encaja en el mismo
+              presupuesto que un 2.0.
             </p>
             <p className="flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-gold-300">
               <Link to="/asistente-fiscal" className="underline underline-offset-4">Estimar impuestos y tasa DGT</Link>
@@ -65,14 +69,15 @@ export default function CasoMacanAlemania() {
             </p>
           </section>
 
-          <section aria-labelledby="busqueda-a-la-carta" className="space-y-4">
-            <h2 id="busqueda-a-la-carta" className="font-serif text-3xl font-bold">Pide tu propia búsqueda a la carta</h2>
+          <section aria-labelledby="revisar-anuncio" className="space-y-4">
+            <h2 id="revisar-anuncio" className="font-serif text-3xl font-bold">¿Ya tienes un anuncio?</h2>
             <p className="max-w-2xl leading-relaxed text-gray-300">
-              Dinos el modelo, los extras imprescindibles y tu presupuesto
-              con el coche en España. Con esos datos podemos definir qué
-              unidades tiene sentido buscar y comparar.
+              Si ya has encontrado una unidad, podemos revisar el anuncio, el
+              vendedor y el coste estimado de traerla antes de que reserves.
             </p>
-            <CustomSearchLink cta="caso-macan" />
+            <Link to="/revision-unidad-alemania?utm_source=caso-macan&utm_medium=web" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gold-400 px-5 py-3 text-center text-sm font-bold text-black transition-colors hover:bg-white">
+              Revisar un anuncio · 79 € IVA incluido
+            </Link>
           </section>
         </article>
       </main>

@@ -5,8 +5,19 @@ import { WhatsAppButton } from "../../components/WhatsAppButton";
 import { SEO } from "../../components/SEO";
 import { Calendar, ArrowRight } from "lucide-react";
 import { blogIndexJsonLd } from "../../data/structuralPageSchemas.mjs";
+import { getBlogArticleMetadata } from "../../data/blogArticleSchemas.mjs";
+
+const macanCase = getBlogArticleMetadata("/blog/importar-porsche-macan-alemania");
 
 const blogPosts = [
+  {
+    id: 14,
+    title: macanCase.headline,
+    excerpt: macanCase.description,
+    date: "13 Dic, 2026",
+    slug: "importar-porsche-macan-alemania",
+    category: "Búsqueda a la carta",
+  },
   // ✅ NUEVO ARTÍCULO AÑADIDO (coincide con la ruta SEO-friendly en App.tsx)
   {
     id: 13,

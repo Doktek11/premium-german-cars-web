@@ -1,6 +1,6 @@
 export const customSearchCtas = Object.freeze([
   "asistente-resultado", "importacion-cabecera", "importacion-opciones",
-  "importacion-cierre", "guia-costes", "guia-modelos",
+  "importacion-cierre", "guia-costes", "guia-modelos", "caso-macan",
 ]);
 
 export function readCustomSearchCta(value) {

@@ -205,6 +205,16 @@ export const BLOG_ARTICLES = [
     image: defaultArticleImage,
   },
   {
+    path: "/blog/importar-porsche-macan-alemania",
+    title: "Importar un Porsche Macan de Alemania | Búsqueda PGC",
+    description:
+      "Cómo buscamos un Porsche Macan 2018–2019 con techo panorámico en Alemania. Primera selección, historial y coste puesto en España.",
+    headline: "Cómo buscamos un Porsche Macan en Alemania a la carta",
+    datePublished: "2026-12-13",
+    dateModified: "2026-12-13",
+    image: defaultArticleImage,
+  },
+  {
     path: "/blog/mejores-modelos-importar-alemania-2026",
     title: "Qué coches merece la pena importar de Alemania | Guía PGC",
     description:

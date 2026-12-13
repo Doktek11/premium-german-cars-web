@@ -27,6 +27,7 @@ const FAQPage = lazyNamed(() => import("./pages/FAQPage"), "FAQPage");
 
 const BlogIndex = lazy(() => import("./pages/Blog/index"));
 const ArticuloModelos2026 = lazy(() => import("./pages/Blog/ArticuloModelos2026"));
+const CasoMacanAlemania = lazy(() => import("./pages/Blog/CasoMacanAlemania"));
 const MotoresBmwMercedes2027 = lazy(() => import("./pages/Blog/motores-bmw-en-mercedes-2027"));
 const BmwReestreno2026 = lazy(() => import("./pages/Blog/bmw-reestreno-alemania-2026"));
 const CochesReusTarragona = lazy(() => import("./pages/Blog/coche-segunda-mano-reus-tarragona"));
@@ -69,6 +70,7 @@ export default function App() {
           <Route path="/preguntas-frecuentes" element={<FAQPage />} />
           <Route path="/gracias" element={<ThankYouPage />} />
           <Route path="/blog" element={<BlogIndex />} />
+          <Route path="/blog/importar-porsche-macan-alemania" element={<CasoMacanAlemania />} />
           <Route
             path="/blog/certificado-conformidad-coc-itv-matriculacion"
             element={<CertificadoConformidadCOC />}

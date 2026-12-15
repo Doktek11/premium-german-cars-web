@@ -338,7 +338,7 @@ export const CalculadoraImpuestos = () => {
           <header className="mb-5 text-left">
             <h1 className="mb-3 text-2xl font-serif font-bold uppercase leading-tight tracking-tighter sm:text-3xl md:text-4xl">{calculatorSeo.heading}</h1>
             <p className="max-w-2xl text-sm leading-relaxed text-gray-400 sm:text-base">Calcula cuánto te costará matricular en España un coche usado de Alemania.</p>
-            <a href={`#${registrationExample.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-gold-300 underline underline-offset-4 hover:text-white">Ver ejemplo de costes</a>
+            <a href={`${location.pathname}${location.search}#${registrationExample.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-gold-300 underline underline-offset-4 hover:text-white">Ver ejemplo de costes</a>
           </header>
 
           <section data-assistant-pgc-block="primary" className="mb-8 flex max-w-full flex-col items-start justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left sm:flex-row sm:items-center sm:p-5">

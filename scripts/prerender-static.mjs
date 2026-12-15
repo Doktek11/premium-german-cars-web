@@ -11,6 +11,7 @@ import {
 } from "../src/data/blogArticleSchemas.mjs";
 import {
   calculatorJsonLd,
+  calculatorSeo,
   homeJsonLd,
   importacionJsonLd,
   revisionUnidadJsonLd,
@@ -126,10 +127,9 @@ const routes = [
   },
   {
     path: "/calculadora-impuesto-matriculacion",
-    title: "Calculadora Impuesto Matriculación 2026 | Coche Importado Alemania",
-    description:
-      "Estima el impuesto de matriculación de un coche usado importado con valor BOE, primera matriculación, CO₂, territorio y base imponible fiscal.",
-    h1: "Calculadora de impuesto de matriculación para coches importados",
+    title: calculatorSeo.title,
+    description: calculatorSeo.description,
+    h1: calculatorSeo.heading,
     eyebrow: "Herramienta gratuita",
     image: `${siteUrl}/calculadora-impuesto-matriculacion-2026.webp`,
     jsonLd: calculatorJsonLd,

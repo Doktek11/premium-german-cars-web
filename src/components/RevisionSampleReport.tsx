@@ -1,4 +1,5 @@
 import { REVISION_PRICE_LABEL } from "../data/servicePricing.mjs";
+import { registrationExample } from "../data/registrationExample.mjs";
 import type { ReactNode } from "react";
 
 export const revisionSampleId = "informe-de-muestra";
@@ -7,9 +8,7 @@ const costs = [
   { label: "Precio final anunciado en Alemania", low: 16000, high: 16000 },
   { label: "Transporte a Teruel", low: 1350, high: 1500 },
   { label: "ITV de importación y placas", low: 200, high: 260 },
-  { label: "Impuesto de matriculación", low: 211.27, high: 211.27 },
-  { label: "Impuesto de circulación del primer año", low: 31.81, high: 31.81 },
-  { label: "Tasa DGT", low: 99.77, high: 99.77 },
+  ...registrationExample.charges.map(({ label, amount }) => ({ label, low: amount, high: amount })),
   { label: "Gestoría", low: 150, high: 250 },
 ];
 

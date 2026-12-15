@@ -7,6 +7,7 @@ import { getInitialEmissionsStandard, getInitialIntegerParam, getInitialRawParam
 import { calculateRegistrationTax, DEFAULT_TERRITORY_ID, getTerritoryFromParam, VEHICLE_CONDITIONS } from "../lib/registrationTax.mjs";
 import type { EmissionsStandard, VehicleCondition } from "../lib/registrationTax.mjs";
 import { calculatorFaqs, calculatorJsonLd, calculatorSeo, fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
+import { calculatorRevisionReportPath, registrationExample, registrationExampleTotal } from "../data/registrationExample.mjs";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 import { SEO } from "../components/SEO";
@@ -335,8 +336,9 @@ export const CalculadoraImpuestos = () => {
       <main className="pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 px-4 sm:px-6">
         <div className="container mx-auto max-w-5xl">
           <header className="mb-5 text-left">
-            <h1 className="mb-3 text-2xl font-serif font-bold uppercase leading-tight tracking-tighter sm:text-3xl md:text-4xl">{calculatorSeo.title}</h1>
+            <h1 className="mb-3 text-2xl font-serif font-bold uppercase leading-tight tracking-tighter sm:text-3xl md:text-4xl">{calculatorSeo.heading}</h1>
             <p className="max-w-2xl text-sm leading-relaxed text-gray-400 sm:text-base">Calcula cuánto te costará matricular en España un coche usado de Alemania.</p>
+            <a href={`#${registrationExample.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-gold-300 underline underline-offset-4 hover:text-white">Ver ejemplo de costes</a>
           </header>
 
           <section data-assistant-pgc-block="primary" className="mb-8 flex max-w-full flex-col items-start justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left sm:flex-row sm:items-center sm:p-5">
@@ -626,7 +628,7 @@ export const CalculadoraImpuestos = () => {
                   <Link to={revisionPath} onClick={trackRevisionClick} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold-400/60 px-5 py-3 text-center text-sm font-bold text-gold-300 hover:bg-gold-400 hover:text-black">
                     Ya tengo un anuncio <ArrowRight size={16} aria-hidden="true" />
                   </Link>
-                  <Link to="/revision-unidad-alemania?cta=calculadora-resultado#informe-de-muestra" className="inline-flex min-h-11 items-center justify-center text-sm text-gold-300 underline underline-offset-4 hover:text-white">
+                  <Link to={calculatorRevisionReportPath} onClick={trackRevisionClick} className="inline-flex min-h-11 items-center justify-center text-sm text-gold-300 underline underline-offset-4 hover:text-white">
                     Ver informe de muestra
                   </Link>
                   <CustomSearchLink cta="calculadora-resultado" />
@@ -640,6 +642,30 @@ export const CalculadoraImpuestos = () => {
                     externalWarnings={urlParameterWarnings} externalWarningCodes={urlParameterWarningCodes} />
                 )}
               </div>
+            </div>
+          </section>
+
+          <section id={registrationExample.id} aria-labelledby="titulo-ejemplo-matriculacion" className="mb-8 max-w-3xl scroll-mt-24 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left sm:p-6">
+            <h2 id="titulo-ejemplo-matriculacion" className="font-serif text-xl font-bold text-white sm:text-2xl">{registrationExample.heading}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-gray-300">{registrationExample.description}</p>
+            <dl className="mt-4 divide-y divide-white/10 text-sm">
+              {registrationExample.charges.map(({ label, amount }) => (
+                <div key={label} className="flex justify-between gap-4 py-2.5 text-gray-300">
+                  <dt>{label}</dt>
+                  <dd className="shrink-0 tabular-nums text-white">{euroExact(amount)}</dd>
+                </div>
+              ))}
+              <div className="flex justify-between gap-4 py-2.5 font-bold text-gold-200">
+                <dt>Total de impuestos y tasa DGT</dt>
+                <dd className="shrink-0 tabular-nums">{euroExact(registrationExampleTotal)}</dd>
+              </div>
+            </dl>
+            <p className="mt-1 text-sm leading-relaxed text-gray-400">La circulación cubre el último trimestre. La ITV, las placas y la gestoría se presupuestan aparte.</p>
+            <div className="mt-4 border-t border-white/10 pt-3 text-sm text-gray-300">
+              <p>¿Ya tienes un anuncio? El informe de muestra incluye el coste puesto en España y qué comprobar antes de reservar.</p>
+              <Link to={calculatorRevisionReportPath} onClick={trackRevisionClick} className="inline-flex min-h-11 items-center gap-2 font-semibold text-gold-300 underline underline-offset-4 hover:text-white">
+                Ver informe de muestra <ArrowRight size={14} aria-hidden="true" />
+              </Link>
             </div>
           </section>
 

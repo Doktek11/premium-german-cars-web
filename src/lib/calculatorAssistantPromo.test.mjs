@@ -2,13 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { calculatorSeo, fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
+import { registrationExample, registrationExampleTotal } from "../data/registrationExample.mjs";
 
 const source = readFileSync(new URL("../pages/CalculadoraImpuestos.tsx", import.meta.url), "utf8");
 
 test("la calculadora mantiene su URL canónica y los metadatos de búsqueda", () => {
   assert.equal((source.match(/<h1\b/g) ?? []).length, 1);
   assert.match(source, /<SEO title=\{calculatorSeo\.title\} description=\{calculatorSeo\.description\}/);
-  assert.equal(calculatorSeo.title, "Calculadora de impuesto de matriculación para coches importados");
+  assert.equal(calculatorSeo.title, "Calculadora del impuesto de matriculación | Coche importado");
+  assert.match(calculatorSeo.description, /tasa DGT.*impuesto de circulación/);
   assert.match(source, /canonical="https:\/\/www\.premiumgermancars\.com\/calculadora-impuesto-matriculacion"/);
   assert.match(source, /jsonLd=\{calculatorJsonLd\}/);
 });
@@ -90,6 +92,13 @@ test("el asistente web separa la gestoría y muestra solo las partidas disponibl
   assert.deepEqual(complete.summary, { minimum: 406.48, maximum: 431.33 });
   assert.deepEqual(complete.budget, { minimum: 556.48, maximum: 581.33 });
   assert.equal(calculateFiscalAssistantQuote({ ...input, managementFee: null }).budget, null);
+
+  const example = calculateFiscalAssistantQuote({
+    ...input, firstRegistration: "2016-06-15", today: "2026-12-13", plannedRegistration: "2026-12-13", managementFee: null,
+  });
+  assert.deepEqual(example.registration, { minimum: 211.27, maximum: 211.27 });
+  assert.deepEqual(registrationExample.charges.map(({ amount }) => amount), [example.registration.minimum, example.circulation, example.dgt]);
+  assert.deepEqual(example.summary, { minimum: registrationExampleTotal, maximum: registrationExampleTotal });
 
   const partial = calculateFiscalAssistantQuote({ ...input, emissions: null });
   assert.equal(partial.status, "subtotal");

@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { calculatorSeo, fiscalAssistantEntry } from "../src/data/corePageSchemas.mjs";
+import { fiscalAssistantEntry } from "../src/data/corePageSchemas.mjs";
+import { calculatorRevisionReportPath, registrationExample, registrationExampleTotal } from "../src/data/registrationExample.mjs";
 
 const dist = new URL("../dist/", import.meta.url);
 const shell = await readFile(new URL("index.html", dist), "utf8");
@@ -27,15 +28,27 @@ const assistantHtml = shell
 await import("./prerender-static.mjs");
 
 const calculatorUrl = new URL("calculadora-impuesto-matriculacion/index.html", dist);
-const calculator = (await readFile(calculatorUrl, "utf8"))
-  .replaceAll("Calculadora Impuesto Matriculación 2026 | Coche Importado Alemania", calculatorSeo.title)
-  .replaceAll("Estima el impuesto de matriculacion de un coche usado importado con Valor BOE, primera matriculacion, CO2, territorio y base imponible fiscal.", calculatorSeo.description);
+const calculator = await readFile(calculatorUrl, "utf8");
 const calculatorSectionEnd = "</section>";
 if (!calculator.includes(calculatorSectionEnd)) {
   throw new Error("Missing calculator section in prerendered HTML");
 }
+const exampleEuro = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+const exampleCharges = registrationExample.charges.map(({ label, amount }) =>
+  `<div><dt>${label}</dt><dd>${exampleEuro.format(amount)}</dd></div>`,
+).join("");
 const calculatorWithAssistant = calculator.replace(calculatorSectionEnd, `
     <a href="${fiscalAssistantEntry.href}" class="mt-6 inline-flex min-h-12 items-center rounded-xl bg-gold-400 px-5 py-3 text-sm font-bold text-black hover:bg-white">${fiscalAssistantEntry.cta}</a>
+    <div id="${registrationExample.id}" class="mt-8 space-y-3">
+      <h2 class="font-serif text-xl font-bold">${registrationExample.heading}</h2>
+      <p class="text-sm text-gray-300">${registrationExample.description}</p>
+      <dl class="space-y-2 text-sm text-gray-300">
+        ${exampleCharges}
+        <div><dt>Total de impuestos y tasa DGT</dt><dd>${exampleEuro.format(registrationExampleTotal)}</dd></div>
+      </dl>
+      <p class="text-sm text-gray-400">La circulación cubre el último trimestre. La ITV, las placas y la gestoría se presupuestan aparte.</p>
+      <a href="${calculatorRevisionReportPath}" class="text-sm font-semibold text-gold-300 underline underline-offset-4">Ver informe de muestra</a>
+    </div>
     ${calculatorSectionEnd}`);
 
 await mkdir(assistantDirectory, { recursive: true });

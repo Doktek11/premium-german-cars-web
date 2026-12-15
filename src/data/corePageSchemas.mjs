@@ -166,9 +166,10 @@ const calculatorUrl = `${SITE_URL}/calculadora-impuesto-matriculacion`;
 const revisionUnidadUrl = `${SITE_URL}/revision-unidad-alemania`;
 
 export const calculatorSeo = {
-  title: "Calculadora de impuesto de matriculación para coches importados",
-  description: "Estima el impuesto de matriculación de un coche importado por valor BOE, antigüedad y CO₂. Consulta también el impuesto de circulación y la tasa DGT.",
-  dateModified: "2026-12-12",
+  title: "Calculadora del impuesto de matriculación | Coche importado",
+  heading: "Calculadora del impuesto de matriculación para coches importados",
+  description: "Calcula el impuesto de matriculación de un coche importado. Consulta la tasa DGT y estima el impuesto de circulación del primer año en tu municipio.",
+  dateModified: "2026-12-15",
 };
 
 export const fiscalAssistantEntry = {

@@ -384,10 +384,10 @@ async function callRealActionHandler(handler, body) {
 
 async function bundledActionHandler() {
   const root = await mkdtemp(path.join(tmpdir(), "pgc-action-bundle-"));
-  const outfile = path.join(root, "api", "vehicle-tax-estimate-action.mjs");
+  const outfile = path.join(root, "src", "lib", "vehicle-tax-estimate-action.mjs");
   await mkdir(path.dirname(outfile), { recursive: true });
-  await mkdir(path.join(root, "data"), { recursive: true });
-  await cp(fileURLToPath(new URL("../data/ivtm", import.meta.url)), path.join(root, "data", "ivtm"), { recursive: true });
+  await cp(fileURLToPath(new URL("../data/ivtm", import.meta.url)), path.join(root, "src", "data", "ivtm"), { recursive: true });
+  await cp(fileURLToPath(new URL("../../public/ivtm/rates.json.gz", import.meta.url)), path.join(root, "public", "ivtm", "rates.json.gz"));
   await buildBundle({
     entryPoints: [fileURLToPath(new URL("../../api/vehicle-tax-estimate-action.js", import.meta.url))],
     outfile,
@@ -527,6 +527,38 @@ test("stream, endpoint Vercel e IVTM local con datasets disponibles", async () =
   } finally {
     if (old === undefined) delete process.env.VEHICLE_TAX_ESTIMATE_API_KEY;
     else process.env.VEHICLE_TAX_ESTIMATE_API_KEY = old;
+  }
+});
+
+test("Action empaquetada usa la tarifa IVTM del ejercicio y conserva 2025 como referencia", async () => {
+  const bundled = await bundledActionHandler();
+  try {
+    const cases = [
+      { code: "02085", year: 2026, ratesYear: 2026, amount: 19.25, status: "verified_municipal" },
+      { code: "02022", year: 2026, ratesYear: 2025, amount: 18.34, status: "outdated" },
+      { code: "02085", year: 2025, ratesYear: 2025, amount: 20.5, status: "verified_municipal" },
+      { code: "01059", year: 2026, ratesYear: null, amount: null, status: "estimated_range" },
+    ];
+    for (const { code, year, ratesYear, amount, status } of cases) {
+      const day = `${year}-10-25`;
+      const body = dto({ options: { ...OPTIONS, taxYear: year, calculationDate: day } });
+      setEvidenceValue(body, "vehicle.spanishRegistrationDate", day);
+      setEvidenceValue(body, "taxDestination.expectedSettlementDate", day);
+      setEvidenceValue(body, "taxDestination.municipalityCode", code);
+      setEvidenceValue(body, "taxDestination.autonomousCommunity", code === "01059" ? "pais_vasco" : "castilla_la_mancha");
+
+      const response = await callRealActionHandler(bundled.handler, body);
+      assert.equal(response.statusCode, 200);
+      const ivtm = response.jsonBody.data.engineExecutions.ivtm.result;
+      assert.equal(ivtm.dataStatus, status, code);
+      assert.equal(ivtm.ratesYear, ratesYear, code);
+      assert.equal(ivtm.referenceProratedTax, amount, code);
+      assert.equal(ivtm.taxAmount, status === "verified_municipal" ? amount : null, code);
+      assert.equal(ivtm.warningCodes.includes("MUNICIPAL_RATE_YEAR_OUTDATED"), status === "outdated", code);
+      assert.equal(ivtm.source.municipalRates?.ratesYear ?? null, ratesYear, code);
+    }
+  } finally {
+    await bundled.cleanup();
   }
 });
 
@@ -743,10 +775,10 @@ test("endpoint Action real caracteriza flujos no profesionales antes del cambio 
   const scenario = await actionData(professionalItpDeclarationScenarioDto());
   assert.equal(scenario.warningCodes.includes("ASSUMED_SPANISH_REGISTRATION_DATE"), true);
   assert.equal(scenario.warningCodes.includes("BONUS_STATUS_UNKNOWN"), true);
-  assert.equal(scenario.warningCodes.includes("MUNICIPAL_RATE_YEAR_OUTDATED"), true);
+  assert.equal(scenario.warningCodes.includes("MUNICIPAL_RATE_YEAR_OUTDATED"), false);
   assert.equal(scenario.warningCodes.includes("SCENARIO_FROM_DECLARED_DATA"), true);
   assert.equal(scenario.estimatedSummary.warningCodes.includes("BONUS_STATUS_UNKNOWN"), true);
-  assert.equal(scenario.estimatedSummary.warningCodes.includes("MUNICIPAL_RATE_YEAR_OUTDATED"), true);
+  assert.equal(scenario.estimatedSummary.warningCodes.includes("MUNICIPAL_RATE_YEAR_OUTDATED"), false);
 });
 
 test("endpoint Action real debe resolver ITP profesional minimo aunque falten datos del vehiculo", async () => {
@@ -785,7 +817,7 @@ test("endpoint Action real debe resolver BMW profesional REBU sin flags historic
   assert.equal(data.estimatedSummary.estimatedTotal, 212.22);
   assert.equal(data.estimatedSummary.minimumTotal, 198.46);
   assert.equal(data.estimatedSummary.maximumTotal, 215.5);
-  assert.equal(data.estimatedSummary.prudentBudget, 215.5);
+  assert.equal(data.estimatedSummary.prudentBudget, 212.22);
   const itpLine = data.estimatedSummary.lineItems.find((item) => item.id === "itp");
   assert.equal(itpLine.amount, 0);
 });
@@ -796,14 +828,14 @@ test("endpoint Action real reproduce el caso canonico Volvo La Rioja usado en de
   assert.equal(data.engineExecutions.itp.result.taxAmount, 1262.28);
   assert.equal(data.engineExecutions.itp.result.taxableBase, 31557);
   assert.equal(data.engineExecutions.dgt_registration_fee.result.amount, 99.77);
-  assert.equal(data.engineExecutions.ivtm.result.dataStatus, "outdated");
+  assert.equal(data.engineExecutions.ivtm.result.dataStatus, "verified_municipal");
   assert.equal(data.engineExecutions.ivtm.result.referenceProratedTax, 65);
   assert.equal(data.taxSummary, null);
   assert.equal(data.estimatedSummary.exactTotal, null);
   assert.equal(data.estimatedSummary.estimatedTotal, 2619.06);
   assert.equal(data.estimatedSummary.minimumTotal, 2590.03);
   assert.equal(data.estimatedSummary.maximumTotal, 2626);
-  assert.equal(data.estimatedSummary.prudentBudget, 2626);
+  assert.equal(data.estimatedSummary.prudentBudget, 2619.06);
 });
 
 test("endpoint Action real conserva mismo tramo IEDMT Mercedes GLC con 131 o 143 NEDC", async () => {
@@ -840,7 +872,7 @@ test("endpoint Action real debe incluir tasa DGT futura del mismo ejercicio solo
   assert.equal(dgtLine.maximumAmount, 99.77);
   assert.equal(dgtLine.prudentAmount, 99.77);
   assert.equal(data.estimatedSummary.estimatedTotal, 2586.56);
-  assert.equal(data.estimatedSummary.prudentBudget, 2590.03);
+  assert.equal(data.estimatedSummary.prudentBudget, 2586.56);
   assert.equal(data.estimatedSummary.exactTotal, null);
   assert.equal(data.taxSummary?.exactTotal ?? null, null);
 });

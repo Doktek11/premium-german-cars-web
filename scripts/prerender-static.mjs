@@ -172,6 +172,16 @@ const routes = [
     prerenderSections: privacyPolicyPrerenderSections,
   },
   {
+    path: "/analizar-coche",
+    title: "PGC Intelligence | Analiza un coche de Alemania",
+    description: "Prueba el análisis de anuncios de Alemania con ejemplos simulados y estima los impuestos de matriculación en tu municipio.",
+    h1: "¿Compensa importar este coche?",
+    eyebrow: "PGC Intelligence · Demostración",
+    image: `${siteUrl}/amggtr-mobile-1280.webp`,
+    noIndex: true,
+    canonical: null,
+  },
+  {
     path: "/gracias",
     title: "Gracias | Premium German Cars",
     description: "Hemos recibido tu solicitud. Te indicamos el siguiente paso para avanzar con tu compra o búsqueda.",

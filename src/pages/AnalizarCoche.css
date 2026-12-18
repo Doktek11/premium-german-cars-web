@@ -1,0 +1,223 @@
+@font-face {
+  font-family: "PGC Playfair Italic";
+  src: url("/static-fonts/playfair-400-italic.woff2") format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+
+.pgc-analysis {
+  min-height: 100vh;
+  overflow-x: clip;
+  color: #fafafa;
+  background: #080808;
+  font-family: Montserrat, sans-serif;
+  padding-bottom: 4rem;
+}
+
+.pgc-shell {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+
+.pgc-hero {
+  position: relative;
+  padding: clamp(10rem, 19vh, 14rem) 0 3.75rem;
+}
+
+.pgc-hero-image {
+  position: absolute;
+  width: 87%;
+  height: 115%;
+  right: -17%;
+  top: 0;
+  object-fit: cover;
+  object-position: center 50%;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 37%, #000 76%, transparent 100%),
+    linear-gradient(transparent 0%, #0002 18%, #000 50%, #000 70%, transparent 92%);
+  mask-composite: intersect;
+  filter: brightness(.84) saturate(.8);
+}
+
+.pgc-brand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  font-size: .73rem;
+  color: #e5c558;
+  text-transform: uppercase;
+  letter-spacing: .19em;
+  font-weight: 600;
+}
+
+.pgc-brand span {
+  border: 1px solid #ffffff3d;
+  border-radius: 4px;
+  padding: .2rem .45rem;
+  color: #eee;
+  font-size: .6rem;
+  letter-spacing: .12em;
+}
+
+.pgc-hero h1 {
+  margin: 1.25rem 0;
+  letter-spacing: -.04em;
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  line-height: 1.09;
+}
+
+.pgc-hero h1 em {
+  color: #ebcb75;
+  font-family: "PGC Playfair Italic", Georgia, serif;
+  font-weight: 400;
+}
+
+.pgc-intro {
+  max-width: 29rem;
+  width: 47%;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: #d3d3d3;
+}
+
+.pgc-desk, .pgc-panel {
+  position: relative;
+  border: 1px solid #ffffff24;
+  border-radius: 1.15rem;
+  background: #131313;
+}
+
+.pgc-desk {
+  box-shadow: 0 20px 50px #0005;
+}
+
+.pgc-modes {
+  display: flex;
+  padding: 0 1.75rem;
+  gap: 2rem;
+  border-bottom: 1px solid #ffffff1a;
+}
+
+.pgc-modes button, .pgc-text-link, .pgc-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  font-weight: 600;
+  font-size: .875rem;
+  transition: color .2s, background-color .2s;
+}
+
+.pgc-modes button {
+  min-height: 4rem;
+  color: #bbb;
+  border-bottom: 2px solid transparent;
+}
+
+.pgc-modes button[aria-pressed=true] {
+  border-color: #e5c558;
+  color: #e5c558;
+}
+
+.pgc-example {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .65rem .85rem .65rem .65rem;
+  border: 1px solid #ffffff18;
+  border-radius: .8rem;
+  font-size: .9rem;
+  background: #1c1c1c;
+  transition: border-color .2s, background-color .2s;
+}
+
+.pgc-example img {
+  width: 30%;
+  max-width: 6.5rem;
+  height: 4.5rem;
+  object-fit: cover;
+  object-position: center 65%;
+  border-radius: .45rem;
+}
+
+.pgc-example:hover {
+  border-color: #e5c55899;
+  background: #24221b;
+}
+
+.pgc-text-link { color: #e5c558; }
+.pgc-text-link:hover, .pgc-modes button:hover { color: white; }
+.pgc-action {
+  border-radius: .75rem;
+  background: #d4af37;
+  min-height: 3rem;
+  padding: .75rem 1rem;
+  color: #090909;
+}
+
+.pgc-action:enabled:hover, a.pgc-action:hover { background: #f0d47a; }
+.pgc-action:disabled { opacity: .5; cursor: not-allowed; }
+.pgc-analysis :is(button, a, summary):focus-visible {
+  outline: 2px solid #e5c558;
+  outline-offset: 3px;
+}
+
+.pgc-input {
+  width: 100%;
+  min-width: 0;
+  background: #000;
+  border-radius: .75rem;
+  border: 1px solid #ffffff26;
+  padding: .7rem .85rem;
+  color-scheme: dark;
+  color: white;
+  font-weight: 400;
+  font-size: 1rem;
+}
+
+.pgc-input:focus { outline: 1px solid #e5c558; }
+.pgc-note { color: #bcbcbc; font-size: .84rem; line-height: 1.65; }
+.pgc-panel { padding: clamp(1.1rem, 2.3vw, 2rem); }
+.pgc-panel h2 {
+  font: bold 1.55rem/1.3 "Playfair Display", Georgia, serif;
+  margin-bottom: .85rem;
+}
+
+.pgc-amounts > div {
+  padding: .85rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .8rem;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff1c;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .pgc-hero-image { right: -15%; width: 80%; height: 100%; }
+  .pgc-example { gap: .6rem; font-size: .82rem; }
+}
+
+@media (max-width: 767px) {
+  .pgc-shell { width: min(92%, 34rem); }
+  .pgc-hero { padding: 7rem 0 1.5rem; }
+  .pgc-hero h1 { font-size: clamp(1.8rem, 8.7vw, 3rem); margin: .85rem 0; }
+  .pgc-intro { width: 100%; font-size: .875rem; line-height: 1.55; }
+  .pgc-hero-image {
+    width: 110%;
+    height: clamp(10.5rem, 50vw, 15rem);
+    right: -5%;
+    top: auto;
+    bottom: 0;
+    object-position: center 58%;
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent),
+      linear-gradient(transparent, #000 29%, #000 71%, transparent);
+  }
+  .pgc-hero > div { padding-bottom: clamp(8.5rem, 44vw, 13rem); }
+  .pgc-modes { gap: 0; padding: 0 .4rem; }
+  .pgc-modes button { flex: 1; flex-direction: column; font-size: .71rem; gap: .3rem; }
+  .pgc-example img { height: 3.6rem; width: 25%; }
+  .pgc-example { gap: .85rem; font-size: .88rem; }
+  .pgc-brand { font-size: .66rem; }
+}

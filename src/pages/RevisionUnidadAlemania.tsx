@@ -250,8 +250,11 @@ const CheckList = ({ items }: { items: string[] }) => (
 );
 
 const RevisionRequestForm = () => {
+  const location = useLocation();
+  const leadCta = readRevisionCtaFromSearch(location.search);
+  const listing = leadCta === "pgc-intelligence" ? location.state?.announcementUrl : null;
   const [formData, setFormData] = useState({
-    announcementUrl: "",
+    announcementUrl: typeof listing === "string" ? listing : "",
     registrationPlace: "",
     name: "",
     email: "",
@@ -263,9 +266,7 @@ const RevisionRequestForm = () => {
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
-  const location = useLocation();
   const navigate = useNavigate();
-  const leadCta = readRevisionCtaFromSearch(location.search);
 
   const leadContext = useMemo(
     () =>

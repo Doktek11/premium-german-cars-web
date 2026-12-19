@@ -36,6 +36,7 @@ const RiesgosImportarCocheAlemania = lazy(() => import("./pages/Blog/5-riesgos-i
 const BMWAlpinaNuevaEra = lazy(() => import("./pages/Blog/BMWAlpinaNuevaEra"));
 const ImportacionAlemaniaMejorOpcion = lazy(() => import("./pages/Blog/ImportarCocheAlemanGuia"));
 const GuiaCalculadora2026 = lazy(() => import("./pages/Blog/GuiaCalculadora2026"));
+const Honorarios = lazy(() => import("./pages/Blog/Honorarios"));
 const CosteImportacionAlemania = lazy(() => import("./pages/Blog/CosteImportacionAlemania"));
 const ProtocoloAuditoria2026 = lazy(() => import("./pages/Blog/ProtocoloAuditoria2026"));
 const CertificadoConformidadCOC = lazy(() => import("./pages/Blog/certificado-de-conformidad-coc"));
@@ -86,6 +87,10 @@ export default function App() {
           <Route
             path="/blog/guia-calculo-impuesto-matriculacion-boe-2025"
             element={<GuiaCalculadora2026 />}
+          />
+          <Route
+            path="/blog/cuanto-cobra-empresa-importar-coche-alemania-2027"
+            element={<Honorarios />}
           />
           <Route
             path="/blog/cuanto-cuesta-importar-coche-alemania-2026"

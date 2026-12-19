@@ -166,6 +166,15 @@ export const BLOG_ARTICLES = [
     service: AUDIT_REVIEW_SERVICE_SCHEMA_INPUT,
   },
   {
+    path: "/blog/cuanto-cobra-empresa-importar-coche-alemania-2027",
+    title: "¿Cuánto cobra una empresa por importar un coche de Alemania en 2027?",
+    description: "Compara tarifas con IVA, transporte y trámites. Descubre qué incluye cada servicio y cuánto pagarías por un BMW de 16.000 € con ayuda de un importador.",
+    headline: "¿Cuánto cobra una empresa por importar un coche de Alemania en 2027?",
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
+    image: defaultArticleImage,
+  },
+  {
     path: "/blog/cuanto-cuesta-importar-coche-alemania-2026",
     title: "Cuánto cuesta importar un coche de Alemania a España | PGC",
     description:

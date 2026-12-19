@@ -47,6 +47,7 @@ export const CosteImportacionAlemania = () => (
             <Link to="/asistente-fiscal" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm font-bold hover:bg-white hover:text-black">
               Estimar impuestos y tasa DGT <Calculator size={16} aria-hidden="true" />
             </Link>
+            <Link to="/blog/cuanto-cobra-empresa-importar-coche-alemania-2027" className="text-gold-300 underline">¿Cuánto cobra una empresa por gestionar la importación?</Link>
             <CustomSearchLink cta="guia-costes" />
           </div>
           <p className="text-sm text-gray-300">

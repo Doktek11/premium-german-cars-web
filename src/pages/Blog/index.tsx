@@ -12,7 +12,16 @@ const importRisks = getBlogArticleMetadata("/blog/5-riesgos-importar-coche-alema
 const cocGuide = getBlogArticleMetadata("/blog/certificado-conformidad-coc-itv-matriculacion");
 const motorGuide = getBlogArticleMetadata("/blog/que-motor-elegir-importar-alemania-2026");
 
+const fees = getBlogArticleMetadata("/blog/cuanto-cobra-empresa-importar-coche-alemania-2027");
 const blogPosts = [
+  {
+    id: 15,
+    title: fees.headline,
+    excerpt: fees.description,
+    date: "19 Dic, 2026",
+    slug: "cuanto-cobra-empresa-importar-coche-alemania-2027",
+    category: "Guía de Compra",
+  },
   {
     id: 14,
     title: macanCase.headline,

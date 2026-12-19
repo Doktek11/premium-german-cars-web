@@ -160,7 +160,7 @@ export const BLOG_ARTICLES = [
       "Revisamos coches anunciados en Alemania antes de comprar: vendedor, historial, documentación, CO₂ y coste real de importación.",
     headline: "Revisar un coche en Alemania antes de comprarlo",
     datePublished: "2026-01-19",
-    dateModified: "2026-06-05",
+    dateModified: "2026-12-19",
     image: defaultArticleImage,
     faqs: auditFaqs,
     service: AUDIT_REVIEW_SERVICE_SCHEMA_INPUT,

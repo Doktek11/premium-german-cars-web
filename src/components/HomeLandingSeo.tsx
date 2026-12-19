@@ -1,5 +1,6 @@
 import type React from "react";
 import { Link } from "react-router-dom";
+import { IMPORT_PRICE_LABEL, IMPORT_DEPOSIT_EUR, REVISION_PRICE_LABEL } from "../data/servicePricing.mjs";
 import { homeFaqs } from "../data/homeSeo";
 
 const revisionPath = "/revision-unidad-alemania?cta=portada";
@@ -110,10 +111,11 @@ export const HomeLandingSeo = () => {
               transporte y estado real del vehículo.
             </p>
             <p>
-              En Premium German Cars analizamos cada operación antes de avanzar.
-              El objetivo no es importar cualquier unidad, sino encontrar un
-              coche que tenga sentido por precio, estado, fiscalidad,
-              equipamiento y seguridad documental.
+              Revisamos un anuncio por {REVISION_PRICE_LABEL} o gestionamos la búsqueda e importación
+              por {IMPORT_PRICE_LABEL} de honorarios, IVA incluido en ambos casos. Los {IMPORT_DEPOSIT_EUR} € iniciales
+              se descuentan de los honorarios de importación. El vehículo, transporte, ITV,
+              impuestos y otros gastos de matriculación se presupuestan aparte.{" "}
+              <Link to="/importacion-coches-alemania#precios" className="text-gold-300 underline">Ver qué incluye cada servicio</Link>.
             </p>
           </SectionHeader>
           <Link to={revisionPath} className="inline-flex min-h-[48px] items-center justify-center border border-gold-400/50 px-6 py-3 text-xs font-bold uppercase tracking-widest text-gold-400 transition hover:bg-gold-400 hover:text-black">

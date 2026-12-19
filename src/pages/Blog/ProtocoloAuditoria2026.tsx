@@ -1,3 +1,4 @@
+import { REVISION_PRICE_LABEL } from "../../data/servicePricing.mjs";
 import { Navbar } from "../../components/Navbar";
 import { Footer } from "../../components/Footer";
 import { SEO } from "../../components/SEO";
@@ -213,20 +214,27 @@ const ProtocoloAuditoria2026 = () => {
             <div className="flex items-center gap-4 text-gray-500 text-sm italic">
               <span>Premium German Cars</span>
               <span className="w-1 h-1 bg-gold-400 rounded-full"></span>
-              <span>Actualizado: 5 Jun, 2026</span>
+              <span>Actualizado: 19 dic 2026</span>
             </div>
           </header>
 
-          <div className="h-64 md:h-80 w-full bg-gradient-to-br from-gray-900 to-black border border-white/5 flex items-center justify-center mb-16 relative overflow-hidden">
-            <img
-              src="/logoPGC.svg"
-              className="w-48 opacity-10 brightness-0 invert"
-              alt="Premium German Cars"
-            />
-            <div className="absolute bottom-4 right-6 text-gold-400/30 font-serif italic text-4xl md:text-6xl select-none uppercase tracking-tighter">
-              PRE-CHECK
-            </div>
-          </div>
+          <section className="mb-12 space-y-4 rounded-xl border border-white/15 bg-white/5 p-6">
+            <h2 className="font-serif text-2xl font-bold">¿Qué conviene pedir antes de reservar en Mobile.de?</h2>
+            <p className="leading-relaxed text-gray-300">
+              Pide por escrito el precio al contado para exportar a España, el bastidor y una factura proforma
+              que identifique al vendedor. Si lees «im Kundenauftrag» (venta por encargo), pregunta quién
+              firmará el contrato y qué garantía ofrece. Comprueba también quién recibirá la señal y en qué
+              condiciones podrás recuperarla.
+            </p>
+            <p className="leading-relaxed text-gray-300">
+              La revisión de un anuncio de Premium German Cars cuesta {REVISION_PRICE_LABEL} con IVA.
+              Incluye un informe sobre la información disponible, el coste estimado en España y las preguntas
+              pendientes. La inspección física y la compra de un informe CARFAX se presupuestan aparte.
+            </p>
+            <a className="inline-block text-gold-300 underline underline-offset-4" href="/revision-unidad-alemania#informe-de-muestra">
+              Ver el informe de muestra de un BMW 320d
+            </a>
+          </section>
 
           <article className="prose prose-invert prose-gold max-w-none text-gray-300 leading-relaxed">
             <p className="text-lg md:text-xl text-gray-200 mb-8 font-light italic border-l-4 border-gold-400 pl-6 text-justify">

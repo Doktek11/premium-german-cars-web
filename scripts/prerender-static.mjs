@@ -25,6 +25,9 @@ import {
   faqPageJsonLd,
 } from "../src/data/structuralPageSchemas.mjs";
 
+import { renderGuidePages } from "./render-guides.mjs";
+import { REVISION_PRICE_LABEL, IMPORT_PRICE_LABEL, IMPORT_DEPOSIT_EUR } from "../src/data/servicePricing.mjs";
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = join(__dirname, "..");
 const distDir = join(projectRoot, "dist");
@@ -105,6 +108,16 @@ const routes = [
     eyebrow: "Excelencia alemana",
     image: `${siteUrl}/amggtr-mobile.webp`,
     jsonLd: homeJsonLd,
+    prerenderSections: [
+      {
+        heading: "¿Ya tienes un anuncio o quieres que busquemos el coche?",
+        paragraphs: [
+          [{ href: "/revision-unidad-alemania", text: "Revisión de un anuncio" }, ` por ${REVISION_PRICE_LABEL} con IVA. Analizamos la información disponible y estimamos el coste en España antes de que reserves.`],
+          [{ href: "/importacion-coches-alemania#precios", text: "Búsqueda e importación a la carta" }, ` por ${IMPORT_PRICE_LABEL} de honorarios con IVA. Los ${IMPORT_DEPOSIT_EUR} € iniciales son a cuenta. Vehículo, transporte, ITV, impuestos y gastos de matriculación aparte.`],
+          [{ href: "/calculadora-impuesto-matriculacion", text: "Calcula los impuestos" }, " o consulta el ", { href: "/blog/cuanto-cuesta-importar-coche-alemania-2026", text: "presupuesto de ejemplo de un BMW 320d" }, "."],
+        ],
+      },
+    ],
   },
   {
     path: "/importacion-coches-alemania",
@@ -124,6 +137,16 @@ const routes = [
     eyebrow: "Análisis previo a la compra",
     image: `${siteUrl}/bmwconcesionario2-1280.webp`,
     jsonLd: revisionUnidadJsonLd,
+    prerenderSections: [
+      {
+        heading: `¿Qué incluye la revisión de ${REVISION_PRICE_LABEL} con IVA?`,
+        paragraphs: [
+          "Envíanos un anuncio de Mobile.de, AutoScout24 o un concesionario alemán. Recibirás un informe con las dudas sobre el vendedor y la documentación, el coste estimado en España, preguntas para el vendedor y una recomendación.",
+          "El plazo habitual es de 24–48 horas laborables desde que recibimos el pago y los datos necesarios. La revisión excluye la inspección física, la compra de un CARFAX y el contacto directo con el vendedor.",
+          ["Si nos encargas la ", { href: "/importacion-coches-alemania#precios", text: "importación integral" }, " del mismo coche, descontamos la revisión de los honorarios."],
+        ],
+      },
+    ],
   },
   {
     path: "/calculadora-impuesto-matriculacion",
@@ -318,7 +341,10 @@ function renderPrerenderSections(route) {
             </div>`;
 }
 
+const guidePages = await renderGuidePages();
+
 function renderBody(route) {
+  if (guidePages.has(route.path)) return guidePages.get(route.path);
   const Wrapper = route.article ? "article" : "section";
 
   return `
@@ -336,7 +362,7 @@ function renderBody(route) {
 
 function renderHtml(baseHtml, route) {
   const htmlWithHead = removeManagedHeadTags(baseHtml).replace("</head>", `${renderHead(route)}\n  </head>`);
-  return htmlWithHead.replace('<div id="root"></div>', `<div id="root">${renderBody(route)}</div>`);
+  return htmlWithHead.replace('<div id="root"></div>', () => `<div id="root">${renderBody(route)}</div>`);
 }
 
 async function assertSitemapCoverage() {

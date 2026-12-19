@@ -9,7 +9,7 @@ import {
   SITE_URL,
 } from "../lib/structuredData.mjs";
 import { IMPORT_SERVICE_SCHEMA_INPUT } from "./commercialServices.mjs";
-import { REVISION_PRICE_EUR, REVISION_PRICE_LABEL } from "./servicePricing.mjs";
+import { IMPORT_PRICE_EUR, IMPORT_DEPOSIT_EUR, REVISION_PRICE_EUR, REVISION_PRICE_LABEL } from "./servicePricing.mjs";
 
 export const homeFaqs = [
   ["¿Cuánto cuesta importar un coche de Alemania a España?", "Depende del precio del coche, transporte, ITV, impuesto de matriculación, tasas, documentación y servicio de gestión. Antes de comprar, conviene calcular el coste total y no fijarse solo en el precio anunciado."],
@@ -202,7 +202,17 @@ export const importacionJsonLd = createGraph([
       { name: "Importar coche de Alemania a España", url: importacionUrl },
     ],
   }),
-  createServiceSchema(IMPORT_SERVICE_SCHEMA_INPUT),
+  {
+    ...createServiceSchema(IMPORT_SERVICE_SCHEMA_INPUT),
+    offers: {
+      "@type": "Offer",
+      name: "Búsqueda e importación a la carta",
+      url: importacionUrl + "#precios",
+      price: String(IMPORT_PRICE_EUR),
+      priceCurrency: "EUR",
+      description: `Honorarios con IVA incluido. Los ${IMPORT_DEPOSIT_EUR} € a cuenta se descuentan del total. Vehículo, transporte, ITV, impuestos, tasas y otros gastos de matriculación aparte.`,
+    },
+  },
   createFaqSchema({ url: importacionUrl, faqs: importacionFaqs }),
 ]);
 

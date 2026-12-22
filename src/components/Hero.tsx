@@ -78,7 +78,7 @@ export const Hero: React.FC = () => {
               href="/asistente-fiscal"
               className="px-8 py-4 sm:py-5 border border-white/20 hover:border-white text-white font-semibold text-sm uppercase tracking-widest hover:bg-white/5 transition-all duration-300 flex items-center justify-center min-h-[48px] touch-manipulation"
             >
-              Calcular impuestos y tasa DGT
+              Usar el Asistente Fiscal PGC
             </a>
 
             <Link
@@ -88,6 +88,16 @@ export const Hero: React.FC = () => {
               Ya tengo un anuncio
             </Link>
           </div>
+
+          <p className="mt-4 mb-6 text-sm leading-relaxed text-gray-300">
+            ¿Prefieres introducir los datos a mano?{" "}
+            <Link
+              to="/calculadora-impuesto-matriculacion"
+              className="inline-flex min-h-11 items-center font-semibold text-gold-300 underline underline-offset-4 hover:text-white"
+            >
+              Calculadora del impuesto de matriculación
+            </Link>
+          </p>
         </div>
       </div>
     </section>

@@ -6,7 +6,7 @@ import { trackLeadEvent } from "../lib/analytics";
 import { getInitialEmissionsStandard, getInitialIntegerParam, getInitialRawParamValue, getInitialRateParam, getInitialSpecialCase, getInitialStringValue, getInitialVehicleCondition, normalizeCalculatorRegistrationDate, parseCalculatorBoeValue, parseCalculatorNumberInput } from "../lib/calculatorUrlPrefill";
 import { calculateRegistrationTax, DEFAULT_TERRITORY_ID, getTerritoryFromParam, VEHICLE_CONDITIONS } from "../lib/registrationTax.mjs";
 import type { EmissionsStandard, VehicleCondition } from "../lib/registrationTax.mjs";
-import { calculatorFaqs, calculatorJsonLd, calculatorSeo, fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
+import { calculatorFaqs, calculatorJsonLd, calculatorMethod, calculatorSeo, fiscalAssistantEntry } from "../data/corePageSchemas.mjs";
 import { calculatorRevisionReportPath, registrationExample, registrationExampleTotal } from "../data/registrationExample.mjs";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
@@ -337,7 +337,7 @@ export const CalculadoraImpuestos = () => {
         <div className="container mx-auto max-w-5xl">
           <header className="mb-5 text-left">
             <h1 className="mb-3 text-2xl font-serif font-bold uppercase leading-tight tracking-tighter sm:text-3xl md:text-4xl">{calculatorSeo.heading}</h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-gray-400 sm:text-base">Calcula cuánto te costará matricular en España un coche usado de Alemania.</p>
+            <p className="max-w-2xl text-sm leading-relaxed text-gray-400 sm:text-base">Para matricular en España un coche usado de Alemania, busca tu versión en las tablas del BOE y ten a mano la fecha de primera matriculación y las emisiones de CO₂.</p>
             <a href={`${location.pathname}${location.search}#${registrationExample.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-gold-300 underline underline-offset-4 hover:text-white">Ver ejemplo de costes</a>
           </header>
 
@@ -669,8 +669,18 @@ export const CalculadoraImpuestos = () => {
             </div>
           </section>
 
-          <section className="mb-8 bg-white/[0.02] border border-white/10 p-4 sm:p-6 md:p-8 rounded-2xl text-left"><h2 className="text-sm sm:text-base font-bold text-white uppercase tracking-[0.15em] mb-4">Cómo calcula esta herramienta</h2><ol className="space-y-3 text-sm text-gray-300 mb-5"><li>1. Identifica el alcance fiscal.</li><li>2. Aplica el porcentaje de antigüedad.</li><li>3. Obtiene el valor de mercado.</li><li>4. Minora los impuestos indirectos residuales.</li><li>5. Obtiene la base imponible.</li><li>6. Aplica el tipo actual.</li><li>7. Muestra supuestos y advertencias.</li></ol><p className="text-xs text-gray-500">Con el año o el mes y año, se comprueba cómo cambiaría la cuota según la fecha exacta. Para el ITP se aplica la regla de la comunidad del comprador.</p></section>
-          <section className="mb-8 bg-gold-500/5 border border-gold-500/20 p-4 sm:p-6 rounded-2xl text-left"><h3 className="text-xs uppercase tracking-[0.2em] font-bold text-gold-400 mb-2">Última actualización del BOE</h3><p className="text-sm text-gray-300">Revisado el 27 de julio de 2026. Fórmula alineada con el artículo 69 de la Ley 38/1992, la Orden HAC/1501/2025 y la ventana temporal de CO₂ de la Ley 11/2021 para vehículos usados previamente matriculados en el extranjero.</p></section>
+          <section className="mb-8 rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-left sm:p-8">
+            <h2 className="font-serif text-xl font-bold text-white sm:text-2xl">{calculatorMethod.heading}</h2>
+            <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-gray-300 marker:text-gold-400">
+              {calculatorMethod.steps.map((step) => <li key={step}>{step}</li>)}
+            </ol>
+            <p className="mt-4 text-sm text-gray-300">Para el ITP se aplica la regla de la comunidad del comprador.</p>
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-4 text-sm">
+              {calculatorMethod.sources.map(({ text, href }) => (
+                <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="text-gold-300 underline underline-offset-4 hover:text-white">{text}</a>
+              ))}
+            </div>
+          </section>
 
           <section className="mt-24 pt-16 border-t border-white/10"><div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-6"><div className="text-left"><h2 className="text-3xl font-serif font-bold flex items-center gap-3"><CheckCircle2 className="text-gold-400" size={28} /> Ejemplos orientativos</h2><p className="text-gray-500 mt-2 text-sm">Ejemplos con datos ilustrativos y fecha de cálculo del 1 de julio de 2026.</p></div><Car className="hidden md:block text-white/10" size={80} /></div><div className="overflow-hidden rounded-2xl border border-white/5 bg-white/[0.02] mb-12"><div className="overflow-x-auto -mx-4 sm:mx-0"><table className="w-full text-left border-collapse min-w-[720px]"><thead><tr className="bg-white/5"><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gold-400 font-black">Modelo</th><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold text-center">Valor BOE nuevo</th><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold text-center">Primera matriculación</th><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold text-center">CO₂</th><th className="p-5 text-[10px] uppercase tracking-[0.2em] text-gold-400 font-black text-right">Cuota</th></tr></thead><tbody className="divide-y divide-white/5">{examples.map((item) => <tr key={item.model} className="hover:bg-white/[0.03] transition-colors"><td className="p-5 font-bold text-white text-left">{item.model}</td><td className="p-5 text-center text-gray-400 font-mono text-xs">{euro(item.boeValue)}</td><td className="p-5 text-center text-gray-400 font-mono text-xs">{item.firstRegistrationDate}</td><td className="p-5 text-center text-gray-500 font-mono text-xs italic">{item.emissions} g/km</td><td className="p-5 text-right font-mono font-bold text-white bg-white/[0.01]">{item.result.supportedCalculation ? euro(item.result.tax) : "Revisión"}</td></tr>)}</tbody></table></div></div>
             <SeoIntentLinks title="Completa el coste de importación" intro="El impuesto es una parte del presupuesto. Revisa también la documentación, el transporte y los trámites antes de comprar en Alemania." links={seoIntentLinks.calculator} />

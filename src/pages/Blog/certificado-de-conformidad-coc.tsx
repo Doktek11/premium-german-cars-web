@@ -102,6 +102,12 @@ const CertificadoConformidadCOC = () => (
             <p className="text-gray-300">
               El vendedor de un BMW 320d entrega la documentación alemana y confirma que falta el COC. Antes de dar la señal, comprueba el bastidor y el número de homologación. Si consta homologación europea y el coche no tiene reformas, consulta si la ITV admite una ficha reducida. Así puedes comparar las dos opciones antes de aceptar un presupuesto por el duplicado.
             </p>
+            <p className="leading-relaxed text-gray-300">
+              Si ya tienes el COC o la ficha técnica, busca las emisiones oficiales de CO₂ de esa versión.
+              Con ese dato puedes{" "}
+              <Link className={linkClass} to="/calculadora-impuesto-matriculacion">calcular el impuesto de matriculación del coche</Link>{" "}
+              antes de reservarlo.
+            </p>
           </div>
         </section>
 

@@ -3,6 +3,11 @@ import type { FaqItem, JsonLdNode } from "../lib/structuredData.mjs";
 export const homeFaqs: Array<[string, string]>;
 export const importacionFaqs: FaqItem[];
 export const calculatorFaqs: FaqItem[];
+export const calculatorMethod: {
+  heading: string;
+  steps: string[];
+  sources: Array<{ text: string; href: string }>;
+};
 export const revisionUnidadFaqs: FaqItem[];
 export const homeJsonLd: JsonLdNode;
 export const importacionJsonLd: JsonLdNode;

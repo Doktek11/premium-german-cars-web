@@ -78,6 +78,7 @@ export const Footer: React.FC = () => {
                     <ul className="space-y-2 sm:space-y-4 text-gray-400 text-sm">
                         <li><Link to="/" className="hover:text-gold-400 transition-colors">Inicio</Link></li>
                         <li><Link to="/importacion-coches-alemania" className="hover:text-gold-400 transition-colors">Importación</Link></li>
+                        <li><Link to="/calculadora-impuesto-matriculacion" className="hover:text-gold-400 transition-colors">Calculadora de matriculación</Link></li>
                         <li>
                             <Link to="/preguntas-frecuentes" className="flex items-center gap-2 hover:text-gold-400 transition-colors">
                                 <HelpCircle size={14} className="text-gold-400" />

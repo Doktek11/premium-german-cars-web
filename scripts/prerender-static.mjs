@@ -114,7 +114,7 @@ const routes = [
         paragraphs: [
           [{ href: "/revision-unidad-alemania", text: "Revisión de un anuncio" }, ` por ${REVISION_PRICE_LABEL} con IVA. Analizamos la información disponible y estimamos el coste en España antes de que reserves.`],
           [{ href: "/importacion-coches-alemania#precios", text: "Búsqueda e importación a la carta" }, ` por ${IMPORT_PRICE_LABEL} de honorarios con IVA. Los ${IMPORT_DEPOSIT_EUR} € iniciales son a cuenta. Vehículo, transporte, ITV, impuestos y gastos de matriculación aparte.`],
-          [{ href: "/calculadora-impuesto-matriculacion", text: "Calcula los impuestos" }, " o consulta el ", { href: "/blog/cuanto-cuesta-importar-coche-alemania-2026", text: "presupuesto de ejemplo de un BMW 320d" }, "."],
+          [{ href: "/calculadora-impuesto-matriculacion", text: "Calcula el impuesto de matriculación" }, " o consulta el ", { href: "/blog/cuanto-cuesta-importar-coche-alemania-2026", text: "presupuesto de ejemplo de un BMW 320d" }, "."],
         ],
       },
     ],
@@ -320,7 +320,7 @@ function renderInlineContent(content) {
     .join("");
 }
 
-function renderPrerenderSections(route) {
+export function renderPrerenderSections(route) {
   if (!Array.isArray(route.prerenderSections) || route.prerenderSections.length === 0) return "";
 
   const sections = route.prerenderSections

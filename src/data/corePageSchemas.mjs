@@ -55,11 +55,24 @@ export const importacionFaqs = [
   },
 ];
 
+export const calculatorMethod = {
+  heading: "Cómo calcular el impuesto de matriculación de un coche importado",
+  steps: [
+    "Busca la marca, el modelo y la versión en las tablas del BOE. Dos coches del mismo año pueden tener valores distintos según el motor y el acabado.",
+    "Indica cuándo se matriculó por primera vez y cuándo vas a matricularlo en España. La calculadora ajusta el valor por antigüedad. Si falta la fecha exacta, puedes ver un intervalo cuando cambie el tramo.",
+    "Comprueba el CO₂ en el certificado de conformidad (COC) o en la ficha técnica. Para un usado ya matriculado en el extranjero, la herramienta descuenta del valor de mercado los impuestos indirectos residuales que correspondan y aplica a la base resultante el tipo según las emisiones y el territorio.",
+  ],
+  sources: [
+    { text: "Tablas del BOE para 2026 (Orden HAC/1501/2025)", href: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-26357" },
+    { text: "Base imponible según la Agencia Tributaria", href: "https://sede.agenciatributaria.gob.es/Sede/vehiculos-embarcaciones/primera-matriculacion-medios-transporte/sobre-que-valores-tengo-que-impuesto.html" },
+  ],
+};
+
 export const calculatorFaqs = [
   {
-    question: "¿Cómo se calcula el impuesto de matriculación en la calculadora?",
+    question: "¿Se calcula el impuesto sobre el precio del anuncio?",
     answer:
-      "Para vehículos usados importados previamente matriculados, la herramienta parte del valor BOE del vehículo nuevo, aplica el coeficiente oficial por antigüedad, estima el valor de mercado y obtiene la base imponible minorando los impuestos indirectos residuales cuando la herramienta admite ese supuesto.",
+      "Para un coche usado que ya se matriculó en Alemania, esta calculadora estima el valor de mercado con las tablas del BOE y la antigüedad. El precio que negocies con el vendedor puede ser distinto.",
   },
   {
     question: "¿Qué datos necesito para usar la calculadora?",
@@ -79,7 +92,7 @@ export const calculatorFaqs = [
   {
     question: "¿La cuota es definitiva?",
     answer:
-      "No. Es una estimación orientativa dentro de una matriz fiscal concreta. Debe validarse con el COC, la ficha técnica, la documentación, Modelo 576 y normativa vigente antes de comprar o matricular.",
+      "La cuota es orientativa. Antes de comprar, contrasta la versión, las fechas y las emisiones con la documentación del coche. Comprueba el importe y la normativa aplicable antes de presentar el modelo 576.",
   },
   {
     question: "¿Qué casos no calcula automáticamente?",
@@ -169,7 +182,7 @@ export const calculatorSeo = {
   title: "Calculadora del impuesto de matriculación | Coche importado",
   heading: "Calculadora del impuesto de matriculación para coches importados",
   description: "Calcula el impuesto de matriculación de un coche importado. Consulta la tasa DGT y estima el impuesto de circulación del primer año en tu municipio.",
-  dateModified: "2026-12-15",
+  dateModified: "2026-12-22",
 };
 
 export const fiscalAssistantEntry = {

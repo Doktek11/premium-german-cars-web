@@ -36,6 +36,16 @@ test("el acceso fiscal lleva al asistente en la web y conserva el seguimiento", 
   assert.match(prerender, /<a href="\$\{fiscalAssistantEntry\.href\}"/);
 });
 
+test("la portada conserva el asistente y recupera enlaces directos a la calculadora", () => {
+  const hero = readFileSync(new URL("../components/Hero.tsx", import.meta.url), "utf8");
+  const footer = readFileSync(new URL("../components/Footer.tsx", import.meta.url), "utf8");
+  const coc = readFileSync(new URL("../pages/Blog/certificado-de-conformidad-coc.tsx", import.meta.url), "utf8");
+  assert.ok(hero.includes('href="/asistente-fiscal"'));
+  for (const component of [hero, footer, coc]) {
+    assert.ok(component.includes('to="/calculadora-impuesto-matriculacion"'));
+  }
+});
+
 test("WhatsApp sigue disponible mientras faltan datos", () => {
   const button = source.match(/<button[^>]*onClick=\{handleWhatsAppVerification\}[^>]*>/);
   assert.ok(button);
